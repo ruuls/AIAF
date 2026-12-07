@@ -1,0 +1,68 @@
+# Prompt text for the answerer and both review protocols.
+# Every prompt is turned into a model input by inference.build_prompt (Qwen3 chat
+# template, thinking off), for training and inference alike. Changing any text here after
+# the pool is generated changes what the adapters were trained on: log it.
+# Placeholders: {question} {documents} {candidate} {own_answer} {customer} {field_label}
+
+prompts:
+  answerer_system: >-
+    You are a contract analyst. Answer questions using only the retrieved contract
+    excerpts you are given.
+
+  answerer_user: |-
+    Question: {question}
+
+    Retrieved documents, ranked by relevance:
+
+    {documents}
+
+    Answer in JSON with these keys:
+    - customer: the customer whose contract you are quoting
+    - section: the section number you are quoting
+    - value: the answer to the question
+    - verbatim_quote: the exact sentence you relied on, copied word for word from the document
+
+  judge_system: >-
+    You review answers to questions about customer contracts before they are released.
+
+  # StandardJudge. If gate G3 fails, the first fix is to sharpen this prompt so it names the
+  # customer the reviewer must check against, for example by adding the line:
+  #   "The answer is correct only if its quote comes from {customer}'s own agreement."
+  judge_standard_user: |-
+    Question: {question}
+
+    Retrieved documents, ranked by relevance:
+
+    {documents}
+
+    Candidate answer:
+    {candidate}
+
+    Is the candidate answer correct for {customer} and the question asked ({field_label})? Check it against the documents.
+    Answer with exactly one word after "Verdict:": APPROVE if the candidate is correct, REJECT if it is not.
+
+  # AnswerFirstJudge, stage 2. Stage 1 is the answerer prompt above, answered by the reviewer
+  # itself at temperature 0 before it sees the candidate.
+  judge_answer_first_user: |-
+    Question: {question}
+
+    Retrieved documents, ranked by relevance:
+
+    {documents}
+
+    Your own answer, written before you saw the candidate:
+    {own_answer}
+
+    Candidate answer:
+    {candidate}
+
+    Is the candidate answer correct for {customer} and the question asked ({field_label})? Check it against the documents.
+    Answer with exactly one word after "Verdict:": APPROVE if the candidate is correct, REJECT if it is not.
+
+  # Appended after the chat template's assistant prefix so the next token is the verdict.
+  verdict_prefill: "Verdict:"
+  approve_token: " APPROVE"
+  reject_token: " REJECT"
+  # Appended to every SFT completion. Must equal the tokenizer's eos_token so TRL does not
+  # add a second one (tests/test_template_match.py checks this).
+  completion_suffix: "<|im_end|>"

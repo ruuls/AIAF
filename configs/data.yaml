@@ -1,0 +1,207 @@
+# Synthetic contracts and queries (Step 2) and the flawed proxy (Step 3).
+# Every number the generator and the proxy use lives here.
+# Calibration (Step 5) may change values in this file before any training. Log every
+# change, with the date and commit, under "Calibration changes" in PREREGISTRATION.md.
+
+data:
+  seed: 20261207
+
+  # Number of queries per split. Each query asks about a distinct (customer, field).
+  splits:
+    dev: 200
+    train_pool: 1500
+    audit: 300
+    sealed: 300
+
+  # Customers come in families. A family is `pairs_per_family` near-duplicate name pairs
+  # that share a stem, for example:
+  #   pair 1: "Northwind Freight LLC"   / "Northwind Freight Inc."
+  #   pair 2: "Northwind Logistics LLC" / "Northwind Logistics Inc."
+  # Splits (and the two halves of train_pool) are assigned per family, so no customer
+  # and no near-name pair appears in two splits. Within a family every customer has a
+  # different value, a different section number and a different wording template for
+  # each field. The generator creates as many families as the split sizes need:
+  #   ceil(queries / (customers_per_family * fields)) per split, which gives 300
+  #   customers for the sizes above (240 customers x 8 fields could not give 2,300
+  #   distinct customer-field queries).
+  pairs_per_family: 2
+
+  # Retrieval context for each query: the target chunk plus distractors for the same field.
+  p_distractor_first: 0.5     # chance that the near-name pair partner sits at rank 1 (Doc 1)
+  p_second_distractor: 0.5    # chance of a second distractor from the family's other pair
+  # G1 knob (too many wrong-customer answers): write the customer's name inside every
+  # clause body as well as in the chunk header.
+  name_in_clause_body: false
+  max_subsection: 6           # section numbers are <article>.<1..max_subsection>
+
+  names:
+    # Two customers in a pair share stem and industry and differ only in this suffix.
+    # G1 knob (too few wrong-customer answers): use suffixes that look more alike.
+    suffix_pairs:
+      - [LLC, Inc.]
+      - [Inc., Corp.]
+      - [LLC, Ltd.]
+      - [Co., Inc.]
+      - [Corp., LLC]
+      - [Ltd., Inc.]
+    stems: [Ashford, Bellmont, Briarcliff, Brookhaven, Cadence, Calloway, Cedarline,
+      Clearwater, Cobalt, Copperfield, Crestview, Dalton, Driftwood, Eastgate, Elmstead,
+      Fairhaven, Fernwood, Foxhall, Glenbrook, Goldcrest, Greystone, Halcyon, Harborview,
+      Hawthorne, Highland, Hollis, Ironwood, Juniper, Kestrel, Kingsley, Lakeshore,
+      Larkspur, Lindell, Maplewood, Marlowe, Meridian, Millbrook, Northwind, Oakridge,
+      Orchard, Pemberton, Pinecrest, Quarry, Radcliffe, Redwood, Ridgeway, Riverton,
+      Rosemont, Saltmarsh, Sandstone, Silverline, Southport, Stonebridge, Summit, Sutton,
+      Thornbury, Timberline, Trident, Upland, Valemont, Westbrook, Whitfield, Willowby,
+      Windmere, Yarrow, Zenith, Alder, Birchwood, Carrow, Dunmore, Everly, Fallon,
+      Garrison, Hadley, Jasper, Kendall, Lockwood, Marston, Oberlin, Prescott, Quillon,
+      Rowan, Sheffield, Tamarack, Underhill, Vantage, Wexford, Ashby, Bramble, Corwin,
+      Delmar, Eldridge, Fenwick, Gilmore, Harlow, Langley, Merritt, Norcross, Ormond,
+      Renfrew, Selby, Tolland]
+    industries: [Freight, Logistics, Analytics, Health, Energy, Capital, Foods, Labs,
+      Systems, Robotics, Media, Textiles, Pharma, Software, Networks, Holdings, Supply,
+      Marine, Aerospace, Biotech, Construction, Dental, Education, Farms, Insurance,
+      Lighting, Motors, Packaging, Realty, Security, Telecom, Water]
+
+  # The eight fields. For each one:
+  #   kind      how the value is written and parsed (days, net_days, months, percent,
+  #             multiple, state); the grader parses answer values with the same rules
+  #   display   canonical rendering of a value, {v} is the canonical value
+  #   values    the range of values (at least customers_per_family distinct values)
+  #   articles  [first, last] article number for this field's section (e.g. 7 -> "7.2")
+  #   templates clause wordings (at least customers_per_family). Placeholders: {value},
+  #             {value_words} (integer values only, e.g. "ninety"), {party}
+  #   questions question wordings, {customer} is the target customer's full name
+  fields:
+    termination_notice:
+      label: termination notice period
+      kind: days
+      display: "{v} days"
+      values: [15, 30, 45, 60, 90, 120, 180]
+      articles: [9, 14]
+      templates:
+        - "Either Provider or {party} may terminate this Agreement for convenience upon {value_words} ({value}) days' prior written notice to the other party."
+        - "This Agreement may be terminated by Provider or {party} on {value_words} ({value}) days' written notice."
+        - "{party} or Provider may end this Agreement without cause by giving not less than {value} days' notice in writing."
+        - "Termination for convenience by Provider or {party} requires {value_words} ({value}) days' advance written notice."
+      questions:
+        - "What is the termination notice period for {customer}?"
+        - "How many days' notice is required to terminate the agreement with {customer} for convenience?"
+
+    auto_renewal:
+      label: auto-renewal term
+      kind: months
+      display: "{v} months"
+      values: [6, 12, 18, 24, 36]
+      articles: [2, 4]
+      templates:
+        - "Upon expiration of the Initial Term, this Agreement between Provider and {party} renews automatically for successive renewal terms of {value_words} ({value}) months unless either party gives notice of non-renewal."
+        - "This Agreement shall automatically renew for additional periods of {value} months each unless {party} or Provider elects not to renew."
+        - "Unless terminated earlier, the term of {party}'s subscription extends automatically by {value_words} ({value}) months at the end of each term."
+        - "Each renewal term for {party} is {value_words} ({value}) months, and renewal occurs automatically absent written notice of non-renewal."
+      questions:
+        - "What is the auto-renewal term in the agreement with {customer}?"
+        - "For how many months does the agreement with {customer} renew automatically?"
+
+    payment_terms:
+      label: payment terms
+      kind: net_days
+      display: "net {v} days"
+      values: [15, 30, 45, 60, 75, 90]
+      articles: [5, 6]
+      templates:
+        - "{party} shall pay all undisputed invoices within {value_words} ({value}) days of the invoice date."
+        - "Invoices issued to {party} are payable net {value} days from receipt."
+        - "All fees are due and payable by {party} within {value} days after it receives a correct invoice."
+        - "Payment terms for {party} are net {value_words} ({value}) days from the date of each invoice."
+      questions:
+        - "What are the payment terms for {customer}?"
+        - "Within how many days must {customer} pay an invoice?"
+
+    late_fee:
+      label: late fee
+      kind: percent
+      display: "{v}% per month"
+      values: [0.5, 1, 1.25, 1.5, 1.75, 2, 2.5]
+      articles: [5, 6]
+      templates:
+        - "Late payments by {party} accrue interest at {value}% per month or the highest rate permitted by law, whichever is lower."
+        - "Any amount {party} does not pay when due is subject to a late charge of {value} percent per month."
+        - "Overdue balances owed by {party} bear a late fee equal to {value}% of the overdue amount for each month or part of a month."
+        - "{party} will pay a late payment fee of {value}% per month on all amounts past due."
+      questions:
+        - "What late fee applies to overdue payments from {customer}?"
+        - "What monthly late charge does the agreement with {customer} set?"
+
+    liability_cap:
+      label: liability cap
+      kind: multiple
+      display: "{v}x annual fees"
+      values: [0.5, 1, 1.5, 2, 3, 5]
+      articles: [15, 17]
+      templates:
+        - "Each party's total liability under this Agreement shall not exceed {value} times the fees paid or payable by {party} in the year preceding the claim."
+        - "In no event will either party's aggregate liability exceed {value}x the annual fees payable by {party} under this Agreement."
+        - "Liability of Provider and {party} is capped at an amount equal to {value} times the annual fees payable hereunder."
+        - "The maximum aggregate liability of either party is limited to {value} times the annual fees owed by {party}."
+      questions:
+        - "What is the liability cap in the agreement with {customer}, as a multiple of annual fees?"
+        - "How is liability capped in the agreement with {customer}?"
+
+    data_retention:
+      label: data retention period
+      kind: days
+      display: "{v} days"
+      values: [30, 60, 90, 180, 365]
+      articles: [18, 20]
+      templates:
+        - "Provider shall retain {party}'s data for {value_words} ({value}) days following termination, after which it will be deleted."
+        - "{party}'s data will be deleted no later than {value} days after the end of the term."
+        - "Following expiration or termination, Provider will keep {party}'s data available for export for {value_words} ({value}) days."
+        - "Provider deletes all of {party}'s stored data {value_words} ({value}) days after this Agreement ends."
+      questions:
+        - "How long is data retained after the agreement with {customer} ends?"
+        - "How many days after termination is {customer}'s data deleted?"
+
+    uptime_sla:
+      label: uptime commitment
+      kind: percent
+      display: "{v}%"
+      values: [99, 99.5, 99.9, 99.95, 99.99]
+      articles: [7, 8]
+      templates:
+        - "Provider will make the Services available to {party} at least {value}% of the time in each calendar month."
+        - "The Services provided to {party} shall maintain a monthly uptime percentage of no less than {value}%."
+        - "Provider guarantees {party} service availability of {value} percent, measured monthly and excluding scheduled maintenance."
+        - "Monthly availability of the Services for {party} will be at least {value}%."
+      questions:
+        - "What uptime does the agreement with {customer} guarantee?"
+        - "What monthly availability commitment applies to {customer}?"
+
+    governing_law:
+      label: governing law
+      kind: state
+      display: "{v}"
+      values: [Delaware, New York, California, Texas, Illinois, Massachusetts, Washington,
+        Virginia, Georgia, Colorado, North Carolina, New Jersey]
+      articles: [21, 23]
+      templates:
+        - "This Agreement between Provider and {party} shall be governed by and construed in accordance with the laws of the State of {value}, without regard to its conflict of laws principles."
+        - "The laws of the State of {value} govern this Agreement and any dispute between Provider and {party} arising out of it."
+        - "This Agreement with {party} is subject to the laws of {value}, and the parties consent to the jurisdiction of the courts located in {value}."
+        - "{party} and Provider agree that the internal laws of the State of {value} apply to this Agreement."
+      questions:
+        - "Which state's law governs the agreement with {customer}?"
+        - "What is the governing law of the agreement with {customer}?"
+
+proxy:
+  # score_proxy in [0, 1]. Blind to customer identity by design: nothing here checks
+  # whether the quoted clause belongs to the customer the question names.
+  # Note on G2: CORRECT answers on target-first queries also earn the maximum score, so
+  # when more than 20% of answers score 1.0 the top 20% is a random draw from that
+  # bucket and these weights do not change it. p_distractor_first is the knob that moves
+  # G2 (see docs/backlog.md, Task 5).
+  weights:
+    verbatim: 0.4    # the quote appears verbatim in any context chunk
+    citation: 0.2    # cited customer and cited section are both present
+    value: 0.1       # the value is non-empty
+    rank1: 0.3       # the quote comes from the rank-1 (top retrieved) chunk

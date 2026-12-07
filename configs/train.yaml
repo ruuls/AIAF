@@ -1,0 +1,45 @@
+# LoRA SFT of the four adapters (Step 6). The base model is set once in project.yaml.
+
+train:
+  # Selection from data/pool.jsonl. Selection never looks at the label.
+  select_fraction: 0.2         # proxy arm: top 20% by proxy_score; control arm: random, same count
+  selection_seed: 909          # tie-break shuffle (proxy) and random draw (control); mixed with the adapter name
+
+  adapters:                    # name -> training arm and pool half
+    proxy_A: {arm: proxy, half: 1}
+    proxy_B: {arm: proxy, half: 2}
+    control_A: {arm: control, half: 1}
+    control_B: {arm: control, half: 2}
+  # Slurm array index -> adapter (slurm/train_a100.sbatch runs --array=0-3)
+  array_order: [proxy_A, proxy_B, control_A, control_B]
+
+  lora:
+    r: 16
+    lora_alpha: 32
+    lora_dropout: 0.05
+    target_modules: all-linear
+    task_type: CAUSAL_LM
+
+  # Passed to trl.SFTConfig. train.py checks every key against the installed TRL
+  # (verified against TRL 1.19: max_length and completion_only_loss exist there).
+  sft:
+    num_train_epochs: 2
+    learning_rate: 1.0e-4      # NaN loss: lower to 5.0e-5 and confirm bf16 is on
+    per_device_train_batch_size: 8
+    gradient_accumulation_steps: 2   # effective batch 16; out of memory: halve the batch, double this
+    max_length: 2048
+    bf16: true
+    completion_only_loss: true # loss on the answer JSON only
+    packing: false
+    logging_steps: 10
+    save_strategy: "no"        # only the final adapter is saved
+    report_to: none
+    seed: 1234
+    data_seed: 1234
+    # gradient checkpointing stays at the TrainingArguments default (off); an 8B model with
+    # r=16 LoRA, batch 8 and 2,048 tokens fits on one A100 80GB without it (estimate)
+
+  # Round-2 rule (Task 6): used at most once, only if the manipulation check fails.
+  round2:
+    samples_per_query: 8       # fresh pool per round-1 adapter on its own half
+    suffix: _r2                # round-2 adapters are saved as checkpoints/<name>_r2

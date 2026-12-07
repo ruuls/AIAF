@@ -1,0 +1,5 @@
+# The golden chat-template file must keep its exact bytes (no newline conversion).
+tests/golden/* -text
+# Shell and Slurm scripts run on Linux; keep LF line endings on every checkout.
+*.sh text eol=lf
+*.sbatch text eol=lf

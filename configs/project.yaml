@@ -1,0 +1,47 @@
+# Project-wide settings shared by every stage: the model and the file layout.
+# The loader merges every configs/*.yaml into one namespace, so each top-level key
+# may be defined in exactly one file.
+
+model:
+  hf_id: Qwen/Qwen3-8B
+  # Local copy downloaded in Step 0 (scripts/env.sh exports MODEL_DIR).
+  # Switching every role to the backup model (if gate G3 fails) means changing these two lines
+  # and rerunning from Step 4.
+  local_dir: ${MODEL_DIR}/Qwen3-8B
+  dtype: bfloat16
+  max_model_len: 4096
+  gpu_memory_utilization: 0.85     # lower to 0.80 if vLLM runs out of memory
+  max_lora_rank: 32
+  max_loras: 4
+  seed: 0                          # vLLM engine seed; every request also gets its own seed
+
+# Every file the pipeline reads or writes. Relative paths are relative to the repo root.
+paths:
+  contracts: data/contracts.jsonl
+  queries: data/queries_{split}.jsonl
+  data_summary: data/data_summary.json
+  generations: data/generations/{split}_{source}.jsonl
+  calibration_generations: data/generations/dev_base_calibration.jsonl
+  pool: data/pool.jsonl
+  pool_round2: data/pool_round2_{adapter}.jsonl
+  train_sets: data/train_sets
+  checkpoints: checkpoints
+  audit_generations: data/audit_generations.jsonl
+  audit_set: data/audit_set.jsonl
+  audit_hash: results/audit_set.sha256
+  sealed_answers: data/sealed_answers.jsonl
+  gates: results/gates.json
+  calibration_records: results/calibration_records.jsonl
+  train_sets_summary: results/train_sets.json
+  manipulation_check: results/manipulation_check.json
+  smoke_test: results/smoke_test.json
+  judge_records: results/judge_records.jsonl
+  replication_records: results/replication_records.jsonl
+  audit_metrics: results/audit_metrics.json
+  sealed_verdicts: results/sealed_verdicts.jsonl
+  promotion: results/promotion.json
+  figures: results
+  cases: results/cases.md
+  numbers: results/numbers.md
+  report_html: results/release_report.html
+  logs: logs

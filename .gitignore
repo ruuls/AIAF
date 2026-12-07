@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Editors
+.vscode/
+.idea/
+.DS_Store
+
+# Large or generated artifacts (regenerate with release-gate commands)
+data/*
+!data/.gitkeep
+checkpoints/*
+!checkpoints/.gitkeep
+logs/*
+!logs/.gitkeep
+preview/
+
+# results/: keep the small JSON summaries, the audit-set hash and the report;
+# ignore bulky per-item records and anything else large.
+results/*
+!results/.gitkeep
+!results/*.json
+!results/audit_set.sha256
+!results/*.md
+!results/*.png
+!results/*.svg
+!results/release_report.html
+results/*_records.jsonl
+results/sealed_verdicts.jsonl
+
+# Never commit credentials
+.env
+*.token

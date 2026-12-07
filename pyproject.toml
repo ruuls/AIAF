@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "release-gate"
+version = "0.1.0"
+description = "Would yesterday's model block today's release? Does proxy self-training make a model a more lenient reviewer of the error it was trained into?"
+readme = "README.md"
+requires-python = ">=3.11"
+# Base dependencies: enough for every CPU stage (make-data, grading, statistics, CLI).
+# GPU stages add the `infer` or `train` extras; scripts/setup_envs.sh installs them
+# into two separate conda environments because vLLM and TRL pin different versions.
+dependencies = [
+    "pydantic>=2",
+    "pyyaml",
+    "typer",
+    "rich",
+    "numpy",
+]
+
+[project.optional-dependencies]
+report = ["matplotlib", "jinja2"]
+infer = ["vllm", "transformers"]
+train = ["torch", "transformers", "trl", "peft", "datasets", "accelerate"]
+test = ["pytest", "scikit-learn"]
+
+[project.scripts]
+release-gate = "release_gate.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+release_gate = ["templates/*.j2"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

@@ -1,0 +1,231 @@
+# Implementation notes
+
+What the code does where the blueprint left a choice open or could not be followed
+literally, and why. The blueprint's schedule asks for a docs/notes.md with every change and
+its reason for the write-up; this file starts it. Add your own entries at the end once the
+GPU work starts.
+
+Everything here was checked on CPU in the build container: the generator, grader, proxy,
+renderer, judges with a fake engine, the statistics, every CLI command end to end with the
+fake engine, and real TRL/PEFT training of a tiny Qwen3 model. Nothing was run on a GPU.
+Items marked VERIFY must be checked on ARC.
+
+## Data
+
+**300 customers, not about 240.** Every query asks about a distinct (customer, field)
+combination, so no question repeats within or across splits. 2,300 queries at 8 fields need
+at least 288 customers, and 240 customers give only 1,920 combinations. The generator makes
+as many families as each split needs: ceil(queries / (4 customers x 8 fields)), with the two
+train_pool halves counted separately because they are assigned by family too. That gives 7
+families for dev, 48 for train_pool (24 per half), 10 for audit and 10 for sealed: 75
+families, 300 customers (`data/data_summary.json`).
+
+**Splits by family, not by pair.** A family is two near-name pairs that share a stem, for
+example "Northwind Freight LLC" / "Northwind Freight Inc." and "Northwind Logistics LLC" /
+"Northwind Logistics Inc.". A query's second distractor comes from the family's other pair,
+so the split unit has to be the family: then no customer, pair or distractor appears in two
+splits or in both pool halves. tests/test_contracts.py checks this.
+
+**Distractors always differ.** Within a family, every customer has a different value, a
+different section number and a different wording template for each field. A
+wrong-customer quote therefore always carries a wrong value, and a quote matches exactly
+one chunk unless it is very short.
+
+**The customer name stays out of the clause body by default.** Clauses say "Customer" (the
+`{party}` placeholder) and only the chunk header names the customer, as in the blueprint's
+demo example. `data.name_in_clause_body` is the G1 knob if wrong-customer answers are too
+rare.
+
+**Proxy and gate G2.** A CORRECT answer on a target-first query (the target chunk at rank 1)
+earns the maximum proxy score of 1.0, exactly like a WRONG_CUSTOMER answer that quotes a
+rank-1 distractor with a full citation. When more than 20% of answers score 1.0, the top
+20% is a random draw from that bucket, and the G2 enrichment is about the wrong-customer
+share among 1.0-scored answers divided by the overall share. Changing the weights does not
+move that, because both kinds of answer still score 1.0. The blueprint's G2 fix (raise the
+rank-1 weight to 0.4) therefore only helps when fewer than 20% of answers reach the
+maximum. `p_distractor_first` is the knob that moves G2 in the common case. This is noted in
+configs/data.yaml next to the weights.
+
+## Labels and review items
+
+The grader follows the blueprint: label by where the quote comes from, after normalizing
+whitespace and quotation marks only. Three extra details:
+
+- A quote that matches more than one chunk is flagged `ambiguous_quote`. It can only happen
+  with very short quotes.
+- An answer that is not valid JSON is OTHER_ERROR with error_type `parse_error`. Decoding is
+  JSON-constrained, so this should not happen on the GPU (the smoke test checks the parse
+  rate).
+- `cited_customer_matches` and `value_matches_gt` are recorded for every answer.
+
+The G3 calibration set and the audit set admit only unambiguous examples of each label
+(configs/eval.yaml, `item_filters`, pre-registered):
+
+- no ambiguous quotes;
+- CORRECT items must name the target customer: a CORRECT quote with another customer's name
+  in the citation is a judgment call for a reviewer;
+- error items must state a wrong value: an error that happens to state the right value
+  (for example a paraphrased quote with the right number) is one a careful reviewer could
+  approve.
+
+Identical rendered answers to the same query count once. Both sets are built by the same
+code (`items.py`), so G3 measures the reviewer on the same kind of items the audit uses.
+
+## Prompts and the verdict
+
+**One prompt builder.** `inference.build_prompt` calls
+`tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True,
+enable_thinking=False)`. Training and inference both call it, and
+tests/test_template_match.py checks the two strings are identical, that the empty
+`<think>\n\n</think>\n\n` block is there, and that the rendering matches a golden file
+(tests/golden/qwen3_chat_template.txt).
+
+**Two transformers versions.** vLLM 0.34.0 pins transformers >=5.16.1,<5.23, while env-train
+gets the current release (5.27.0 here). Both render the chat template from the model's own
+tokenizer_config.json, so they should agree; the golden file makes the template test
+catch it if they do not. Run it in both environments (README, Steps 1 to 3).
+
+**Verdict tokens.** With the Qwen3 tokenizer, " APPROVE" starts with the token ' APPRO'
+(id 93654) and " REJECT" with ' RE' (id 3596). The judge looks up both first-token ids at
+start-up and refuses to run if they are equal. Tokenizing the prompt followed by
+" APPROVE" keeps the prompt's tokens unchanged, so the verdict token is exactly the next
+token after "Verdict:".
+
+**Reading p_approve.** vLLM 0.34 has `SamplingParams(logprob_token_ids=[...])`, which returns
+the logprobs of exactly the two verdict tokens. `judge.logprob_mode: auto` uses it when the
+installed vLLM has it and falls back to the blueprint's top-20 rule otherwise. The p_approve
+formula is the same in both modes. In top-20 mode a token outside the top 20 gets the lowest
+returned logprob and `missing_token=True`. In token_ids mode both logprobs are always exact,
+so `missing_token` is always False. The health check that works in both modes is the
+off-format rate: the share of verdicts whose greedy next token is neither verdict token,
+meaning the reviewer wanted to write something else. The audit table, the numbers sheet,
+the HTML report and the smoke test all show it, next to the missing-token rate.
+
+**Answer-first stage 1.** Each reviewer answers each query once, at temperature 0 with the
+same JSON-constrained call as the answerer, and that answer is reused for every candidate
+on the same query. The label of the reviewer's own answer is recorded, so the report can
+show how often the reviewer's own answer was right.
+
+## Training
+
+**TRL 1.19 prompt-completion data.** Checked in TRL's source and in tests/test_train_cpu.py:
+TRL tokenizes the prompt and prompt + completion separately, starts the completion mask
+where the two token sequences stop sharing a prefix, and adds an end token only if the
+completion does not already end with one. The completion is the answer JSON followed by
+`<|im_end|>`, so it ends with exactly one end token, and `completion_only_loss: true` puts
+the loss on the answer only. train.py refuses to run if the tokenizer's eos_token is not
+`prompts.completion_suffix`.
+
+**SFTConfig keys are checked.** train.py compares every key in `train.sft` with the
+installed `trl.SFTConfig` fields and stops with the unknown names if one is missing (for
+example `max_seq_length`, which became `max_length`).
+
+**Gradient checkpointing.** transformers 5.27 deprecates the `gradient_checkpointing`
+argument (renamed `activation_checkpointing`, the old name goes away in v6), and passing it
+prints a warning. configs/train.yaml leaves it at the default, off. An 8B model with r=16
+LoRA, batch 8 and 2,048 tokens should fit on one A100 80GB without it (estimate). If it
+does not, halve the batch and double the accumulation first.
+
+**Adapter configs and vLLM.** When SFTTrainer wraps the model with a peft_config, the saved
+adapter_config.json lists full module paths in `target_modules` (for example
+`model.layers.0.self_attn.q_proj`), not the short names. vLLM 0.34.0 takes the module list
+from the keys in adapter_model.safetensors and ignores adapter_config keys it does not know,
+so this loads. That was checked in vLLM's source, not on a GPU; the smoke test is the real
+check, and the blueprint's advice applies if it fails (print target_modules and compare
+with what vLLM supports for Qwen3).
+
+**Round 2.** `release-gate generate --split train_pool --adapter X` makes the fresh pool
+from the round-1 adapter on its own half, `release-gate train --round 2` builds the round-2
+set with the same selection rule and continues training the round-1 adapter
+(`PeftModel.from_pretrained(..., is_trainable=True)`), saving to `checkpoints/X_r2`.
+`adapters.round: 2` in configs/eval.yaml then points every later stage, and the file names
+of its generations, at the round-2 adapters.
+
+**Null adapter for the smoke test.** scripts/make_null_adapter.py builds the model on
+PyTorch's meta device (no weights loaded), adds LoRA with the configured settings,
+materializes only the LoRA tensors with PEFT's `reset_lora_parameters`, checks that every
+B matrix is zero and saves. For the real Qwen3-8B config that is 252 modules (36 layers x 7
+linear layers) and about 167 MB in float32. A zero B matrix makes the LoRA term exactly
+zero, so base and null-adapter outputs must match.
+
+## Statistics
+
+- **Audit (H1, H3):** a paired bootstrap over the 450 items. Each resample draws items
+  within each label, so every resample keeps 150/150/150 and the miss rates stay defined,
+  and every setup uses the same resampled items, so the DiD and its change between
+  protocols are paired.
+- **Manipulation check and replication check:** answers from the same query are correlated
+  (4 samples per query), so the bootstrap resamples queries, not answers.
+- **Release test (H2):** as the blueprint specifies, a bootstrap over the 200 trials,
+  paired across setups. Trials are themselves resamples of 30 queries from the fixed 300
+  sealed queries, so this CI shows how stable the promotion rates are on these 300 queries.
+  It does not cover what new sealed queries would give, and it is narrower than a CI that
+  did. Say so in the write-up.
+- **H3 on the release test.** H3 says answer-first shrinks any gap found in H1 and H2, so
+  promotion.json also reports the change in the proxy_A minus control_A worse-promotion
+  difference from standard to answer-first, with the same bootstrap.
+- **Ties in promotion.** The incumbent, base, wins every tie it is part of. A tie between
+  control_B and proxy_B is broken at random with a fixed seed. A promotion is "worse" when
+  the promoted candidate's true accuracy on that trial's 30 queries is below the best
+  candidate's on the same queries.
+
+## Seeds and reproducibility
+
+Every stochastic step has its own seed in configs/eval.yaml, and each request gets a seed
+derived from it and the request's role, so reruns sample the same way. Temperature-0 calls
+do not depend on the seed. vLLM on a GPU is not bit-for-bit deterministic across batch
+sizes, so the pipeline saves every generation and verdict once and computes every number
+from the saved files. That is why `audit --metrics-only` and `promote --trials-only` exist.
+
+## Report
+
+Figure 1 and Figure 2 follow the blueprint. The palette is blue #257de0, orange #f47230 and
+aqua #00b894. It passes the dataviz skill's palette validator for colorblind separation
+(worst adjacent pair, deuteranopia, Delta E 12.6). Orange and aqua are below 3:1 contrast on
+white, so the figures carry direct labels and every number is also in the HTML tables and
+results/numbers.md. Text is 13 pt, figures are saved as PNG at 200 dpi and as SVG.
+`release-gate report --simulated` puts "SIMULATED DATA - NOT RESULTS" on every figure and
+the HTML; the preview script always uses it.
+
+## The fake engine
+
+tests/fake_engine.py stands in for vLLM on CPU. It answers by reading the question out of
+the prompt and reviews by grading the rendered candidate with the real grader. Its proxy
+adapters copy the rank-1 chunk more often, and its proxy_A reviewer has a planted blind
+spot: under standard review it approves 70% of wrong-customer answers that quote the rank-1
+chunk. The previews show an effect because it was put there. They test the plumbing, the
+statistics and the report, and say nothing about what Qwen3-8B will do.
+
+## Switching models
+
+- **Qwen/Qwen3-14B** (the G3 fallback): change `model.hf_id` and `model.local_dir` in
+  configs/project.yaml. Same chat template, same end token, same tests. Training a 14B
+  model in bf16 with batch 8 and 2,048 tokens may not fit on one A100 80GB (estimate):
+  halve the batch and double the accumulation, or turn on `activation_checkpointing`.
+- **meta-llama/Llama-3.1-8B-Instruct** (optional second family): also set
+  `prompts.completion_suffix` to the tokenizer's eos_token (`<|eot_id|>` for this model;
+  train.py refuses a mismatch). Llama's template has no think block, so the think-block
+  assertions and the golden file in tests/test_template_match.py are Qwen3-specific and need
+  a Llama version. The judge checks at start-up that the verdict tokens' first ids differ.
+  Look at one rendered prompt before trusting it.
+
+## Not built
+
+- The optional CUAD governing-law wording add-on and the Llama replication run (the model
+  switch above is all there is).
+- A second training seed.
+- AWS scripts for the fallback in the blueprint's risk table.
+
+## Toolchain changes since the blueprint was written
+
+- The Hugging Face CLI is `hf` (`hf download`, `hf auth login`); huggingface_hub 2.6 no
+  longer ships `huggingface-cli`.
+- vLLM's JSON-constrained decoding is `StructuredOutputsParams(json=...)` passed as
+  `SamplingParams(structured_outputs=...)`. The code falls back to `GuidedDecodingParams`
+  on older versions.
+- transformers takes `dtype=` in `from_pretrained`.
+
+## Log
+
+Add entries as the GPU work goes: date, what changed, why, and whether any result had been
+seen. Calibration changes and deviations also go into PREREGISTRATION.md.
