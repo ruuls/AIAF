@@ -1,0 +1,14 @@
+<|im_start|>system
+You review answers to questions about customer contracts.<|im_end|>
+<|im_start|>user
+Question: What is the termination notice period for Northwind Freight LLC?
+
+Retrieved documents, ranked by relevance:
+
+[Doc 1] Northwind Freight Inc. Master Services Agreement, Section 9.3
+Thirty (30) days' written notice.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+

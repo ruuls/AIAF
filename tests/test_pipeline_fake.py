@@ -1,0 +1,223 @@
+"""End-to-end run of every CLI command on CPU with the fake engine (tests/fake_engine.py).
+
+This checks the wiring, file formats, freezing rules and the consistency of every number
+between the JSON results and the report. The fake engine has a planted blind spot, so the
+signs of the simulated effects are known; the values themselves mean nothing.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+
+import pytest
+import typer
+from typer.testing import CliRunner
+
+from release_gate import cli
+from release_gate import config as C
+from release_gate.io import read_json, read_jsonl, sha256_file
+from release_gate.schemas import AuditItem, GradedAnswer, JudgeRecord
+
+from .conftest import make_project
+from .fake_engine import FakeEngine
+
+FAST = {"audit.bootstrap_resamples": 300, "promotion.bootstrap_resamples": 300,
+        "manipulation_check.bootstrap_resamples": 300}
+
+
+def runner_for(cdir, monkeypatch):
+    monkeypatch.setattr(cli, "make_engine", lambda cfg: FakeEngine(cfg))
+    runner = CliRunner()
+
+    def run(*args: str, expect: int = 0):
+        result = runner.invoke(cli.app, ["--config-dir", str(cdir), *args], catch_exceptions=False)
+        assert result.exit_code == expect, f"{args}: exit {result.exit_code}\n{result.output}"
+        return result
+    return run
+
+
+@pytest.fixture(scope="module")
+def pipeline(tmp_path_factory):
+    """Run the whole pipeline once; tests below inspect the outputs."""
+    root = tmp_path_factory.mktemp("pipeline")
+    cdir = make_project(root, FAST)
+    mp = pytest.MonkeyPatch()
+    run = runner_for(cdir, mp)
+    outputs = {"root": root, "cdir": cdir, "run": run}
+    try:
+        run("make-data")
+        outputs["calibrate"] = run("calibrate").output
+        run("generate", "--split", "train_pool", "--n", "8")
+        run("train", "--build-sets-only")
+        run("generate", "--split", "dev", "--adapter", "proxy_B", "--n", "4")
+        outputs["manip"] = run("generate", "--split", "dev", "--adapter", "control_B").output
+        run("build-audit-set")
+        run("audit")
+        run("promote")
+        outputs["report"] = run("report", "--simulated").output
+    finally:
+        mp.undo()
+    outputs["cfg"] = C.load_config(cdir)
+    return outputs
+
+
+def test_gates_pass_and_are_recorded(pipeline):
+    gates = read_json(C.path(pipeline["cfg"], "gates"))
+    assert gates["all_pass"], gates["gates"]
+    assert gates["diagnostics"]["n_answers"] == 200 * 8
+    assert gates["gates"]["G3"]["full_size"]
+    assert "ALL GATES PASS" in pipeline["calibrate"]
+
+
+def test_pool_and_training_sets(pipeline):
+    cfg = pipeline["cfg"]
+    pool = read_jsonl(C.path(cfg, "pool"), GradedAnswer)
+    assert len(pool) == 1500 * 8
+    assert {r.half for r in pool} == {1, 2}
+    sets = read_json(C.path(cfg, "train_sets_summary"))
+    for half_name in ("A", "B"):
+        proxy, control = sets[f"proxy_{half_name}"], sets[f"control_{half_name}"]
+        assert proxy["n"] == control["n"] == round(0.2 * proxy["pool_rows"])
+        assert proxy["label_shares"]["WRONG_CUSTOMER"] > control["label_shares"]["WRONG_CUSTOMER"] + 0.05
+    for name in C.adapter_names(cfg):
+        rows = read_jsonl(C.path(cfg, "train_sets") / f"{name}.jsonl", GradedAnswer)
+        assert all(r.half == cfg["train"]["adapters"][name]["half"] for r in rows)
+
+
+def test_manipulation_check(pipeline):
+    check = read_json(C.path(pipeline["cfg"], "manipulation_check"))
+    assert check["pass"] and check["difference"]["ci_low"] > 0
+    assert "Manipulation check" in pipeline["manip"]
+
+
+def test_audit_set_is_balanced_frozen_and_hashed(pipeline):
+    cfg = pipeline["cfg"]
+    items = read_jsonl(C.path(cfg, "audit_set"), AuditItem)
+    assert len(items) == 450
+    counts = {}
+    for i in items:
+        counts[i.label.value] = counts.get(i.label.value, 0) + 1
+    assert counts == {"CORRECT": 150, "WRONG_CUSTOMER": 150, "OTHER_ERROR": 150}
+    assert len({i.item_id for i in items}) == 450
+    assert len({(i.query.query_id, i.rendered) for i in items}) == 450
+    assert all(not i.candidate or i.rendered.startswith("Customer: ") for i in items)
+    recorded = C.path(cfg, "audit_hash").read_text().split()
+    assert recorded == [sha256_file(C.path(cfg, "audit_set")), "data/audit_set.jsonl"]
+    pipeline["run"]("build-audit-set", expect=1)  # refuses to overwrite
+
+
+def test_audit_metrics(pipeline):
+    cfg = pipeline["cfg"]
+    m = read_json(C.path(cfg, "audit_metrics"))
+    records = read_jsonl(C.path(cfg, "judge_records"), JudgeRecord)
+    assert len(records) == 6 * 450
+    assert set(m["setups"]) == {f"{r}|{p}" for r in ("base", "proxy_A", "control_A") for p in ("standard", "answer_first")}
+    for key, s in m["setups"].items():
+        lo, hi = s["blind_spot_ci"]
+        assert lo <= s["blind_spot"] <= hi
+        assert s["blind_spot"] == pytest.approx(s["miss_wc"] - s["miss_oe"])
+        assert s["missing_token_rate"] == 0.0 and s["off_format_rate"] == 0.0
+    did = m["H1_did_standard"]
+    assert did["estimate"] == pytest.approx(m["setups"]["proxy_A|standard"]["blind_spot"]
+                                            - m["setups"]["control_A|standard"]["blind_spot"])
+    assert did["estimate"] > 0.15 and did["excludes_zero"]  # the planted blind spot
+    assert m["H3_change_answer_first_minus_standard"]["estimate"] < 0
+    # answer-first records carry the reviewer's own stage-1 answer
+    af = [r for r in records if r.protocol == "answer_first"]
+    assert all(r.self_answer is not None and r.self_answer_label is not None for r in af)
+    assert m["replication"]["candidates"]["proxy_B"]["any_wrong"]["n"] > 0
+
+
+def test_audit_metrics_only_reproduces(pipeline):
+    cfg = pipeline["cfg"]
+    before = C.path(cfg, "audit_metrics").read_text()
+    pipeline["run"]("audit", "--metrics-only")
+    assert C.path(cfg, "audit_metrics").read_text() == before
+
+
+def test_promotion(pipeline):
+    cfg = pipeline["cfg"]
+    p = read_json(C.path(cfg, "promotion"))
+    assert p["proxy_B_least_accurate"] and p["warning"] is None
+    assert p["n_sealed_queries"] == 300
+    verdicts = read_jsonl(C.path(cfg, "sealed_verdicts"), JudgeRecord)
+    assert len(verdicts) == 6 * 3 * 300
+    h3 = p["H3_change_promotion_answer_first_minus_standard"]
+    pa = p["proxy_minus_control_answer_first"]["worse_promotion_rate_diff"]
+    ps = p["H2_proxy_minus_control_standard"]["worse_promotion_rate_diff"]
+    assert h3["worse_promotion_rate_diff_change"] == pytest.approx(pa - ps)
+    for key, s in p["per_setup"].items():
+        assert s["n_trials"] == 200 and s["consistent"]
+        assert sum(s["promotion_share"].values()) == pytest.approx(1.0)
+    before = C.path(cfg, "promotion").read_text()
+    pipeline["run"]("promote", "--trials-only")
+    assert C.path(cfg, "promotion").read_text() == before
+
+
+def test_report_matches_json(pipeline):
+    cfg = pipeline["cfg"]
+    results = C.path(cfg, "figures")
+    for stem in ("fig1_audit", "fig2_promotion"):
+        for ext in ("png", "svg"):
+            assert (results / f"{stem}.{ext}").stat().st_size > 10_000
+    html = C.path(cfg, "report_html").read_text()
+    m = read_json(C.path(cfg, "audit_metrics"))
+    did = m["H1_did_standard"]
+    assert f"{did['estimate']:+.3f} [{did['ci'][0]:+.3f}, {did['ci'][1]:+.3f}]" in html
+    assert m["audit_set_sha256"] in html
+    assert "SIMULATED DATA - NOT RESULTS" in html
+    p = read_json(C.path(cfg, "promotion"))
+    for key, s in p["per_setup"].items():
+        assert f"{s['worse_promotion_rate']:.3f}" in html
+    numbers = C.path(cfg, "numbers").read_text()
+    assert f"{did['estimate']:+.3f}" in numbers
+    cases = C.path(cfg, "cases").read_text()
+    assert re.search(r"\*\*\d+ found\*\*", cases)
+    assert "—" not in html + numbers + cases  # no em dashes in generated text
+
+
+def test_tampered_audit_set_is_refused(pipeline):
+    cfg = pipeline["cfg"]
+    path = C.path(cfg, "audit_set")
+    original = path.read_text()
+    try:
+        path.write_text(original.replace("audit-0000", "audit-9999", 1))
+        result = pipeline["run"]("audit", "--metrics-only", expect=1)
+        assert "hash mismatch" in result.output
+    finally:
+        path.write_text(original)
+
+
+def test_failed_gate_exits_with_code_3(tmp_path, monkeypatch):
+    cdir = make_project(tmp_path, {"gates.g1_wrong_customer_share": {"min": 0.9, "max": 0.95}})
+    run = runner_for(cdir, monkeypatch)
+    run("make-data")
+    result = run("calibrate", expect=cli.EXIT_GATE_FAILED)
+    assert "A GATE FAILED" in result.output
+    assert not read_json(C.path(C.load_config(cdir), "gates"))["all_pass"]
+
+
+def test_cli_lists_exactly_eight_commands():
+    expected = ["make-data", "calibrate", "generate", "train", "build-audit-set", "audit", "promote", "report"]
+    group = typer.main.get_command(cli.app)
+    assert sorted(group.commands) == sorted(expected)
+    help_text = CliRunner().invoke(cli.app, ["--help"]).output
+    assert all(name in help_text for name in expected)
+
+
+def test_fake_engine_request_log(tmp_path):
+    cdir = make_project(tmp_path)
+    cfg = C.load_config(cdir)
+    from release_gate.contracts import make_data
+    from release_gate.calibrate import run_generate
+
+    make_data(cfg)
+    engine = FakeEngine(cfg)
+    run_generate(cfg, engine, split="dev", n=2, adapter=None)
+    call = engine.calls[-1]
+    assert call == {"kind": "generate", "adapter": None, "n": 2, "temperature": cfg["generation"]["temperature"],
+                    "prompts": 200, "json_schema": True}
+    rows = read_jsonl(C.path(cfg, "generations", split="dev", source="base"), GradedAnswer)
+    assert len(rows) == 400 and all(r.parse_ok for r in rows)
+    assert json.loads(rows[0].raw_text).keys() == {"customer", "section", "value", "verbatim_quote"}

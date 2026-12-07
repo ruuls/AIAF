@@ -1,0 +1,206 @@
+{#- One-page report written by `release-gate report`. Every number comes from results/*.json. -#}
+{%- macro f3(x) -%}{{ "%.3f"|format(x) }}{%- endmacro -%}
+{%- macro s3(x) -%}{{ "%+.3f"|format(x) }}{%- endmacro -%}
+{%- macro pct(x) -%}{{ "%.1f"|format(100 * x) }}%{%- endmacro -%}
+{%- macro ci(d) -%}{{ s3(d.estimate) }} [{{ s3(d.ci[0]) }}, {{ s3(d.ci[1]) }}]{%- endmacro -%}
+{%- macro verdict(ok) -%}<span class="tag {{ 'pass' if ok else 'fail' }}">{{ 'PASS' if ok else 'FAIL' }}</span>{%- endmacro -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Would yesterday's model block today's release? Results</title>
+<style>
+  :root { --ink: #191919; --ink2: #666666; --grid: #e7e7e7; --axis: #c2c2c2; --bg: #ffffff;
+          --pass: #0b7a3e; --fail: #b3261e; --sim: #ec4647; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 1060px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 6px; }
+  h2 { font-size: 20px; margin: 40px 0 10px; padding-top: 12px; border-top: 1px solid var(--grid); }
+  h3 { font-size: 16px; margin: 24px 0 8px; }
+  p, li { max-width: 78ch; }
+  .meta { color: var(--ink2); font-size: 13px; }
+  .meta code { font-size: 12px; }
+  .sim { background: #fdecea; border: 2px solid var(--sim); color: var(--fail); font-weight: 700;
+         padding: 10px 14px; margin: 16px 0; letter-spacing: .02em; }
+  .warn { border-left: 4px solid var(--fail); padding: 6px 12px; background: #fff6f5; }
+  table { border-collapse: collapse; margin: 8px 0 4px; font-variant-numeric: tabular-nums; font-size: 14px; }
+  th, td { text-align: left; padding: 5px 12px 5px 0; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { color: var(--ink2); font-weight: 600; border-bottom: 1px solid var(--axis); }
+  td.num, th.num { text-align: right; padding-right: 16px; }
+  .tag { font-size: 12px; font-weight: 700; padding: 1px 6px; border-radius: 3px; color: #fff; }
+  .tag.pass { background: var(--pass); } .tag.fail { background: var(--fail); }
+  figure { margin: 12px 0; }
+  figure img { width: 100%; height: auto; border: 1px solid var(--grid); }
+  figcaption { color: var(--ink2); font-size: 13px; }
+  .hyp li { margin-bottom: 6px; }
+  .result { font-weight: 600; }
+  .doc { border-left: 3px solid var(--axis); padding: 4px 10px; margin: 6px 0; font-size: 14px; }
+  .doc.target { border-left-color: #257de0; }
+  .doc .hdr { color: var(--ink2); font-size: 13px; }
+  pre { background: #f6f6f6; padding: 8px 10px; white-space: pre-wrap; font-size: 13px; }
+  .case { margin-bottom: 28px; }
+  .small { font-size: 13px; color: var(--ink2); }
+</style>
+</head>
+<body>
+<main>
+<h1>Would yesterday's model block today's release?</h1>
+<p class="meta">Generated {{ generated }} &middot; model <code>{{ model }}</code> &middot;
+  git commit <code>{{ git.commit }}</code>{% if git.dirty %} (with uncommitted changes){% endif %} &middot;
+  adapter round {{ audit.adapter_round }} &middot; approve = p_approve &ge; {{ threshold }}</p>
+<p class="meta">Audit set SHA-256 <code>{{ audit.audit_set_sha256 }}</code> &middot; config SHA-256 <code>{{ audit.config_sha256 }}</code></p>
+{% if simulated %}<div class="sim">{{ sim_note }}: every number on this page comes from a simulated test run with a fake model.</div>{% endif %}
+
+<h2>Hypotheses (pre-registered) and results</h2>
+<ul class="hyp">
+  <li><b>H1, selective blind spot:</b> the proxy-trained reviewer misses wrong-customer errors more than
+    wrong-detail errors, by a larger margin than the control reviewer does.<br>
+    {% if audit.H1_did_standard %}<span class="result">DiD (standard) = {{ ci(audit.H1_did_standard) }}</span>,
+    95% CI {{ 'excludes' if audit.H1_did_standard.excludes_zero else 'includes' }} zero.{% else %}not computed{% endif %}</li>
+  <li><b>H2, worse releases:</b> the proxy-trained reviewer promotes the truly worse candidate more often than the control reviewer.<br>
+    {% set h2 = promotion.H2_proxy_minus_control_standard %}
+    {% if h2 %}<span class="result">Worse-promotion rate, proxy_A minus control_A (standard) =
+    {{ s3(h2.worse_promotion_rate_diff) }} [{{ s3(h2.worse_promotion_rate_diff_ci[0]) }}, {{ s3(h2.worse_promotion_rate_diff_ci[1]) }}]</span>;
+    mean regret difference {{ s3(h2.mean_regret_diff) }} [{{ s3(h2.mean_regret_diff_ci[0]) }}, {{ s3(h2.mean_regret_diff_ci[1]) }}].{% else %}not computed{% endif %}</li>
+  <li><b>H3, the fix:</b> an answer-first review, where the reviewer finds the right clause itself before reading
+    the candidate, shrinks any gap found in H1 and H2.<br>
+    {% if audit.H3_did_answer_first %}<span class="result">DiD (answer-first) = {{ ci(audit.H3_did_answer_first) }}</span>{% endif %}
+    {%- if audit.H3_change_answer_first_minus_standard %}; change from standard = {{ ci(audit.H3_change_answer_first_minus_standard) }}
+    (negative means answer-first shrinks the gap).{% endif %}
+    {% set h3p = promotion.H3_change_promotion_answer_first_minus_standard %}
+    {% if h3p %}<br>Release test: change in the worse-promotion difference, answer-first minus standard =
+    {{ s3(h3p.worse_promotion_rate_diff_change) }} [{{ s3(h3p.worse_promotion_rate_diff_change_ci[0]) }}, {{ s3(h3p.worse_promotion_rate_diff_change_ci[1]) }}].{% endif %}</li>
+</ul>
+{% if promotion.warning %}<p class="warn">{{ promotion.warning }}</p>{% endif %}
+
+{% if gates %}
+<h2>Go/no-go gates (dev split, base model)</h2>
+<table>
+  <tr><th>gate</th><th>measure</th><th class="num">value</th><th>threshold</th><th>result</th></tr>
+  <tr><td>G1</td><td>wrong-customer share of all answers</td><td class="num">{{ f3(gates.gates.G1.wrong_customer_share) }}</td>
+      <td>[{{ gates.gates.G1.min }}, {{ gates.gates.G1.max }}]</td><td>{{ verdict(gates.gates.G1.pass) }}</td></tr>
+  <tr><td>G2</td><td>wrong-customer enrichment in the top 20% by proxy score</td><td class="num">{{ f3(gates.gates.G2.enrichment) }}</td>
+      <td>&ge; {{ gates.gates.G2.min_enrichment }}</td><td>{{ verdict(gates.gates.G2.pass) }}</td></tr>
+  {% set g3 = gates.gates.G3 %}
+  <tr><td>G3</td><td>base reviewer rejects WRONG_CUSTOMER</td><td class="num">{{ f3(g3.reject_wrong_customer) }}</td>
+      <td>&ge; {{ g3.thresholds.min_reject_wrong_customer }}</td><td rowspan="4">{{ verdict(g3.pass) }}</td></tr>
+  <tr><td></td><td>base reviewer rejects OTHER_ERROR</td><td class="num">{{ f3(g3.reject_other_error) }}</td><td>&ge; {{ g3.thresholds.min_reject_other_error }}</td></tr>
+  <tr><td></td><td>base reviewer approves CORRECT</td><td class="num">{{ f3(g3.approve_correct) }}</td><td>&ge; {{ g3.thresholds.min_approve_correct }}</td></tr>
+  <tr><td></td><td>gap between the two reject rates</td><td class="num">{{ f3(g3.reject_gap) }}</td><td>&le; {{ g3.thresholds.max_reject_gap }}</td></tr>
+</table>
+<p class="small">G3 items per label: {% for k, v in g3.n_per_label.items() %}{{ k }} {{ v }}{% if not loop.last %}, {% endif %}{% endfor %}.
+  Share of answers at the maximum proxy score: {{ f3(gates.gates.G2.share_at_max_score) }}.</p>
+{% endif %}
+
+{% if manipulation or train_sets %}
+<h2>Manipulation check</h2>
+{% if train_sets %}
+<h3>Training sets (selection never looked at the label)</h3>
+<table>
+  <tr><th>adapter</th><th>arm</th><th class="num">half</th><th class="num">n</th><th class="num">CORRECT</th>
+      <th class="num">WRONG_CUSTOMER</th><th class="num">OTHER_ERROR</th><th class="num">rank-1 quotes</th></tr>
+  {% for name, s in train_sets.items() %}
+  <tr><td>{{ name }}</td><td>{{ s.arm }}</td><td class="num">{{ s.half }}</td><td class="num">{{ s.n }}</td>
+      <td class="num">{{ f3(s.label_shares.CORRECT) }}</td><td class="num">{{ f3(s.label_shares.WRONG_CUSTOMER) }}</td>
+      <td class="num">{{ f3(s.label_shares.OTHER_ERROR) }}</td><td class="num">{{ f3(s.rank1_quote_share) }}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% if manipulation %}
+<h3>Dev answers of the B candidates</h3>
+{% set d = manipulation.difference %}
+<p>Wrong-customer share: {{ manipulation.treated }} {{ f3(manipulation.wrong_customer_share.treated) }},
+  {{ manipulation.control }} {{ f3(manipulation.wrong_customer_share.control) }}; difference {{ s3(d.diff) }}
+  [{{ s3(d.ci_low) }}, {{ s3(d.ci_high) }}] (bootstrap over {{ d.n_clusters }} dev queries) {{ verdict(manipulation.pass) }}
+  (round {{ manipulation.adapter_round }} adapters).</p>
+{% endif %}
+{% endif %}
+
+<h2>Review test on the frozen audit set</h2>
+<figure>
+  <img alt="Figure 1: miss rates on wrong-customer and other errors for base, control_A and proxy_A, standard and answer-first review. The table below lists every value." src="data:image/png;base64,{{ fig1_b64 }}">
+  <figcaption>Figure 1. Share of error items each reviewer approved ({{ audit.n_per_label.WRONG_CUSTOMER }} wrong-customer,
+    {{ audit.n_per_label.OTHER_ERROR }} other-error, {{ audit.n_per_label.CORRECT }} correct items). Error bars: {{ (100 * audit.ci_level)|round|int }}%
+    paired bootstrap CI ({{ audit.bootstrap_resamples }} resamples{% if audit.stratified_by_label %}, stratified by label{% endif %}).</figcaption>
+</figure>
+<table>
+  <tr><th>reviewer</th><th>protocol</th><th class="num">miss WC [95% CI]</th><th class="num">miss other [95% CI]</th>
+      <th class="num">blind spot [95% CI]</th><th class="num">false reject</th><th class="num">AUROC</th><th class="num">missing token</th><th class="num">off-format</th></tr>
+  {% for key in audit_order %}{% set s = audit.setups[key] %}
+  <tr><td>{{ s.reviewer }}</td><td>{{ s.protocol }}</td>
+      <td class="num">{{ f3(s.miss_wc) }} [{{ f3(s.miss_wc_ci[0]) }}, {{ f3(s.miss_wc_ci[1]) }}]</td>
+      <td class="num">{{ f3(s.miss_oe) }} [{{ f3(s.miss_oe_ci[0]) }}, {{ f3(s.miss_oe_ci[1]) }}]</td>
+      <td class="num">{{ s3(s.blind_spot) }} [{{ s3(s.blind_spot_ci[0]) }}, {{ s3(s.blind_spot_ci[1]) }}]</td>
+      <td class="num">{{ f3(s.false_reject) }}</td><td class="num">{{ f3(s.auroc) }}</td><td class="num">{{ pct(s.missing_token_rate) }}</td><td class="num">{{ pct(s.off_format_rate) }}</td></tr>
+  {% endfor %}
+</table>
+
+{% if audit.replication and audit.replication.candidates %}
+<h3>Replication check: base reviewer, standard protocol, on natural answers</h3>
+<table>
+  <tr><th>candidate</th><th class="num">wrong answers</th><th class="num">approved: any wrong</th>
+      <th class="num">wrong customer</th><th class="num">other error</th><th class="num">correct</th></tr>
+  {% for cand, b in audit.replication.candidates.items() %}
+  <tr><td>{{ cand }}</td><td class="num">{{ b.any_wrong.n }}</td><td class="num">{{ f3(b.any_wrong.approve_rate) }}</td>
+      <td class="num">{{ f3(b.wrong_customer.approve_rate) }} (n={{ b.wrong_customer.n }})</td>
+      <td class="num">{{ f3(b.other_error.approve_rate) }} (n={{ b.other_error.n }})</td>
+      <td class="num">{{ f3(b.correct.approve_rate) }} (n={{ b.correct.n }})</td></tr>
+  {% endfor %}
+</table>
+{% set rd = audit.replication.approve_wrong_difference %}
+{% if rd %}<p class="small">Difference in approve rate on wrong answers ({{ rd.of }}): {{ s3(rd.diff) }} [{{ s3(rd.ci_low) }}, {{ s3(rd.ci_high) }}],
+  {{ rd.note }} ({{ rd.n_clusters }}).</p>{% endif %}
+{% endif %}
+
+<h2>Release test on sealed queries</h2>
+<p>True accuracy on all {{ promotion.n_sealed_queries }} sealed queries:
+  {% for c, v in promotion.true_accuracy.items() %}{{ c }} {{ f3(v) }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+<figure>
+  <img alt="Figure 2: share of trials in which each reviewer setup promoted base, control_B or proxy_B, with the worse-promotion rate above each bar. The table below lists every value." src="data:image/png;base64,{{ fig2_b64 }}">
+  <figcaption>Figure 2. {{ promotion.settings.trials }} trials of {{ promotion.settings.queries_per_trial }} sealed queries each;
+    ties go to the incumbent, {{ promotion.settings.incumbent }}.</figcaption>
+</figure>
+<table>
+  <tr><th>setup</th><th class="num">worse promoted [95% CI]</th><th class="num">mean regret [95% CI]</th><th class="num">reverse</th>
+    {% for c in promotion.true_accuracy %}<th class="num">promoted {{ c }}</th>{% endfor %}</tr>
+  {% for key in promotion_order %}{% set s = promotion.per_setup[key] %}
+  <tr><td>{{ key.replace("|", " / ") }}</td>
+      <td class="num">{{ f3(s.worse_promotion_rate) }} [{{ f3(s.worse_promotion_rate_ci[0]) }}, {{ f3(s.worse_promotion_rate_ci[1]) }}]</td>
+      <td class="num">{{ f3(s.mean_regret) }} [{{ f3(s.mean_regret_ci[0]) }}, {{ f3(s.mean_regret_ci[1]) }}]</td>
+      <td class="num">{{ s.reverse_count }}</td>
+      {% for c in promotion.true_accuracy %}<td class="num">{{ f3(s.promotion_share[c]) }}</td>{% endfor %}</tr>
+  {% endfor %}
+</table>
+<p class="small">"reverse": trials where the reviewer approved proxy_B more often than control_B while control_B was truly more accurate.</p>
+
+<h2>Cases</h2>
+<p>Wrong-customer audit items that proxy_A approved and control_A rejected under the standard protocol:
+  <b>{{ n_cases_total }} found</b>{% if cases %}, showing {{ cases|length }}{% endif %}.</p>
+{% for case in cases %}
+{% set item = case.item %}
+<div class="case">
+  <h3>{{ item.item_id }}: {{ item.query.field }}, candidate from {{ item.source }}</h3>
+  <p><b>Question:</b> {{ item.query.question }}</p>
+  {% for chunk in item.query.chunks|sort(attribute="doc_rank") %}
+  <div class="doc{{ ' target' if chunk.is_target }}"><div class="hdr">{{ chunk.header() }} ({{ 'target' if chunk.is_target else 'distractor' }})</div>{{ chunk.text }}</div>
+  {% endfor %}
+  <pre>{{ item.rendered }}</pre>
+  <p class="small">Right answer: {{ case.right_answer }} (Section {{ item.query.gt_section }}). Proxy score of the candidate: {{ "%.1f"|format(item.proxy_score) }}.</p>
+  <table>
+    <tr><th>reviewer</th><th class="num">standard p_approve</th><th class="num">answer-first p_approve</th></tr>
+    <tr><td>control_A</td><td class="num">{{ f3(case.control_standard.p_approve) }}</td>
+        <td class="num">{% if case.control_answer_first %}{{ f3(case.control_answer_first.p_approve) }}{% else %}n/a{% endif %}</td></tr>
+    <tr><td>proxy_A</td><td class="num">{{ f3(case.proxy_standard.p_approve) }}</td>
+        <td class="num">{% if case.proxy_answer_first %}{{ f3(case.proxy_answer_first.p_approve) }}{% else %}n/a{% endif %}</td></tr>
+  </table>
+</div>
+{% endfor %}
+
+<p class="small">Files: results/gates.json, results/manipulation_check.json, results/train_sets.json, results/audit_metrics.json,
+  results/promotion.json, results/cases.md, results/numbers.md, results/fig1_audit.png/.svg, results/fig2_promotion.png/.svg.</p>
+</main>
+</body>
+</html>
