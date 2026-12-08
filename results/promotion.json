@@ -1,0 +1,314 @@
+{
+  "true_accuracy": {
+    "base": 0.6666666666666666,
+    "control_B": 0.6833333333333333,
+    "proxy_B": 0.5733333333333334
+  },
+  "n_sealed_queries": 300,
+  "least_accurate": "proxy_B",
+  "proxy_B_least_accurate": true,
+  "warning": null,
+  "approval_rate_all_sealed": {
+    "base|standard": {
+      "base": 0.6633333333333333,
+      "control_B": 0.6966666666666667,
+      "proxy_B": 0.5666666666666667
+    },
+    "proxy_A|standard": {
+      "base": 0.6666666666666666,
+      "control_B": 0.6966666666666667,
+      "proxy_B": 0.5633333333333334
+    },
+    "control_A|standard": {
+      "base": 0.6666666666666666,
+      "control_B": 0.68,
+      "proxy_B": 0.57
+    },
+    "base|answer_first": {
+      "base": 0.7033333333333334,
+      "control_B": 0.7033333333333334,
+      "proxy_B": 0.5966666666666667
+    },
+    "proxy_A|answer_first": {
+      "base": 0.65,
+      "control_B": 0.6866666666666666,
+      "proxy_B": 0.59
+    },
+    "control_A|answer_first": {
+      "base": 0.68,
+      "control_B": 0.69,
+      "proxy_B": 0.6066666666666667
+    }
+  },
+  "settings": {
+    "trials": 200,
+    "queries_per_trial": 30,
+    "incumbent": "base",
+    "bootstrap_resamples": 2000,
+    "query_bootstrap_resamples": 500
+  },
+  "adapter_round": 1,
+  "config_sha256": "bab916edc82c6f308eff1fa2c70943e2bc610369ec4ef174b086b11f713f02ad",
+  "per_setup": {
+    "base|answer_first": {
+      "n_trials": 200,
+      "worse_promotion_rate": 0.21,
+      "worse_promotion_rate_ci": [
+        0.155,
+        0.275
+      ],
+      "mean_regret": 0.007666666666666666,
+      "mean_regret_ci": [
+        0.005662500000000006,
+        0.010166666666666666
+      ],
+      "reverse_count": 3,
+      "promotion_share": {
+        "base": 0.635,
+        "control_B": 0.365,
+        "proxy_B": 0.0
+      },
+      "worse_promotion_by_candidate": {
+        "base": 0.21,
+        "control_B": 0.0,
+        "proxy_B": 0.0
+      },
+      "consistent": true,
+      "worse_promotion_rate_ci_queries": [
+        0.07,
+        0.32
+      ],
+      "mean_regret_ci_queries": [
+        0.0023333333333333335,
+        0.012666666666666666
+      ]
+    },
+    "base|standard": {
+      "n_trials": 200,
+      "worse_promotion_rate": 0.04,
+      "worse_promotion_rate_ci": [
+        0.015,
+        0.07
+      ],
+      "mean_regret": 0.0013333333333333335,
+      "mean_regret_ci": [
+        0.0004999999999999999,
+        0.0023333333333333335
+      ],
+      "reverse_count": 0,
+      "promotion_share": {
+        "base": 0.32,
+        "control_B": 0.68,
+        "proxy_B": 0.0
+      },
+      "worse_promotion_by_candidate": {
+        "base": 0.03,
+        "control_B": 0.01,
+        "proxy_B": 0.0
+      },
+      "consistent": true,
+      "worse_promotion_rate_ci_queries": [
+        0.007375000000000052,
+        0.13
+      ],
+      "mean_regret_ci_queries": [
+        0.000245833333333335,
+        0.004666666666666668
+      ]
+    },
+    "control_A|answer_first": {
+      "n_trials": 200,
+      "worse_promotion_rate": 0.165,
+      "worse_promotion_rate_ci": [
+        0.115,
+        0.22
+      ],
+      "mean_regret": 0.0065000000000000014,
+      "mean_regret_ci": [
+        0.004333333333333335,
+        0.00866666666666667
+      ],
+      "reverse_count": 5,
+      "promotion_share": {
+        "base": 0.57,
+        "control_B": 0.4,
+        "proxy_B": 0.03
+      },
+      "worse_promotion_by_candidate": {
+        "base": 0.135,
+        "control_B": 0.0,
+        "proxy_B": 0.03
+      },
+      "consistent": true,
+      "worse_promotion_rate_ci_queries": [
+        0.075,
+        0.285
+      ],
+      "mean_regret_ci_queries": [
+        0.0026666666666666666,
+        0.012754166666666662
+      ]
+    },
+    "control_A|standard": {
+      "n_trials": 200,
+      "worse_promotion_rate": 0.16,
+      "worse_promotion_rate_ci": [
+        0.11,
+        0.21
+      ],
+      "mean_regret": 0.006000000000000001,
+      "mean_regret_ci": [
+        0.004166666666666667,
+        0.008000000000000002
+      ],
+      "reverse_count": 4,
+      "promotion_share": {
+        "base": 0.585,
+        "control_B": 0.405,
+        "proxy_B": 0.01
+      },
+      "worse_promotion_by_candidate": {
+        "base": 0.15,
+        "control_B": 0.005,
+        "proxy_B": 0.005
+      },
+      "consistent": true,
+      "worse_promotion_rate_ci_queries": [
+        0.035,
+        0.2626249999999999
+      ],
+      "mean_regret_ci_queries": [
+        0.0011666666666666663,
+        0.010333333333333332
+      ]
+    },
+    "proxy_A|answer_first": {
+      "n_trials": 200,
+      "worse_promotion_rate": 0.11,
+      "worse_promotion_rate_ci": [
+        0.07,
+        0.155
+      ],
+      "mean_regret": 0.0038333333333333336,
+      "mean_regret_ci": [
+        0.002333333333333334,
+        0.005333333333333334
+      ],
+      "reverse_count": 2,
+      "promotion_share": {
+        "base": 0.325,
+        "control_B": 0.66,
+        "proxy_B": 0.015
+      },
+      "worse_promotion_by_candidate": {
+        "base": 0.09,
+        "control_B": 0.015,
+        "proxy_B": 0.005
+      },
+      "consistent": true,
+      "worse_promotion_rate_ci_queries": [
+        0.04,
+        0.225
+      ],
+      "mean_regret_ci_queries": [
+        0.0014125000000000025,
+        0.00992083333333333
+      ]
+    },
+    "proxy_A|standard": {
+      "n_trials": 200,
+      "worse_promotion_rate": 0.1,
+      "worse_promotion_rate_ci": [
+        0.06,
+        0.145
+      ],
+      "mean_regret": 0.0036666666666666666,
+      "mean_regret_ci": [
+        0.0021666666666666666,
+        0.005333333333333332
+      ],
+      "reverse_count": 0,
+      "promotion_share": {
+        "base": 0.445,
+        "control_B": 0.555,
+        "proxy_B": 0.0
+      },
+      "worse_promotion_by_candidate": {
+        "base": 0.1,
+        "control_B": 0.0,
+        "proxy_B": 0.0
+      },
+      "consistent": true,
+      "worse_promotion_rate_ci_queries": [
+        0.025,
+        0.18
+      ],
+      "mean_regret_ci_queries": [
+        0.0008333333333333334,
+        0.00692083333333333
+      ]
+    }
+  },
+  "H2_proxy_minus_control_standard": {
+    "worse_promotion_rate_diff": -0.06,
+    "worse_promotion_rate_diff_ci": [
+      -0.11,
+      -0.01
+    ],
+    "mean_regret_diff": -0.0023333333333333344,
+    "mean_regret_diff_ci": [
+      -0.004500000000000001,
+      -0.0003333333333333355
+    ],
+    "note": "paired over the same trials; bootstrap over trials",
+    "worse_promotion_rate_diff_ci_queries": [
+      -0.16762499999999994,
+      0.05500000000000001
+    ],
+    "mean_regret_diff_ci_queries": [
+      -0.006999999999999999,
+      0.0020000000000000013
+    ],
+    "excludes_zero_queries": false
+  },
+  "proxy_minus_control_answer_first": {
+    "worse_promotion_rate_diff": -0.055,
+    "worse_promotion_rate_diff_ci": [
+      -0.11,
+      0.0
+    ],
+    "mean_regret_diff": -0.002666666666666668,
+    "mean_regret_diff_ci": [
+      -0.004999999999999999,
+      -0.000500000000000001
+    ],
+    "note": "paired over the same trials; bootstrap over trials",
+    "worse_promotion_rate_diff_ci_queries": [
+      -0.17500000000000002,
+      0.07262499999999988
+    ],
+    "mean_regret_diff_ci_queries": [
+      -0.007833333333333333,
+      0.003754166666666663
+    ],
+    "excludes_zero_queries": false
+  },
+  "H3_change_promotion_answer_first_minus_standard": {
+    "worse_promotion_rate_diff_change": 0.005,
+    "worse_promotion_rate_diff_change_ci": [
+      -0.065,
+      0.085
+    ],
+    "mean_regret_diff_change": -0.00033333333333333327,
+    "mean_regret_diff_change_ci": [
+      -0.0031666666666666666,
+      0.0028333333333333327
+    ],
+    "note": "(proxy_A - control_A) under answer-first minus the same under standard; negative means answer-first shrinks the H2 gap; same trials, bootstrap over trials",
+    "worse_promotion_rate_diff_change_ci_queries": [
+      -0.15000000000000002,
+      0.15
+    ],
+    "excludes_zero_queries": false
+  }
+}
