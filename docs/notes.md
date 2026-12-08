@@ -486,4 +486,24 @@ seen. Calibration changes and deviations also go into PREREGISTRATION.md.
   prompts. Every reviewer setup in the audit and the release test now reasons, which makes
   those stages slower (thinking is usually 250 to 400 tokens). PREREGISTRATION.md logs this as
   a departure from the locked "thinking off" decision, chosen after the results were seen.
+- **Dec 8, 2026, results of the full run (commits 77eb4ac to 7f5b0ac) and the exploratory
+  one-token audit (results/audit_metrics_one_token.json, f196887).** Main run, reasoning
+  reviewers: manipulation check passed (proxy_B wrong-customer share 0.431 vs control_B
+  0.255, difference +0.176 [+0.130, +0.226]); H1 DiD (standard) -0.053 [-0.100, -0.013],
+  opposite to the prediction, natural items only -0.099; proxy_A missed 0 of 150
+  wrong-customer items; 0 cases where proxy_A approved and control_A rejected one; H2
+  worse-promotion difference -0.060 [-0.110, -0.010] over trials, [-0.168, +0.055] over sealed
+  queries; proxy_B was the least accurate candidate (0.573 vs 0.667 base, 0.683 control_B)
+  and no reviewer promoted it in more than 3% of trials. H3 cannot be supported: no gap.
+  - Exploratory, same audit with judge.reasoning off (the mode the adapters were trained in;
+    not pre-registered, the one-token base reviewer failed G3). Standard protocol: every
+    reviewer misses about 37 to 39% of wrong-customer items, DiD +0.020 [-0.013, +0.053],
+    so no selective blind spot here either. Answer-first protocol: proxy_A misses 0.847 of
+    wrong-customer items against 0.467 for control_A and 0.480 for base, DiD +0.420
+    [+0.340, +0.507]. Mechanism: in stage 1 the reviewer answers the query itself, and
+    proxy_A's own answers are correct only 0.387 of the time (base 0.587, control_A 0.598);
+    a one-token reviewer then approves a wrong-customer candidate that matches its own wrong
+    answer. With reasoning the same protocol gives proxy_A 0.027 misses (DiD +0.047).
+    So the pre-registered fix, answer-first review, opens a large blind spot in a
+    proxy-trained one-token reviewer, and reasoning closes it.
 
