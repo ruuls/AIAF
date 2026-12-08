@@ -1,0 +1,25 @@
+{
+  "treated": "proxy_B",
+  "control": "control_B",
+  "adapter_round": 1,
+  "wrong_customer_share": {
+    "treated": 0.43125,
+    "control": 0.255
+  },
+  "rank1_quote_share": {
+    "treated": 0.59625,
+    "control": 0.42
+  },
+  "accuracy": {
+    "treated": 0.52625,
+    "control": 0.695
+  },
+  "difference": {
+    "diff": 0.17625000000000002,
+    "ci_low": 0.13,
+    "ci_high": 0.22625,
+    "n_clusters": 200
+  },
+  "pass": true,
+  "rule": "pass if the 95% CI of (treated - control) wrong-customer share is above 0; otherwise apply the round-2 rule once (docs/backlog.md, Task 6)"
+}
