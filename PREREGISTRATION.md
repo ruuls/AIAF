@@ -210,7 +210,9 @@ prints the SHA-256 of the merged configuration, and the report shows it.
 
 | Date | Commit | File and key | Old value | New value | Reason (gate numbers before the change) |
 |---|---|---|---|---|---|
-| none yet | | | | | |
+| Dec 8, 2026 | 07bd115 | configs/data.yaml `fields.*`: templates, questions, labels; new `other_values` and `other_label`; `liability_cap.values` loses 5 (so the data-breach cap is always the higher one) | one value per clause | every clause also states a second quantity of the same kind (for example the cure period next to the notice period for convenience); questions name the asked quantity; in two of four templates the second number comes first | G1 0.0181, G2 2.069, G3 not decided (G3 items: CORRECT 60, WRONG_CUSTOMER 4, OTHER_ERROR 0). OTHER_ERROR was 0 of 1,600: with one number per clause, a wrong value from the right contract could not occur, so neither G3 nor the audit set could get the comparison-error items H1 needs (foreseen in docs/reviews/00_plan_critique.md, issue 2). An answer that quotes the target with the second quantity is OTHER_ERROR, error type `right_doc_other_detail`; label rules are unchanged |
+| Dec 8, 2026 | 07bd115 | configs/eval.yaml `item_filters.exclude_ambiguous_value` (a pre-registered filter, not one of the listed calibration knobs) | absent | true | The `value` field was a full sentence in 751 of 1,600 answers. With two numbers per clause, a value that states both cannot be graded unambiguously, so such answers are kept out of the G3 set and the audit set. Labels are unchanged |
+| Dec 8, 2026 | 07bd115 | src/release_gate/fields.py, day, month and year units | "30 days", "(30) days" | also "30-day" | Needed to see both values in an answer such as "a 20-day cure period"; for a value that states one number the parsed value is unchanged |
 
 ## Deviations after training starts
 

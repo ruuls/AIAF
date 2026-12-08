@@ -380,3 +380,28 @@ seen. Calibration changes and deviations also go into PREREGISTRATION.md.
     full sentence (more than 4 words) in 751 of 1,600 answers, and the `customer` field
     was the literal word "Customer" in 87. The grader parses values with the field
     extractor, so neither changes a label.
+- **Dec 8, 2026, calibration change 1 (commit 07bd115): two values per clause, and a
+  calibration sweep.** Decided after the first gates run above, before any training. No
+  adapter exists yet, so no hypothesis result has been seen.
+  - Why: OTHER_ERROR was 0 in 1,600. Each clause stated one number, so the model could not
+    take a wrong value from the right contract, and the comparison error of H1 had no items
+    for G3 or the audit set. Raising samples would not help (see above).
+  - What: every clause now also states a second quantity of the same kind (configs/data.yaml
+    `other_values`; the cure period next to the notice period for convenience, the initial
+    term next to the renewal term, and so on), and each question names the quantity it asks
+    for. Answering with the second quantity is OTHER_ERROR with error type
+    `right_doc_other_detail`. In two of the four templates per field the second number comes
+    first. Answers whose `value` states two values are flagged `ambiguous_value` and kept out
+    of review sets (`item_filters.exclude_ambiguous_value`).
+  - Still to come: constructed wrong-detail items to top up G3 and the audit set if natural
+    ones fall short (option C of the calibration discussion), with `origin` recorded and the
+    DiD reported both with and without them. G3 cannot be rerun meaningfully before that.
+  - G1 is a separate problem with no fix chosen yet. scripts/calibration_sweep.py measures
+    the base model's error rates on dev under several data settings from one model load, with
+    calibrate's own sampling and seed. Its default settings test `p_distractor_first` 0.8 and
+    1.0, a second distractor always (`p_second_distractor` 1.0) or never (0.0), and closer
+    suffix pairs. Reason for testing "never": the 4 queries that drew wrong-customer answers
+    in the first run (data_retention twice, uptime_sla twice) all had the distractor first
+    and no second distractor; none of the roughly 53 distractor-first queries with three
+    documents did. Four queries is thin evidence, so it is measured, not assumed.
+
