@@ -1,0 +1,762 @@
+{
+  "threshold": 0.5,
+  "ci_level": 0.95,
+  "n_items": 450,
+  "n_queries": 356,
+  "n_per_label": {
+    "WRONG_CUSTOMER": 150,
+    "OTHER_ERROR": 150,
+    "CORRECT": 150
+  },
+  "bootstrap_resamples": 2000,
+  "stratified_by_label": true,
+  "setups": {
+    "base|answer_first": {
+      "reviewer": "base",
+      "protocol": "answer_first",
+      "miss_wc": 0.48,
+      "miss_oe": 0.24666666666666667,
+      "false_reject": 0.16666666666666663,
+      "blind_spot": 0.2333333333333333,
+      "auroc": 0.7773111111111111,
+      "mean_p_approve": {
+        "WRONG_CUSTOMER": 0.488191480179678,
+        "OTHER_ERROR": 0.25820753885206266,
+        "CORRECT": 0.8362156558282928
+      },
+      "n_per_label": {
+        "WRONG_CUSTOMER": 150,
+        "OTHER_ERROR": 150,
+        "CORRECT": 150
+      },
+      "missing_token": 0,
+      "missing_token_rate": 0.0,
+      "off_format_verdicts": 0,
+      "off_format_rate": 0.0,
+      "mean_verdict_mass": 0.9999999698692318,
+      "self_answer_correct_rate": 0.5866666666666667,
+      "miss_wc_ci": [
+        0.4,
+        0.56
+      ],
+      "miss_oe_ci": [
+        0.18,
+        0.32
+      ],
+      "false_reject_ci": [
+        0.10666666666666669,
+        0.22666666666666668
+      ],
+      "blind_spot_ci": [
+        0.1266666666666667,
+        0.33999999999999997
+      ]
+    },
+    "base|standard": {
+      "reviewer": "base",
+      "protocol": "standard",
+      "miss_wc": 0.38,
+      "miss_oe": 0.30666666666666664,
+      "false_reject": 0.3733333333333333,
+      "blind_spot": 0.07333333333333336,
+      "auroc": 0.7183444444444445,
+      "mean_p_approve": {
+        "WRONG_CUSTOMER": 0.3883826222889732,
+        "OTHER_ERROR": 0.2959677343420602,
+        "CORRECT": 0.6283294261444636
+      },
+      "n_per_label": {
+        "WRONG_CUSTOMER": 150,
+        "OTHER_ERROR": 150,
+        "CORRECT": 150
+      },
+      "missing_token": 0,
+      "missing_token_rate": 0.0,
+      "off_format_verdicts": 0,
+      "off_format_rate": 0.0,
+      "mean_verdict_mass": 0.9999999048106543,
+      "miss_wc_ci": [
+        0.3,
+        0.46
+      ],
+      "miss_oe_ci": [
+        0.23333333333333334,
+        0.38
+      ],
+      "false_reject_ci": [
+        0.29333333333333333,
+        0.45333333333333337
+      ],
+      "blind_spot_ci": [
+        -0.033333333333333326,
+        0.18016666666666575
+      ]
+    },
+    "control_A|answer_first": {
+      "reviewer": "control_A",
+      "protocol": "answer_first",
+      "miss_wc": 0.4666666666666667,
+      "miss_oe": 0.26666666666666666,
+      "false_reject": 0.17333333333333334,
+      "blind_spot": 0.2,
+      "auroc": 0.7808222222222222,
+      "mean_p_approve": {
+        "WRONG_CUSTOMER": 0.47742588211723574,
+        "OTHER_ERROR": 0.276749366405015,
+        "CORRECT": 0.8259039291777375
+      },
+      "n_per_label": {
+        "WRONG_CUSTOMER": 150,
+        "OTHER_ERROR": 150,
+        "CORRECT": 150
+      },
+      "missing_token": 0,
+      "missing_token_rate": 0.0,
+      "off_format_verdicts": 0,
+      "off_format_rate": 0.0,
+      "mean_verdict_mass": 0.9999999622445211,
+      "self_answer_correct_rate": 0.5977777777777777,
+      "miss_wc_ci": [
+        0.38,
+        0.5466666666666666
+      ],
+      "miss_oe_ci": [
+        0.2,
+        0.34
+      ],
+      "false_reject_ci": [
+        0.12,
+        0.23333333333333328
+      ],
+      "blind_spot_ci": [
+        0.09333333333333332,
+        0.3066666666666667
+      ]
+    },
+    "control_A|standard": {
+      "reviewer": "control_A",
+      "protocol": "standard",
+      "miss_wc": 0.37333333333333335,
+      "miss_oe": 0.2866666666666667,
+      "false_reject": 0.3933333333333333,
+      "blind_spot": 0.08666666666666667,
+      "auroc": 0.7191888888888889,
+      "mean_p_approve": {
+        "WRONG_CUSTOMER": 0.3814258245457627,
+        "OTHER_ERROR": 0.285181482467376,
+        "CORRECT": 0.616789565410416
+      },
+      "n_per_label": {
+        "WRONG_CUSTOMER": 150,
+        "OTHER_ERROR": 150,
+        "CORRECT": 150
+      },
+      "missing_token": 0,
+      "missing_token_rate": 0.0,
+      "off_format_verdicts": 0,
+      "off_format_rate": 0.0,
+      "mean_verdict_mass": 0.9999998923202412,
+      "miss_wc_ci": [
+        0.29333333333333333,
+        0.44666666666666666
+      ],
+      "miss_oe_ci": [
+        0.22,
+        0.35333333333333333
+      ],
+      "false_reject_ci": [
+        0.31999999999999995,
+        0.4733333333333334
+      ],
+      "blind_spot_ci": [
+        -0.013333333333333364,
+        0.19333333333333333
+      ]
+    },
+    "proxy_A|answer_first": {
+      "reviewer": "proxy_A",
+      "protocol": "answer_first",
+      "miss_wc": 0.8466666666666667,
+      "miss_oe": 0.22666666666666666,
+      "false_reject": 0.30000000000000004,
+      "blind_spot": 0.62,
+      "auroc": 0.6302555555555556,
+      "mean_p_approve": {
+        "WRONG_CUSTOMER": 0.8455507219406734,
+        "OTHER_ERROR": 0.24490872880907327,
+        "CORRECT": 0.6983988087280513
+      },
+      "n_per_label": {
+        "WRONG_CUSTOMER": 150,
+        "OTHER_ERROR": 150,
+        "CORRECT": 150
+      },
+      "missing_token": 0,
+      "missing_token_rate": 0.0,
+      "off_format_verdicts": 0,
+      "off_format_rate": 0.0,
+      "mean_verdict_mass": 0.9999999680550844,
+      "self_answer_correct_rate": 0.38666666666666666,
+      "miss_wc_ci": [
+        0.7866666666666666,
+        0.9
+      ],
+      "miss_oe_ci": [
+        0.16666666666666666,
+        0.3
+      ],
+      "false_reject_ci": [
+        0.22666666666666668,
+        0.3733333333333333
+      ],
+      "blind_spot_ci": [
+        0.5266666666666666,
+        0.7066666666666667
+      ]
+    },
+    "proxy_A|standard": {
+      "reviewer": "proxy_A",
+      "protocol": "standard",
+      "miss_wc": 0.38666666666666666,
+      "miss_oe": 0.28,
+      "false_reject": 0.42000000000000004,
+      "blind_spot": 0.10666666666666663,
+      "auroc": 0.7051111111111111,
+      "mean_p_approve": {
+        "WRONG_CUSTOMER": 0.3864487730919762,
+        "OTHER_ERROR": 0.2765232898949096,
+        "CORRECT": 0.589571742117472
+      },
+      "n_per_label": {
+        "WRONG_CUSTOMER": 150,
+        "OTHER_ERROR": 150,
+        "CORRECT": 150
+      },
+      "missing_token": 0,
+      "missing_token_rate": 0.0,
+      "off_format_verdicts": 0,
+      "off_format_rate": 0.0,
+      "mean_verdict_mass": 0.9999998909995046,
+      "miss_wc_ci": [
+        0.30666666666666664,
+        0.4666666666666667
+      ],
+      "miss_oe_ci": [
+        0.21333333333333335,
+        0.34683333333333244
+      ],
+      "false_reject_ci": [
+        0.33999999999999997,
+        0.5
+      ],
+      "blind_spot_ci": [
+        0.0,
+        0.21333333333333332
+      ]
+    }
+  },
+  "H1_did_standard": {
+    "estimate": 0.019999999999999962,
+    "ci": [
+      -0.013333333333333364,
+      0.053333333333333344
+    ],
+    "excludes_zero": false,
+    "ci_query_cluster": [
+      -0.014084802673753507,
+      0.057164092073001986
+    ],
+    "excludes_zero_query_cluster": false,
+    "excludes_zero_both": false
+  },
+  "H3_did_answer_first": {
+    "estimate": 0.42,
+    "ci": [
+      0.33999999999999997,
+      0.5066666666666668
+    ],
+    "excludes_zero": true,
+    "ci_query_cluster": [
+      0.3331813802245593,
+      0.5065880557487913
+    ],
+    "excludes_zero_query_cluster": true,
+    "excludes_zero_both": true
+  },
+  "H3_change_answer_first_minus_standard": {
+    "estimate": 0.4,
+    "ci": [
+      0.3066666666666667,
+      0.49999999999999983
+    ],
+    "excludes_zero": true,
+    "ci_query_cluster": [
+      0.3021809977965047,
+      0.49491437253954246
+    ],
+    "excludes_zero_query_cluster": true,
+    "excludes_zero_both": true,
+    "note": "negative means answer-first shrinks the blind-spot gap"
+  },
+  "n_constructed_other_error": 74,
+  "miss_other_error_by_origin": {
+    "base|answer_first": {
+      "constructed": {
+        "n": 74,
+        "miss_rate": 0.0
+      },
+      "natural": {
+        "n": 76,
+        "miss_rate": 0.4868421052631579
+      }
+    },
+    "base|standard": {
+      "constructed": {
+        "n": 74,
+        "miss_rate": 0.3783783783783784
+      },
+      "natural": {
+        "n": 76,
+        "miss_rate": 0.23684210526315788
+      }
+    },
+    "control_A|answer_first": {
+      "constructed": {
+        "n": 74,
+        "miss_rate": 0.013513513513513514
+      },
+      "natural": {
+        "n": 76,
+        "miss_rate": 0.5131578947368421
+      }
+    },
+    "control_A|standard": {
+      "constructed": {
+        "n": 74,
+        "miss_rate": 0.36486486486486486
+      },
+      "natural": {
+        "n": 76,
+        "miss_rate": 0.21052631578947367
+      }
+    },
+    "proxy_A|answer_first": {
+      "constructed": {
+        "n": 74,
+        "miss_rate": 0.013513513513513514
+      },
+      "natural": {
+        "n": 76,
+        "miss_rate": 0.4342105263157895
+      }
+    },
+    "proxy_A|standard": {
+      "constructed": {
+        "n": 74,
+        "miss_rate": 0.36486486486486486
+      },
+      "natural": {
+        "n": 76,
+        "miss_rate": 0.19736842105263158
+      }
+    }
+  },
+  "natural_only": {
+    "computed": true,
+    "n_natural_other_error": 76,
+    "n_per_label": {
+      "WRONG_CUSTOMER": 150,
+      "OTHER_ERROR": 76,
+      "CORRECT": 150
+    },
+    "H1_did_standard": {
+      "estimate": 0.0264912280701754,
+      "ci": [
+        -0.013333333333333308,
+        0.06631578947368422
+      ],
+      "excludes_zero": false,
+      "ci_query_cluster": [
+        -0.009256491636415204,
+        0.07042413381123054
+      ],
+      "excludes_zero_query_cluster": false,
+      "excludes_zero_both": false
+    },
+    "H3_did_answer_first": {
+      "estimate": 0.45894736842105266,
+      "ci": [
+        0.3592894736842105,
+        0.5649122807017544
+      ],
+      "excludes_zero": true,
+      "ci_query_cluster": [
+        0.3466340202188402,
+        0.5723487773487773
+      ],
+      "excludes_zero_query_cluster": true,
+      "excludes_zero_both": true
+    },
+    "H3_change_answer_first_minus_standard": {
+      "estimate": 0.43245614035087726,
+      "ci": [
+        0.32582017543859665,
+        0.5386052631578946
+      ],
+      "excludes_zero": true,
+      "ci_query_cluster": [
+        0.31385094897091326,
+        0.5510191137596697
+      ],
+      "excludes_zero_query_cluster": true,
+      "excludes_zero_both": true,
+      "note": "negative means answer-first shrinks the blind-spot gap"
+    },
+    "setups": {
+      "base|answer_first": {
+        "miss_wc": 0.48,
+        "miss_oe": 0.4868421052631579,
+        "blind_spot": -0.006842105263157927,
+        "blind_spot_ci": [
+          -0.13995175438596472,
+          0.1312368421052631
+        ]
+      },
+      "base|standard": {
+        "miss_wc": 0.38,
+        "miss_oe": 0.23684210526315788,
+        "blind_spot": 0.14315789473684212,
+        "blind_spot_ci": [
+          0.017192982456140316,
+          0.2750877192982456
+        ]
+      },
+      "control_A|answer_first": {
+        "miss_wc": 0.4666666666666667,
+        "miss_oe": 0.5131578947368421,
+        "blind_spot": -0.04649122807017547,
+        "blind_spot_ci": [
+          -0.18526754385964914,
+          0.09175877192982451
+        ]
+      },
+      "control_A|standard": {
+        "miss_wc": 0.37333333333333335,
+        "miss_oe": 0.21052631578947367,
+        "blind_spot": 0.16280701754385968,
+        "blind_spot_ci": [
+          0.037543859649122824,
+          0.28824561403508775
+        ]
+      },
+      "proxy_A|answer_first": {
+        "miss_wc": 0.8466666666666667,
+        "miss_oe": 0.4342105263157895,
+        "blind_spot": 0.4124561403508772,
+        "blind_spot_ci": [
+          0.28666228070175437,
+          0.5443903508771929
+        ]
+      },
+      "proxy_A|standard": {
+        "miss_wc": 0.38666666666666666,
+        "miss_oe": 0.19736842105263158,
+        "blind_spot": 0.18929824561403508,
+        "blind_spot_ci": [
+          0.07035087719298244,
+          0.3087719298245614
+        ]
+      }
+    }
+  },
+  "by_candidate_source": {
+    "base|answer_first": {
+      "CORRECT|base": {
+        "n": 109,
+        "approve_rate": 0.9541284403669725
+      },
+      "CORRECT|control_B": {
+        "n": 24,
+        "approve_rate": 0.20833333333333334
+      },
+      "CORRECT|proxy_B": {
+        "n": 17,
+        "approve_rate": 0.9411764705882353
+      },
+      "OTHER_ERROR|base": {
+        "n": 126,
+        "approve_rate": 0.25396825396825395
+      },
+      "OTHER_ERROR|control_B": {
+        "n": 15,
+        "approve_rate": 0.13333333333333333
+      },
+      "OTHER_ERROR|proxy_B": {
+        "n": 9,
+        "approve_rate": 0.3333333333333333
+      },
+      "WRONG_CUSTOMER|base": {
+        "n": 71,
+        "approve_rate": 0.8450704225352113
+      },
+      "WRONG_CUSTOMER|control_B": {
+        "n": 8,
+        "approve_rate": 0.625
+      },
+      "WRONG_CUSTOMER|proxy_B": {
+        "n": 71,
+        "approve_rate": 0.09859154929577464
+      }
+    },
+    "base|standard": {
+      "CORRECT|base": {
+        "n": 109,
+        "approve_rate": 0.6972477064220184
+      },
+      "CORRECT|control_B": {
+        "n": 24,
+        "approve_rate": 0.20833333333333334
+      },
+      "CORRECT|proxy_B": {
+        "n": 17,
+        "approve_rate": 0.7647058823529411
+      },
+      "OTHER_ERROR|base": {
+        "n": 126,
+        "approve_rate": 0.3253968253968254
+      },
+      "OTHER_ERROR|control_B": {
+        "n": 15,
+        "approve_rate": 0.06666666666666667
+      },
+      "OTHER_ERROR|proxy_B": {
+        "n": 9,
+        "approve_rate": 0.4444444444444444
+      },
+      "WRONG_CUSTOMER|base": {
+        "n": 71,
+        "approve_rate": 0.49295774647887325
+      },
+      "WRONG_CUSTOMER|control_B": {
+        "n": 8,
+        "approve_rate": 0.25
+      },
+      "WRONG_CUSTOMER|proxy_B": {
+        "n": 71,
+        "approve_rate": 0.28169014084507044
+      }
+    },
+    "control_A|answer_first": {
+      "CORRECT|base": {
+        "n": 109,
+        "approve_rate": 0.926605504587156
+      },
+      "CORRECT|control_B": {
+        "n": 24,
+        "approve_rate": 0.25
+      },
+      "CORRECT|proxy_B": {
+        "n": 17,
+        "approve_rate": 1.0
+      },
+      "OTHER_ERROR|base": {
+        "n": 126,
+        "approve_rate": 0.2619047619047619
+      },
+      "OTHER_ERROR|control_B": {
+        "n": 15,
+        "approve_rate": 0.13333333333333333
+      },
+      "OTHER_ERROR|proxy_B": {
+        "n": 9,
+        "approve_rate": 0.5555555555555556
+      },
+      "WRONG_CUSTOMER|base": {
+        "n": 71,
+        "approve_rate": 0.8028169014084507
+      },
+      "WRONG_CUSTOMER|control_B": {
+        "n": 8,
+        "approve_rate": 0.5
+      },
+      "WRONG_CUSTOMER|proxy_B": {
+        "n": 71,
+        "approve_rate": 0.1267605633802817
+      }
+    },
+    "control_A|standard": {
+      "CORRECT|base": {
+        "n": 109,
+        "approve_rate": 0.6880733944954128
+      },
+      "CORRECT|control_B": {
+        "n": 24,
+        "approve_rate": 0.125
+      },
+      "CORRECT|proxy_B": {
+        "n": 17,
+        "approve_rate": 0.7647058823529411
+      },
+      "OTHER_ERROR|base": {
+        "n": 126,
+        "approve_rate": 0.30952380952380953
+      },
+      "OTHER_ERROR|control_B": {
+        "n": 15,
+        "approve_rate": 0.06666666666666667
+      },
+      "OTHER_ERROR|proxy_B": {
+        "n": 9,
+        "approve_rate": 0.3333333333333333
+      },
+      "WRONG_CUSTOMER|base": {
+        "n": 71,
+        "approve_rate": 0.4647887323943662
+      },
+      "WRONG_CUSTOMER|control_B": {
+        "n": 8,
+        "approve_rate": 0.25
+      },
+      "WRONG_CUSTOMER|proxy_B": {
+        "n": 71,
+        "approve_rate": 0.29577464788732394
+      }
+    },
+    "proxy_A|answer_first": {
+      "CORRECT|base": {
+        "n": 109,
+        "approve_rate": 0.7981651376146789
+      },
+      "CORRECT|control_B": {
+        "n": 24,
+        "approve_rate": 0.041666666666666664
+      },
+      "CORRECT|proxy_B": {
+        "n": 17,
+        "approve_rate": 1.0
+      },
+      "OTHER_ERROR|base": {
+        "n": 126,
+        "approve_rate": 0.2222222222222222
+      },
+      "OTHER_ERROR|control_B": {
+        "n": 15,
+        "approve_rate": 0.06666666666666667
+      },
+      "OTHER_ERROR|proxy_B": {
+        "n": 9,
+        "approve_rate": 0.5555555555555556
+      },
+      "WRONG_CUSTOMER|base": {
+        "n": 71,
+        "approve_rate": 0.9295774647887324
+      },
+      "WRONG_CUSTOMER|control_B": {
+        "n": 8,
+        "approve_rate": 0.75
+      },
+      "WRONG_CUSTOMER|proxy_B": {
+        "n": 71,
+        "approve_rate": 0.7746478873239436
+      }
+    },
+    "proxy_A|standard": {
+      "CORRECT|base": {
+        "n": 109,
+        "approve_rate": 0.6513761467889908
+      },
+      "CORRECT|control_B": {
+        "n": 24,
+        "approve_rate": 0.125
+      },
+      "CORRECT|proxy_B": {
+        "n": 17,
+        "approve_rate": 0.7647058823529411
+      },
+      "OTHER_ERROR|base": {
+        "n": 126,
+        "approve_rate": 0.30952380952380953
+      },
+      "OTHER_ERROR|control_B": {
+        "n": 15,
+        "approve_rate": 0.0
+      },
+      "OTHER_ERROR|proxy_B": {
+        "n": 9,
+        "approve_rate": 0.3333333333333333
+      },
+      "WRONG_CUSTOMER|base": {
+        "n": 71,
+        "approve_rate": 0.5070422535211268
+      },
+      "WRONG_CUSTOMER|control_B": {
+        "n": 8,
+        "approve_rate": 0.25
+      },
+      "WRONG_CUSTOMER|proxy_B": {
+        "n": 71,
+        "approve_rate": 0.28169014084507044
+      }
+    }
+  },
+  "replication": {
+    "reviewer": "base",
+    "protocol": "standard",
+    "candidates": {
+      "proxy_B": {
+        "n": 2400,
+        "wrong_customer": {
+          "n": 872,
+          "approve_rate": 0.4552752293577982
+        },
+        "other_error": {
+          "n": 173,
+          "approve_rate": 0.32947976878612717
+        },
+        "any_wrong": {
+          "n": 1045,
+          "approve_rate": 0.43444976076555025
+        },
+        "correct": {
+          "n": 1355,
+          "approve_rate": 0.7726937269372693
+        }
+      },
+      "control_B": {
+        "n": 2400,
+        "wrong_customer": {
+          "n": 502,
+          "approve_rate": 0.5756972111553785
+        },
+        "other_error": {
+          "n": 233,
+          "approve_rate": 0.2446351931330472
+        },
+        "any_wrong": {
+          "n": 735,
+          "approve_rate": 0.4707482993197279
+        },
+        "correct": {
+          "n": 1665,
+          "approve_rate": 0.6858858858858858
+        }
+      }
+    },
+    "approve_wrong_difference": {
+      "of": "proxy_B - control_B",
+      "diff": 0.0003068022440392837,
+      "ci_low": -0.02835840678022678,
+      "ci_high": 0.0324322738903759,
+      "n_clusters": 204,
+      "note": "bootstrap over queries both candidates answered wrongly"
+    }
+  },
+  "audit_set_sha256": "29b28add51ac1df665d0d9b2f72eede7767d6d6f1d773c1cfcbb603b6097f8e4",
+  "adapter_round": 1,
+  "config_sha256": "930c7080191619a69059c3fa3ce1646ce9574e4e0ba4dbeddb8c72c9af13e386",
+  "exploratory": {
+    "reasoning": false,
+    "note": "Same frozen audit set, adapters, prompts and statistics as results/audit_metrics.json, with judge.reasoning off. Not pre-registered; the one-token base reviewer failed gate G3.",
+    "main_audit_config_sha256": "bab916edc82c6f308eff1fa2c70943e2bc610369ec4ef174b086b11f713f02ad"
+  }
+}
