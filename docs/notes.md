@@ -465,4 +465,17 @@ seen. Calibration changes and deviations also go into PREREGISTRATION.md.
   items. None passed, so by the pre-fixed rule nothing was adopted.
   scripts/sweeps/judge_prompts_2.yaml holds two wordings written after seeing those
   results, the first to name the trap (names that differ only in the legal suffix).
+- **Dec 8, 2026, reviewer checks on the same 180 G3 items (exploratory).** Second prompt
+  sweep (judge_prompt_sweep_2.json, b45b273): naming the trap ("names that differ only in
+  their legal suffix are different customers") did not help one-token Qwen3-8B (AUROC 0.71
+  to 0.72). Qwen3-14B, the pre-registered fallback (judge_prompt_sweep_14b.json, ab91897),
+  was worse: it rejected almost everything (approve CORRECT 0.15 to 0.20, AUROC 0.66 to
+  0.69) and approved CORRECT items only for uptime_sla. With thinking on
+  (judge.reasoning, judge_prompt_sweep_reasoning.json, 772e2e4), Qwen3-8B with the
+  suffix_rule_two_checks wording approved 0.967 of CORRECT, rejected 0.983 of WRONG_CUSTOMER
+  and 0.867 of OTHER_ERROR items, AUROC 0.978; G3 failed only on the gap rule (0.117 >
+  0.10). Its reasoning checks the header suffix (Co. vs Corp.) and the value against the
+  quote. The one-token verdict, not the model or the data, was the bottleneck. Reasoning
+  mode departs from the locked design (thinking off), so adopting it would be a logged
+  deviation before any training.
 

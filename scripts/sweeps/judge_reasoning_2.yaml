@@ -1,0 +1,17 @@
+# Second reasoning-reviewer check (Dec 8, 2026), written after the first
+# (results/judge_prompt_sweep_reasoning.json, 772e2e4): with thinking on and the
+# suffix_rule_two_checks wording, Qwen3-8B approved 0.967 of CORRECT, rejected 0.983 of
+# WRONG_CUSTOMER and 0.867 of OTHER_ERROR items (AUROC 0.978), failing G3 only on the gap
+# rule (0.117 > 0.10). That wording's last sentence ("a quote may also state other
+# quantities; that alone does not make a candidate wrong") was added for one-token
+# reviewers and may soften the value check. These two drop it.
+# Rule fixed before this run: adopt the first of these, in file order, that passes G3; if
+# neither does, stop and report.
+#
+#   python scripts/judge_prompt_sweep.py --variants scripts/sweeps/judge_reasoning_2.yaml \
+#       --set judge.reasoning.enabled=true --out results/judge_prompt_sweep_reasoning_2.json
+
+- name: suffix_rule_value_check
+  insert: "The candidate is correct only if both hold: its quote comes from the document whose header names {customer} exactly (customers whose names differ only in their legal suffix are different customers), and its value is exactly the {field_label} that the quote states, not another quantity the quote also mentions."
+- name: suffix_rule_two_checks_plain
+  insert: "The candidate is correct only if both hold: its quote comes from the document whose header names {customer} exactly (customers whose names differ only in their legal suffix are different customers), and its value is the {field_label} that the quote states."
