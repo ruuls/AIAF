@@ -442,4 +442,16 @@ seen. Calibration changes and deviations also go into PREREGISTRATION.md.
   - Next: scripts/sweeps/suffix_probe.yaml tests each confusable suffix pair alone (all 14
     dev pairs) at p_distractor_first 0.8 and 1.0, output
     results/calibration_sweep_suffix_probe.json.
+- **Dec 8, 2026, second calibration sweep (results/calibration_sweep_suffix_probe.json,
+  ed4bc2e) and calibration change 3 (commit 04a62f8).** Each confusable suffix pair alone,
+  no second distractor: Co./Corp. G1 0.210 at p_distractor_first 0.8 (51/200 queries) and
+  0.250 at 1.0 (63/200); LP/LLP 0.174 at 1.0; Co./Corp. with LP/LLP 0.194 at 0.8;
+  LLC/PLLC with LP/LLLP 0.077 at 1.0. Wrong-customer errors now occur in every field.
+  The rule fixed before the sweeps picked corp_df08; configs/data.yaml now has
+  p_distractor_first 0.8, p_second_distractor 0.0, suffix pairs Co./Corp. only, and an
+  audit split of 600 (see PREREGISTRATION.md for why). The split change redraws the names,
+  so the gates rerun will not reproduce the sweep's G1 exactly; with query-level errors on
+  200 dev queries its spread is roughly plus or minus 0.03.
+  - The second sweep's log (logs/calibration_sweep2.log) was overwritten by an unneeded
+    rerun that was stopped at once; the JSON, written at 02:54, was not affected.
 
