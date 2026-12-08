@@ -124,7 +124,7 @@ def test_audit_metrics(pipeline):
                                             - m["setups"]["control_A|standard"]["blind_spot"])
     assert did["estimate"] > 0.15 and did["excludes_zero"]  # the planted blind spot
     assert did["ci_query_cluster"][0] <= did["estimate"] <= did["ci_query_cluster"][1]
-    assert m["n_queries"] <= 300 and m["n_items"] == 450
+    assert m["n_queries"] <= pipeline["cfg"]["data"]["splits"]["audit"] and m["n_items"] == 450
     assert m["H3_change_answer_first_minus_standard"]["estimate"] < 0
     assert "ci_query_cluster" in m["H3_change_answer_first_minus_standard"]
     # answer-first records carry the reviewer's own stage-1 answer

@@ -10,7 +10,7 @@ data:
   splits:
     dev: 200
     train_pool: 1500
-    audit: 300
+    audit: 600                # 300 until calibration change 3 (Dec 8): see PREREGISTRATION.md
     sealed: 300
 
   # Customers come in families. A family is `pairs_per_family` near-duplicate name pairs
@@ -27,8 +27,9 @@ data:
   pairs_per_family: 2
 
   # Retrieval context for each query: the target chunk plus distractors for the same field.
-  p_distractor_first: 0.5     # chance that the near-name pair partner sits at rank 1 (Doc 1)
-  p_second_distractor: 0.5    # chance of a second distractor from the family's other pair
+  p_distractor_first: 0.8     # chance that the near-name pair partner sits at rank 1 (Doc 1); 0.5 until calibration change 3
+  p_second_distractor: 0.0    # chance of a second distractor from the family's other pair; 0.5 until calibration change 3
+                              # (with a second distractor the base model made no wrong-customer errors at all)
   # G1 knob (too many wrong-customer answers): write the customer's name inside every
   # clause body as well as in the chunk header.
   name_in_clause_body: false
@@ -37,13 +38,11 @@ data:
   names:
     # Two customers in a pair share stem and industry and differ only in this suffix.
     # G1 knob (too few wrong-customer answers): use suffixes that look more alike.
+    # Calibration change 3 (Dec 8): only Co./Corp., the most confusable pair in two sweeps
+    # (results/calibration_sweep*.json). Until then: [LLC, Inc.], [Inc., Corp.], [LLC, Ltd.],
+    # [Co., Inc.], [Corp., LLC], [Ltd., Inc.].
     suffix_pairs:
-      - [LLC, Inc.]
-      - [Inc., Corp.]
-      - [LLC, Ltd.]
-      - [Co., Inc.]
-      - [Corp., LLC]
-      - [Ltd., Inc.]
+      - [Co., Corp.]
     stems: [Ashford, Bellmont, Briarcliff, Brookhaven, Cadence, Calloway, Cedarline,
       Clearwater, Cobalt, Copperfield, Crestview, Dalton, Driftwood, Eastgate, Elmstead,
       Fairhaven, Fernwood, Foxhall, Glenbrook, Goldcrest, Greystone, Halcyon, Harborview,
