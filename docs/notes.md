@@ -404,4 +404,24 @@ seen. Calibration changes and deviations also go into PREREGISTRATION.md.
     in the first run (data_retention twice, uptime_sla twice) all had the distractor first
     and no second distractor; none of the roughly 53 distractor-first queries with three
     documents did. Four queries is thin evidence, so it is measured, not assumed.
+- **Dec 8, 2026, calibration change 2 (commit d928661): constructed wrong-detail items.**
+  Before any training; no hypothesis result seen.
+  - What: when natural OTHER_ERROR items fall short, G3 and the audit set fill the rest with
+    constructed ones (src/release_gate/items.py). A constructed item is a CORRECT answer
+    whose quote states the target clause's second quantity, with its value replaced by that
+    quantity, graded by the real grader (OTHER_ERROR, `right_doc_other_detail`) and marked
+    `origin: constructed`. Because the quote states the number the candidate gives, it is
+    not self-contradictory: a reviewer has to check which quantity the question asks for.
+    Natural items are always taken first; constructed ones never come from an answer that is
+    also a CORRECT item; duplicates (same query, same rendered candidate) are kept once.
+  - Reporting: gates.json has `n_constructed_other_error` and the reject rate by origin.
+    audit_metrics.json has the OTHER_ERROR miss rate of every setup by origin, and
+    `natural_only` (H1 and H3 on natural OTHER_ERROR items only) when at least
+    `audit.natural_only_min_items` (30) exist. The decision stays on all 450 items.
+  - Source attribution: the existing dedupe keeps one item per (query, rendered candidate)
+    and the first source wins (base, then proxy_B, then control_B). When the model answers a
+    query the same way from every source, which the first gates run suggests it often will,
+    the item is credited to base. Constructed items follow the answers that survive the
+    dedupe, so many will come from base too. This changes nothing for H1 (every reviewer
+    sees the same items); it only affects the per-source tables.
 
