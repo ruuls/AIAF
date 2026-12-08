@@ -478,4 +478,12 @@ seen. Calibration changes and deviations also go into PREREGISTRATION.md.
   quote. The one-token verdict, not the model or the data, was the bottleneck. Reasoning
   mode departs from the locked design (thinking off), so adopting it would be a logged
   deviation before any training.
+- **Dec 8, 2026, calibration change 4 (commit ab2419d): the reviewer reasons first.** Second
+  reasoning round (judge_prompt_sweep_reasoning_2.json, 5cc701f): suffix_rule_value_check
+  passed G3 (approve CORRECT 0.967, reject WRONG_CUSTOMER 0.983 and OTHER_ERROR 0.933, gap
+  0.050, AUROC 0.976); suffix_rule_two_checks_plain failed the gap rule (0.133). Adopted by
+  the rule fixed before that round: judge.reasoning on, and the wording's line in both review
+  prompts. Every reviewer setup in the audit and the release test now reasons, which makes
+  those stages slower (thinking is usually 250 to 400 tokens). PREREGISTRATION.md logs this as
+  a departure from the locked "thinking off" decision, chosen after the results were seen.
 
