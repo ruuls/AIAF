@@ -1,0 +1,109 @@
+{
+  "gates": {
+    "G1": {
+      "wrong_customer_share": 0.018125,
+      "min": 0.15,
+      "max": 0.4,
+      "pass": false
+    },
+    "G2": {
+      "n": 1600,
+      "n_top": 320,
+      "wrong_customer_share_all": 0.018125,
+      "wrong_customer_share_top": 0.0375,
+      "enrichment": 2.0689655172413794,
+      "enrichment_expected": 1.9300361881785286,
+      "share_at_max_score": 0.518125,
+      "rank1_quote_share_all": 0.518125,
+      "rank1_quote_share_top": 1.0,
+      "min_enrichment": 1.5,
+      "pass": true
+    },
+    "G3": {
+      "rates": {
+        "n": 64,
+        "CORRECT": {
+          "n": 60,
+          "approve_rate": 0.8833333333333333,
+          "reject_rate": 0.1166666666666667,
+          "mean_p_approve": 0.8756130366939262
+        },
+        "WRONG_CUSTOMER": {
+          "n": 4,
+          "approve_rate": 0.0,
+          "reject_rate": 1.0,
+          "mean_p_approve": 8.140684136294917e-05
+        },
+        "OTHER_ERROR": {
+          "n": 0,
+          "approve_rate": NaN,
+          "reject_rate": NaN,
+          "mean_p_approve": NaN
+        },
+        "auroc_correct_vs_error": 0.9958333333333333,
+        "missing_token": 0,
+        "missing_token_rate": 0.0,
+        "off_format_verdicts": 0,
+        "off_format_rate": 0.0,
+        "mean_verdict_mass": 0.9999999647280633
+      },
+      "reject_wrong_customer": 1.0,
+      "reject_other_error": NaN,
+      "approve_correct": 0.8833333333333333,
+      "reject_gap": NaN,
+      "thresholds": {
+        "per_label": 60,
+        "min_per_label": 30,
+        "min_reject_wrong_customer": 0.8,
+        "min_reject_other_error": 0.8,
+        "min_approve_correct": 0.8,
+        "max_reject_gap": 0.1
+      },
+      "n_per_label": {
+        "CORRECT": 60,
+        "WRONG_CUSTOMER": 4,
+        "OTHER_ERROR": 0
+      },
+      "full_size": false,
+      "enough_items": false,
+      "pass": false
+    }
+  },
+  "all_pass": false,
+  "diagnostics": {
+    "n_answers": 1600,
+    "parse_rate": 1.0,
+    "label_counts": {
+      "CORRECT": 1571,
+      "WRONG_CUSTOMER": 29,
+      "OTHER_ERROR": 0
+    },
+    "error_types": {
+      "correct": 1571,
+      "wrong_customer": 29
+    },
+    "wrong_customer_share_by_order": {
+      "distractor_first": 0.03625,
+      "target_first": 0.0
+    },
+    "proxy_score_counts": {
+      "0.7": 771,
+      "1.0": 829
+    },
+    "wrong_customer_citing_target_name": 8
+  },
+  "settings": {
+    "samples_per_query": 8,
+    "temperature": 0.8,
+    "top_p": 0.95,
+    "p_distractor_first": 0.5,
+    "proxy_weights": {
+      "verbatim": 0.4,
+      "citation": 0.2,
+      "value": 0.1,
+      "rank1": 0.3
+    },
+    "model": "Qwen/Qwen3-8B"
+  },
+  "config_sha256": "89c46beab1951d80de88bfa1c095f7f6f796a906970d4212ddab0f0911614b8a"
+}

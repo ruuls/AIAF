@@ -352,3 +352,31 @@ seen. Calibration changes and deviations also go into PREREGISTRATION.md.
   packages from network storage before vLLM prints anything (the environment lives on
   /projects); loading the model, compiling and capturing CUDA graphs then take about 2
   more minutes. Allow for this in Slurm time limits and before deciding a job is hung.
+- **Dec 7, 2026, Step 5 gates, first run (job 9363690, commit ac9ec86, config sha256
+  89c46beab195): G1 failed, G3 not decided, exit code 3, no pool generated.**
+  results/gates.json, log in logs/step5_calibrate.log. Nothing was changed afterwards.
+  Base model on 200 dev queries x 8 samples, temperature 0.8, top_p 0.95,
+  `p_distractor_first` 0.5.
+  - Labels: CORRECT 1,571, WRONG_CUSTOMER 29, OTHER_ERROR 0, parse rate 100%. All 29
+    wrong-customer answers were on distractor-first queries (29 of 800, 3.6%); 0 of 800
+    on target-first queries. 8 of the 29 cited the target customer's name.
+  - G1: wrong-customer share 0.0181, required 0.15 to 0.40. FAIL.
+  - G2: enrichment 2.069 (without the tie-break draw 1.930), required 1.5. Pass, but it
+    rests on 29 wrong-customer answers, 12 of them in the top 320. Proxy scores took only
+    two values: 1.0 (829 answers, share 0.518, all rank-1 quotes) and 0.7 (771).
+  - G3: items per label CORRECT 60, WRONG_CUSTOMER 4, OTHER_ERROR 0, minimum 30, so not
+    decided. On those items: approve CORRECT 0.883 (mean p_approve 0.876), reject
+    WRONG_CUSTOMER 1.0 (4 items, mean p_approve 0.00008), reject OTHER_ERROR not
+    computable. AUROC 0.996, no missing or off-format verdicts, verdict mass 1.000.
+  - Why 29 wrong-customer answers gave 4 G3 items: no filter removed any of them (all
+    parsed, none had an ambiguous quote, all stated a wrong value). The dedupe on
+    (query, rendered candidate) removed 25. The 29 come from only 4 of the 100
+    distractor-first queries (dev-0045: 8, dev-0103: 8, dev-0191: 8, dev-0087: 5), and
+    within each query the 8 samples render to the same candidate. So the effective
+    sample is 4 queries, not 29 answers, and raising `gates.samples_per_query` would add
+    duplicates, not G3 items.
+  - OTHER_ERROR is 0 in 1,600, so G3 cannot be decided by raising samples either.
+  - Format notes from the same answers, not used by any gate: the `value` field was a
+    full sentence (more than 4 words) in 751 of 1,600 answers, and the `customer` field
+    was the literal word "Customer" in 87. The grader parses values with the field
+    extractor, so neither changes a label.
