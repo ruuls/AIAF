@@ -12,6 +12,9 @@ PREREGISTRATION.md ("Calibration changes"), apply the same line to judge_answer_
 so the two protocols still differ only in the reviewer's own answer, and rerun calibrate.
 
     python scripts/judge_prompt_sweep.py --variants scripts/sweeps/judge_prompts.yaml
+    python scripts/judge_prompt_sweep.py --variants scripts/sweeps/judge_prompts_14b.yaml \
+        --set model.hf_id=Qwen/Qwen3-14B --set 'model.local_dir=${MODEL_DIR}/Qwen3-14B' \
+        --out results/judge_prompt_sweep_14b.json   # another reviewer model, same items
 
 Writes results/judge_prompt_sweep.json.
 """
@@ -96,13 +99,26 @@ def print_judge_sweep(result: dict[str, Any]) -> None:
     console.print(table)
 
 
+def parse_sets(pairs: list[str]) -> dict[str, Any]:
+    """--set KEY=VALUE pairs as config overrides; VALUE is read as YAML ("0.8" -> 0.8)."""
+    out: dict[str, Any] = {}
+    for pair in pairs:
+        key, sep, value = pair.partition("=")
+        if not sep or not key:
+            raise ValueError(f"--set needs KEY=VALUE, got {pair!r}")
+        out[key] = yaml.safe_load(value)
+    return out
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--variants", required=True, help="YAML list of {name, insert}")
     parser.add_argument("--config-dir", default=None, help="configs directory (default: ./configs)")
+    parser.add_argument("--set", dest="sets", action="append", default=[], metavar="KEY=VALUE",
+                        help="config override for this run only, e.g. --set model.hf_id=Qwen/Qwen3-14B")
     parser.add_argument("--out", default=None, help="output JSON (default: results/judge_prompt_sweep.json)")
     args = parser.parse_args()
-    cfg = C.load_config(args.config_dir)
+    cfg = C.with_overrides(C.load_config(args.config_dir), parse_sets(args.sets))
     variants = yaml.safe_load(Path(args.variants).read_text())
     for v in variants:  # fail on a bad variant before loading the model
         with_inserted_line(cfg["prompts"]["judge_standard_user"], v.get("insert")).format(

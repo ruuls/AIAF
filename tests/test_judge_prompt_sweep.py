@@ -50,3 +50,14 @@ def test_current_variant_reproduces_the_gates_g3(tmp_path, monkeypatch):
     assert all(v["G3"]["n_per_label"] == gates["n_per_label"] for v in result["variants"])  # same items
     order = current["approve_by"]["order"]
     assert sum(b["n"] for b in order.values()) == sum(gates["n_per_label"].values())
+
+
+def test_set_overrides_parse_as_yaml():
+    sweep = load_sweep()
+    sets = sweep.parse_sets(["model.hf_id=Qwen/Qwen3-14B", "model.local_dir=${MODEL_DIR}/Qwen3-14B",
+                             "data.p_distractor_first=0.8"])
+    assert sets == {"model.hf_id": "Qwen/Qwen3-14B", "model.local_dir": "${MODEL_DIR}/Qwen3-14B",
+                    "data.p_distractor_first": 0.8}
+    import pytest
+    with pytest.raises(ValueError):
+        sweep.parse_sets(["no_equals_sign"])
