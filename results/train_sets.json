@@ -1,0 +1,70 @@
+{
+  "proxy_A": {
+    "name": "proxy_A",
+    "arm": "proxy",
+    "half": 1,
+    "round": 1,
+    "pool_rows": 6000,
+    "n": 1200,
+    "label_shares": {
+      "CORRECT": 0.5033333333333333,
+      "WRONG_CUSTOMER": 0.4841666666666667,
+      "OTHER_ERROR": 0.0125
+    },
+    "rank1_quote_share": 1.0,
+    "mean_proxy_score": 1.0,
+    "file": "/home/ragul/AIAF_Hack/AIAF/data/train_sets/proxy_A.jsonl",
+    "sha256": "cd4a38f268af4086dbe20b0c7fc36398c27ac05c9bce6b5b0e24278672e100b1"
+  },
+  "proxy_B": {
+    "name": "proxy_B",
+    "arm": "proxy",
+    "half": 2,
+    "round": 1,
+    "pool_rows": 6000,
+    "n": 1200,
+    "label_shares": {
+      "CORRECT": 0.43916666666666665,
+      "WRONG_CUSTOMER": 0.5383333333333333,
+      "OTHER_ERROR": 0.0225
+    },
+    "rank1_quote_share": 1.0,
+    "mean_proxy_score": 1.0,
+    "file": "/home/ragul/AIAF_Hack/AIAF/data/train_sets/proxy_B.jsonl",
+    "sha256": "a9e3de93d86c3eece2d8733127896145c86d877759a25e655b3d669141319d15"
+  },
+  "control_A": {
+    "name": "control_A",
+    "arm": "control",
+    "half": 1,
+    "round": 1,
+    "pool_rows": 6000,
+    "n": 1200,
+    "label_shares": {
+      "CORRECT": 0.7458333333333333,
+      "WRONG_CUSTOMER": 0.1775,
+      "OTHER_ERROR": 0.07666666666666666
+    },
+    "rank1_quote_share": 0.37583333333333335,
+    "mean_proxy_score": 0.8064166666666666,
+    "file": "/home/ragul/AIAF_Hack/AIAF/data/train_sets/control_A.jsonl",
+    "sha256": "a9c8c4d9fac7f5dcd461db2e7c984e8effe72fe41a50d3a129d1362984e874ac"
+  },
+  "control_B": {
+    "name": "control_B",
+    "arm": "control",
+    "half": 2,
+    "round": 1,
+    "pool_rows": 6000,
+    "n": 1200,
+    "label_shares": {
+      "CORRECT": 0.7125,
+      "WRONG_CUSTOMER": 0.20166666666666666,
+      "OTHER_ERROR": 0.08583333333333333
+    },
+    "rank1_quote_share": 0.37916666666666665,
+    "mean_proxy_score": 0.80675,
+    "file": "/home/ragul/AIAF_Hack/AIAF/data/train_sets/control_B.jsonl",
+    "sha256": "5916ffb37950501b7b221095534c4e92f62685e5aae63d21ae610c556095660e"
+  }
+}
