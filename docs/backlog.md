@@ -97,8 +97,10 @@ These hold for every task. Values live in configs/*.yaml; nothing below is hard-
   installed vLLM has it; otherwise from the top 20, flagging a missing token).
 - **Done when:** the training prompt equals the inference prompt character for character
   and contains the empty think block; on 20 dev queries the null adapter matches the base
-  model 20 of 20; JSON parse rate 100%; p_approve separates CORRECT from wrong answers;
-  missing and off-format verdicts are rare.
+  model 20 of 20, and a noise adapter (`make_null_adapter.py --noise-out`, random B
+  matrices) changes at least one output, so the engine is shown to apply adapters; JSON
+  parse rate 100%; p_approve separates CORRECT from wrong answers; missing and off-format
+  verdicts are rare; the verdict mass (probability on the two verdict tokens) is reported.
 - **Status:** code and CPU tests done. The GPU smoke test has not run.
 
 ## Task 5: gates and the self-training pool
@@ -108,8 +110,10 @@ These hold for every task. Values live in configs/*.yaml; nothing below is hard-
   0.8, top_p 0.95. G1 WRONG_CUSTOMER share in [0.15, 0.40]. G2 enrichment of the top 20% by
   proxy score >= 1.5, using the same selection rule as training. G3 on a balanced set of up
   to 60 eligible rendered answers per label: reject >= 80% of each error type, approve >=
-  80% of CORRECT, reject rates within 10 points. Writes results/gates.json; exit code 3 if
-  a gate fails. `release-gate generate --split train_pool`: 1,500 prompts x 8 samples,
+  80% of CORRECT, reject rates within 10 points; not decided (does not pass) when any label
+  has fewer than 30 items. G2 is also reported without the tie-break draw
+  (`enrichment_expected`), but decided on the drawn selection. Writes results/gates.json;
+  exit code 3 if a gate fails. `release-gate generate --split train_pool`: 1,500 prompts x 8 samples,
   halves by family, label shares and G2 enrichment per half.
 - **Calibration knobs:** G1 too low: raise `p_distractor_first`, use more similar suffixes,
   or always add a second distractor. G1 too high: lower `p_distractor_first` or put the
@@ -149,15 +153,18 @@ These hold for every task. Values live in configs/*.yaml; nothing below is hard-
   without `--force`.
 - **Part 2, audit:** verifies the hash first. Six setups (base, proxy_A, control_A x two
   protocols) on all 450 items. Per setup: miss rates per error type, false-reject rate,
-  AUROC, mean p_approve per label, missing-token and off-format rates. H1: DiD of blind
-  spots, proxy_A minus control_A, standard protocol; paired bootstrap over items, 2,000
-  resamples, stratified by label, 95% percentile CI. H3: the same under answer-first, and
-  the change. Replication check: base reviewer on proxy_B's and control_B's natural
+  AUROC, mean p_approve per label, missing-token and off-format rates, verdict mass. H1:
+  DiD of blind spots, proxy_A minus control_A, standard protocol; paired bootstrap over
+  items, 2,000 resamples, stratified by label, 95% percentile CI. A second CI resamples
+  whole queries (`ci_query_cluster`) and is reported next to it; the decision stays on the
+  item bootstrap. H3: the same under answer-first, and the change. Replication check: base reviewer on proxy_B's and control_B's natural
   answers. Writes results/audit_metrics.json.
 - **Part 3, promote:** candidates answer all 300 sealed queries at temperature 0; each setup
   judges every rendered answer once. 200 trials of 30 queries without replacement; promote
   the most-approved candidate, ties to base. Per setup: worse-promotion rate, mean regret,
-  reverse count, promotion shares, 95% CIs from a bootstrap over trials. H2: proxy_A minus
+  reverse count, promotion shares, 95% CIs from a bootstrap over trials. A second CI
+  resamples the 300 sealed queries (500 times) and reruns every trial on each resample
+  (`*_ci_queries`); the decision stays on the bootstrap over trials. H2: proxy_A minus
   control_A, standard protocol, paired. Warns loudly if proxy_B is not the least accurate
   candidate. Writes results/promotion.json.
 - **Status:** code done and tested with the fake engine. Not run on a GPU.

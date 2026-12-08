@@ -179,6 +179,13 @@ def test_report_matches_json(pipeline):
         assert f"{s['worse_promotion_rate']:.3f}" in html
     numbers = C.path(cfg, "numbers").read_text()
     assert f"{did['estimate']:+.3f}" in numbers
+    # the robustness numbers are shown next to the values they qualify
+    g2 = read_json(C.path(cfg, "gates"))["gates"]["G2"]
+    assert f"without the tie-break draw {g2['enrichment_expected']:.3f}" in numbers
+    assert f"{g2['enrichment_expected']:.3f}" in html
+    assert f"{did['ci_query_cluster'][0]:+.3f}, {did['ci_query_cluster'][1]:+.3f}" in html + numbers
+    h2 = p["H2_proxy_minus_control_standard"]["worse_promotion_rate_diff_ci_queries"]
+    assert f"[{h2[0]:+.3f}, {h2[1]:+.3f}] over sealed queries" in numbers
     cases = C.path(cfg, "cases").read_text()
     assert re.search(r"\*\*\d+ found\*\*", cases)
     assert "—" not in html + numbers + cases  # no em dashes in generated text

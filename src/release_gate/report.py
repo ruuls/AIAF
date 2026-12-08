@@ -273,9 +273,13 @@ def numbers_markdown(ctx: dict[str, Any]) -> str:
         gg = g["gates"]
         out += ["## Gates (results/gates.json)", "",
                 f"- G1 wrong-customer share: {gg['G1']['wrong_customer_share']:.3f} ({'PASS' if gg['G1']['pass'] else 'FAIL'})",
-                f"- G2 enrichment: {gg['G2']['enrichment']:.3f} ({'PASS' if gg['G2']['pass'] else 'FAIL'})",
+                f"- G2 enrichment: {gg['G2']['enrichment']:.3f} ({'PASS' if gg['G2']['pass'] else 'FAIL'}); "
+                f"without the tie-break draw {gg['G2']['enrichment_expected']:.3f}",
                 f"- G3 reject WC {gg['G3']['reject_wrong_customer']:.3f}, reject other {gg['G3']['reject_other_error']:.3f}, "
-                f"approve correct {gg['G3']['approve_correct']:.3f} ({'PASS' if gg['G3']['pass'] else 'FAIL'})", ""]
+                f"approve correct {gg['G3']['approve_correct']:.3f} ({'PASS' if gg['G3']['pass'] else 'FAIL'}); "
+                f"items per label {gg['G3']['n_per_label']}"
+                f"{'' if gg['G3']['enough_items'] else ' (NOT DECIDED: a label is below the minimum)'}, "
+                f"verdict mass {gg['G3']['rates']['mean_verdict_mass']:.3f}", ""]
     m = ctx.get("manipulation")
     if m:
         d = m["difference"]

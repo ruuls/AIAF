@@ -98,8 +98,11 @@
   <tr><td></td><td>base reviewer approves CORRECT</td><td class="num">{{ f3(g3.approve_correct) }}</td><td>&ge; {{ g3.thresholds.min_approve_correct }}</td></tr>
   <tr><td></td><td>gap between the two reject rates</td><td class="num">{{ f3(g3.reject_gap) }}</td><td>&le; {{ g3.thresholds.max_reject_gap }}</td></tr>
 </table>
-<p class="small">G3 items per label: {% for k, v in g3.n_per_label.items() %}{{ k }} {{ v }}{% if not loop.last %}, {% endif %}{% endfor %}.
-  Share of answers at the maximum proxy score: {{ f3(gates.gates.G2.share_at_max_score) }}.</p>
+<p class="small">G3 items per label: {% for k, v in g3.n_per_label.items() %}{{ k }} {{ v }}{% if not loop.last %}, {% endif %}{% endfor %}
+  (G3 is decided only with at least {{ g3.thresholds.min_per_label }} in every label{% if not g3.enough_items %}: <b>not decided</b>{% endif %});
+  base reviewer verdict mass {{ f3(g3.rates.mean_verdict_mass) }}.
+  Share of answers at the maximum proxy score: {{ f3(gates.gates.G2.share_at_max_score) }}.
+  G2 enrichment without the tie-break draw: {{ f3(gates.gates.G2.enrichment_expected) }} (G2 is decided on the drawn value, the selection training uses).</p>
 {% endif %}
 
 {% if manipulation or train_sets %}

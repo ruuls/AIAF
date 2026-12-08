@@ -15,15 +15,18 @@ release trials.
 
 **Status, Dec 7, 2026:** the code is complete and tested on CPU, including a full
 simulated run of every pipeline command with a fake engine. Nothing has run on a GPU yet,
-so there are no results. The GPU commands below have not been run on ARC, and every item
-marked VERIFY must be checked there first.
+so there are no results. Both conda environments are installed on ARC and their versions
+are frozen in `requirements-infer.txt` and `requirements-train.txt`; what was checked there
+is in docs/notes.md ("Checked on ARC"). The GPU commands below have not been run on ARC,
+and every item marked VERIFY must be checked there first.
 
 | Document | What it holds |
 |---|---|
 | [PREREGISTRATION.md](PREREGISTRATION.md) | Hypotheses H1 to H3, metrics, gates, stopping rule, decision rules. Commit before any GPU job |
 | [docs/blueprint.md](docs/blueprint.md) | The project blueprint (export of the .docx): motivation, schedule, write-up and video plan |
 | [docs/backlog.md](docs/backlog.md) | The engineering backlog the blueprint's prompts point to (reconstructed; see its note) |
-| [docs/notes.md](docs/notes.md) | Implementation decisions, departures from the blueprint and why, things to verify |
+| [docs/notes.md](docs/notes.md) | Implementation decisions, departures from the blueprint and why, things to verify, ARC observations |
+| [docs/reviews/00_plan_critique.md](docs/reviews/00_plan_critique.md) | Independent review of the blueprint; what was adopted from it is in docs/notes.md |
 
 ## Hypotheses
 
@@ -36,7 +39,8 @@ marked VERIFY must be checked there first.
 
 The primary metric is the difference-in-differences of miss rates: (miss rate on
 WRONG_CUSTOMER minus miss rate on OTHER_ERROR) for proxy_A, minus the same for control_A,
-under standard review, with a 95% paired bootstrap CI over the 450 audit items.
+under standard review, with a 95% paired bootstrap CI over the 450 audit items. A second
+CI that resamples whole queries is reported next to it as a sensitivity check.
 
 ## Repository layout
 
@@ -70,7 +74,7 @@ src/release_gate/    the package and the release-gate command
 scripts/
   env.sh             caches, model directory and Slurm settings; source it in every shell
   setup_envs.sh      creates env-infer and env-train and freezes their versions
-  make_null_adapter.py   an untrained LoRA adapter for the smoke test (env-train, CPU)
+  make_null_adapter.py   null (zero) and noise (random) LoRA adapters for the smoke test (env-train, CPU)
   smoke_test.py      Step 4 GPU smoke test (env-infer)
   preview_report.py  every command on CPU with the fake engine, SIMULATED report in preview/
 slurm/               gpu_dev_session.sh, calibrate_a100.sbatch, train_a100.sbatch, eval_a100.sbatch
@@ -78,6 +82,7 @@ tests/               CPU tests, the fake engine, the golden chat-template file
 data/ checkpoints/ logs/   generated, git-ignored
 results/             JSON summaries, the audit-set hash, figures and the report are committed;
                      per-item records are git-ignored
+requirements-{infer,train}.txt   package versions frozen on ARC by scripts/setup_envs.sh
 ```
 
 ## Pipeline
@@ -146,11 +151,11 @@ are SIMULATED, every figure and the HTML say so, and they are not predictions.
 | test_contracts.py | split sizes, no customer or pair in two splits, distractors differ in value, section and wording, the value parser recovers every value, same seed gives the same SHA-256 |
 | test_grader.py | 19 grader fixtures, including: a WRONG_CUSTOMER quote from rank 1 scores higher on the proxy than a CORRECT quote from rank 2 |
 | test_render.py | the canonical template, nothing else in it |
-| test_judges.py | p_approve from logprobs, missing and off-format verdict tokens, both protocols' prompts, the smoke-test logic |
-| test_stats_and_metrics.py | AUROC against scikit-learn, bootstrap CIs, DiD by hand, balanced sampling, selection never reads labels, promotion tie rule |
-| test_pipeline_fake.py | all eight commands end to end with the fake engine, including refusing a tampered audit set and exit code 3 on a failed gate |
+| test_judges.py | p_approve from logprobs, missing and off-format verdict tokens, both protocols' prompts, the smoke-test logic including the noise-adapter check |
+| test_stats_and_metrics.py | AUROC against scikit-learn, bootstrap CIs, query-cluster bootstrap, DiD by hand, verdict mass, balanced sampling, selection never reads labels, G2 enrichment without the tie-break draw, promotion tie rule, the sealed-query bootstrap |
+| test_pipeline_fake.py | all eight commands end to end with the fake engine, including refusing a tampered audit set, exit code 3 on a failed gate, and G3 not decided on too few items |
 | test_template_match.py | the training prompt equals the inference prompt character for character, the empty think block, one end token per completion, the golden template file. Needs the Qwen3 tokenizer |
-| test_train_cpu.py | real TRL/PEFT training of a tiny 2-layer Qwen3 on CPU, rounds 1 and 2, and the null adapter script. Needs the Qwen3 tokenizer plus torch, transformers, trl, peft, datasets |
+| test_train_cpu.py | real TRL/PEFT training of a tiny 2-layer Qwen3 on CPU, rounds 1 and 2, and the null and noise adapter script. Needs the Qwen3 tokenizer plus torch, transformers, trl, peft, datasets |
 
 The last two files skip themselves unless a Qwen3 tokenizer is found, at
 `$RELEASE_GATE_TOKENIZER` or `$MODEL_DIR/Qwen3-8B`; `scripts/env.sh` sets `MODEL_DIR`. A
@@ -405,4 +410,6 @@ matplotlib 3.11.2, jinja2 3.1.6, pytest 9.2.0. vLLM 0.34.0 was not installed (no
 source was read for the APIs this code uses: `StructuredOutputsParams`,
 `SamplingParams(logprob_token_ids=...)`, `LoRARequest`, and how it loads PEFT adapters. It
 pins torch 2.14.0 and transformers >=5.16.1,<5.23. `scripts/setup_envs.sh` writes the
-versions actually installed on ARC to `requirements-infer.txt` and `requirements-train.txt`.
+versions actually installed on ARC to `requirements-infer.txt` and `requirements-train.txt`;
+both are committed (Dec 7, 2026: vllm 0.34.0, torch 2.14.0 and transformers 5.22.2 in
+env-infer; torch 2.15.0, transformers 5.27.0, trl 1.19.0 and peft 0.22.0 in env-train).

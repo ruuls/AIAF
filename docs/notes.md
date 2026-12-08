@@ -146,21 +146,27 @@ PyTorch's meta device (no weights loaded), adds LoRA with the configured setting
 materializes only the LoRA tensors with PEFT's `reset_lora_parameters`, checks that every
 B matrix is zero and saves. For the real Qwen3-8B config that is 252 modules (36 layers x 7
 linear layers) and about 167 MB in float32. A zero B matrix makes the LoRA term exactly
-zero, so base and null-adapter outputs must match.
+zero, so base and null-adapter outputs must match. With `--noise-out` the same script also
+writes a noise adapter (B drawn from N(0, 0.02), fixed seed) that must change at least one
+output; see "Added on Dec 7, 2026" below.
 
 ## Statistics
 
 - **Audit (H1, H3):** a paired bootstrap over the 450 items. Each resample draws items
   within each label, so every resample keeps 150/150/150 and the miss rates stay defined,
   and every setup uses the same resampled items, so the DiD and its change between
-  protocols are paired.
+  protocols are paired. Items from one query share its documents, so a second CI that
+  resamples whole queries (`ci_query_cluster`) is reported next to it; the decision stays
+  on the item bootstrap (see "Added on Dec 7, 2026" below).
 - **Manipulation check and replication check:** answers from the same query are correlated
   (4 samples per query), so the bootstrap resamples queries, not answers.
 - **Release test (H2):** as the blueprint specifies, a bootstrap over the 200 trials,
   paired across setups. Trials are themselves resamples of 30 queries from the fixed 300
   sealed queries, so this CI shows how stable the promotion rates are on these 300 queries.
   It does not cover what new sealed queries would give, and it is narrower than a CI that
-  did. Say so in the write-up.
+  did. Say so in the write-up. To show how much the result depends on these 300 queries,
+  promotion.json also has a CI that resamples the sealed queries and reruns every trial
+  (`*_ci_queries`, see "Added on Dec 7, 2026" below); the decision stays on this one.
 - **H3 on the release test.** H3 says answer-first shrinks any gap found in H1 and H2, so
   promotion.json also reports the change in the proxy_A minus control_A worse-promotion
   difference from standard to answer-first, with the same bootstrap.
