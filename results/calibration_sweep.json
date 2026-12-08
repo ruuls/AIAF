@@ -1,0 +1,920 @@
+{
+  "model": "Qwen/Qwen3-8B",
+  "config_sha256": "df629daaedd12e21f21f446c209602d3024ebb8fc435d9df34ee42c11b7e2a5b",
+  "samples_per_query": 8,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "seed": 101,
+  "variants": [
+    {
+      "name": "current",
+      "overrides": {},
+      "config_sha256": "df629daaedd12e21f21f446c209602d3024ebb8fc435d9df34ee42c11b7e2a5b",
+      "n_answers": 1600,
+      "n_queries": 200,
+      "parse_rate": 1.0,
+      "label_shares": {
+        "CORRECT": 0.93375,
+        "WRONG_CUSTOMER": 0.00625,
+        "OTHER_ERROR": 0.06
+      },
+      "error_types": {
+        "correct": 1494,
+        "right_doc_other_detail": 55,
+        "right_doc_wrong_value": 22,
+        "unsupported_quote": 19,
+        "wrong_customer": 10
+      },
+      "G1": {
+        "wrong_customer_share": 0.00625,
+        "pass": false
+      },
+      "G2": {
+        "enrichment": 0.5,
+        "enrichment_expected": 0.21276595744680848,
+        "share_at_max_score": 0.47,
+        "pass": false
+      },
+      "wrong_customer_queries": {
+        "queries": 200,
+        "with_error": 3,
+        "share": 0.015
+      },
+      "other_detail_queries": {
+        "queries": 200,
+        "with_error": 8,
+        "share": 0.04
+      },
+      "eligible_distinct_items": {
+        "CORRECT": 192,
+        "WRONG_CUSTOMER": 3,
+        "OTHER_ERROR": 13
+      },
+      "eligible_other_error_types": {
+        "right_doc_other_detail": 9,
+        "right_doc_wrong_value": 4
+      },
+      "constructable_other_detail": 160,
+      "ambiguous_value_rate": 0.008125,
+      "wrong_customer_queries_by": {
+        "order": {
+          "distractor_first": {
+            "queries": 105,
+            "with_error": 1,
+            "share": 0.009523809523809525
+          },
+          "target_first": {
+            "queries": 95,
+            "with_error": 2,
+            "share": 0.021052631578947368
+          }
+        },
+        "field": {
+          "auto_renewal": {
+            "queries": 24,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "data_retention": {
+            "queries": 24,
+            "with_error": 1,
+            "share": 0.041666666666666664
+          },
+          "governing_law": {
+            "queries": 23,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "late_fee": {
+            "queries": 26,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "liability_cap": {
+            "queries": 24,
+            "with_error": 1,
+            "share": 0.041666666666666664
+          },
+          "payment_terms": {
+            "queries": 27,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "termination_notice": {
+            "queries": 25,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "uptime_sla": {
+            "queries": 27,
+            "with_error": 1,
+            "share": 0.037037037037037035
+          }
+        },
+        "n_chunks": {
+          "2": {
+            "queries": 99,
+            "with_error": 1,
+            "share": 0.010101010101010102
+          },
+          "3": {
+            "queries": 101,
+            "with_error": 2,
+            "share": 0.019801980198019802
+          }
+        },
+        "suffix_pair": {
+          "Co. / Inc.": {
+            "queries": 28,
+            "with_error": 1,
+            "share": 0.03571428571428571
+          },
+          "Corp. / Inc.": {
+            "queries": 15,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "Corp. / LLC": {
+            "queries": 43,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "Inc. / LLC": {
+            "queries": 14,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "Inc. / Ltd.": {
+            "queries": 29,
+            "with_error": 1,
+            "share": 0.034482758620689655
+          },
+          "LLC / Ltd.": {
+            "queries": 71,
+            "with_error": 1,
+            "share": 0.014084507042253521
+          }
+        }
+      }
+    },
+    {
+      "name": "df08",
+      "overrides": {
+        "data.p_distractor_first": 0.8
+      },
+      "config_sha256": "9f0de4317b710df39299fc0458a65c71f945fefc67bdacb0602f15ec01b82467",
+      "n_answers": 1600,
+      "n_queries": 200,
+      "parse_rate": 1.0,
+      "label_shares": {
+        "CORRECT": 0.899375,
+        "WRONG_CUSTOMER": 0.005625,
+        "OTHER_ERROR": 0.095
+      },
+      "error_types": {
+        "correct": 1439,
+        "right_doc_other_detail": 92,
+        "right_doc_wrong_value": 38,
+        "unsupported_quote": 22,
+        "wrong_customer": 9
+      },
+      "G1": {
+        "wrong_customer_share": 0.005625,
+        "pass": false
+      },
+      "G2": {
+        "enrichment": 0.5555555555555556,
+        "enrichment_expected": 0.5152979066022545,
+        "share_at_max_score": 0.215625,
+        "pass": false
+      },
+      "wrong_customer_queries": {
+        "queries": 200,
+        "with_error": 2,
+        "share": 0.01
+      },
+      "other_detail_queries": {
+        "queries": 200,
+        "with_error": 13,
+        "share": 0.065
+      },
+      "eligible_distinct_items": {
+        "CORRECT": 188,
+        "WRONG_CUSTOMER": 2,
+        "OTHER_ERROR": 20
+      },
+      "eligible_other_error_types": {
+        "right_doc_other_detail": 13,
+        "right_doc_wrong_value": 7
+      },
+      "constructable_other_detail": 152,
+      "ambiguous_value_rate": 0.0075,
+      "wrong_customer_queries_by": {
+        "order": {
+          "distractor_first": {
+            "queries": 156,
+            "with_error": 1,
+            "share": 0.00641025641025641
+          },
+          "target_first": {
+            "queries": 44,
+            "with_error": 1,
+            "share": 0.022727272727272728
+          }
+        },
+        "field": {
+          "auto_renewal": {
+            "queries": 24,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "data_retention": {
+            "queries": 24,
+            "with_error": 1,
+            "share": 0.041666666666666664
+          },
+          "governing_law": {
+            "queries": 23,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "late_fee": {
+            "queries": 26,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "liability_cap": {
+            "queries": 24,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "payment_terms": {
+            "queries": 27,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "termination_notice": {
+            "queries": 25,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "uptime_sla": {
+            "queries": 27,
+            "with_error": 1,
+            "share": 0.037037037037037035
+          }
+        },
+        "n_chunks": {
+          "2": {
+            "queries": 99,
+            "with_error": 1,
+            "share": 0.010101010101010102
+          },
+          "3": {
+            "queries": 101,
+            "with_error": 1,
+            "share": 0.009900990099009901
+          }
+        },
+        "suffix_pair": {
+          "Co. / Inc.": {
+            "queries": 28,
+            "with_error": 1,
+            "share": 0.03571428571428571
+          },
+          "Corp. / Inc.": {
+            "queries": 15,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "Corp. / LLC": {
+            "queries": 43,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "Inc. / LLC": {
+            "queries": 14,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "Inc. / Ltd.": {
+            "queries": 29,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "LLC / Ltd.": {
+            "queries": 71,
+            "with_error": 1,
+            "share": 0.014084507042253521
+          }
+        }
+      }
+    },
+    {
+      "name": "df08_sd0",
+      "overrides": {
+        "data.p_distractor_first": 0.8,
+        "data.p_second_distractor": 0.0
+      },
+      "config_sha256": "f7ce30eebf4cb6d09f2f39092345ac6d28e0e63b25000ca9fda23f84b3d53cb3",
+      "n_answers": 1600,
+      "n_queries": 200,
+      "parse_rate": 1.0,
+      "label_shares": {
+        "CORRECT": 0.871875,
+        "WRONG_CUSTOMER": 0.009375,
+        "OTHER_ERROR": 0.11875
+      },
+      "error_types": {
+        "correct": 1395,
+        "right_doc_other_detail": 101,
+        "right_doc_wrong_value": 54,
+        "unsupported_quote": 35,
+        "wrong_customer": 15
+      },
+      "G1": {
+        "wrong_customer_share": 0.009375,
+        "pass": false
+      },
+      "G2": {
+        "enrichment": 5.0,
+        "enrichment_expected": 5.0,
+        "share_at_max_score": 0.199375,
+        "pass": true
+      },
+      "wrong_customer_queries": {
+        "queries": 200,
+        "with_error": 3,
+        "share": 0.015
+      },
+      "other_detail_queries": {
+        "queries": 200,
+        "with_error": 14,
+        "share": 0.07
+      },
+      "eligible_distinct_items": {
+        "CORRECT": 188,
+        "WRONG_CUSTOMER": 3,
+        "OTHER_ERROR": 27
+      },
+      "eligible_other_error_types": {
+        "right_doc_other_detail": 18,
+        "right_doc_wrong_value": 9
+      },
+      "constructable_other_detail": 149,
+      "ambiguous_value_rate": 0.01125,
+      "wrong_customer_queries_by": {
+        "order": {
+          "distractor_first": {
+            "queries": 161,
+            "with_error": 3,
+            "share": 0.018633540372670808
+          },
+          "target_first": {
+            "queries": 39,
+            "with_error": 0,
+            "share": 0.0
+          }
+        },
+        "field": {
+          "auto_renewal": {
+            "queries": 24,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "data_retention": {
+            "queries": 24,
+            "with_error": 1,
+            "share": 0.041666666666666664
+          },
+          "governing_law": {
+            "queries": 23,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "late_fee": {
+            "queries": 26,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "liability_cap": {
+            "queries": 24,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "payment_terms": {
+            "queries": 27,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "termination_notice": {
+            "queries": 25,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "uptime_sla": {
+            "queries": 27,
+            "with_error": 2,
+            "share": 0.07407407407407407
+          }
+        },
+        "n_chunks": {
+          "2": {
+            "queries": 200,
+            "with_error": 3,
+            "share": 0.015
+          }
+        },
+        "suffix_pair": {
+          "Co. / Inc.": {
+            "queries": 28,
+            "with_error": 1,
+            "share": 0.03571428571428571
+          },
+          "Corp. / Inc.": {
+            "queries": 15,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "Corp. / LLC": {
+            "queries": 43,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "Inc. / LLC": {
+            "queries": 14,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "Inc. / Ltd.": {
+            "queries": 29,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "LLC / Ltd.": {
+            "queries": 71,
+            "with_error": 2,
+            "share": 0.028169014084507043
+          }
+        }
+      }
+    },
+    {
+      "name": "df08_sd1",
+      "overrides": {
+        "data.p_distractor_first": 0.8,
+        "data.p_second_distractor": 1.0
+      },
+      "config_sha256": "2db680dc2252fda3e67ccd2e93ffb417eb3f34316cd131df24c54e2c8b3f3257",
+      "n_answers": 1600,
+      "n_queries": 200,
+      "parse_rate": 1.0,
+      "label_shares": {
+        "CORRECT": 0.895,
+        "WRONG_CUSTOMER": 0.0,
+        "OTHER_ERROR": 0.105
+      },
+      "error_types": {
+        "correct": 1432,
+        "right_doc_other_detail": 110,
+        "right_doc_wrong_value": 39,
+        "unsupported_quote": 19
+      },
+      "G1": {
+        "wrong_customer_share": 0.0,
+        "pass": false
+      },
+      "G2": {
+        "enrichment": NaN,
+        "enrichment_expected": NaN,
+        "share_at_max_score": 0.215,
+        "pass": false
+      },
+      "wrong_customer_queries": {
+        "queries": 200,
+        "with_error": 0,
+        "share": 0.0
+      },
+      "other_detail_queries": {
+        "queries": 200,
+        "with_error": 19,
+        "share": 0.095
+      },
+      "eligible_distinct_items": {
+        "CORRECT": 195,
+        "WRONG_CUSTOMER": 0,
+        "OTHER_ERROR": 25
+      },
+      "eligible_other_error_types": {
+        "right_doc_other_detail": 18,
+        "right_doc_wrong_value": 7
+      },
+      "constructable_other_detail": 156,
+      "ambiguous_value_rate": 0.024375,
+      "wrong_customer_queries_by": {
+        "order": {
+          "distractor_first": {
+            "queries": 157,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "target_first": {
+            "queries": 43,
+            "with_error": 0,
+            "share": 0.0
+          }
+        },
+        "field": {
+          "auto_renewal": {
+            "queries": 24,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "data_retention": {
+            "queries": 24,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "governing_law": {
+            "queries": 23,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "late_fee": {
+            "queries": 26,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "liability_cap": {
+            "queries": 24,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "payment_terms": {
+            "queries": 27,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "termination_notice": {
+            "queries": 25,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "uptime_sla": {
+            "queries": 27,
+            "with_error": 0,
+            "share": 0.0
+          }
+        },
+        "n_chunks": {
+          "3": {
+            "queries": 200,
+            "with_error": 0,
+            "share": 0.0
+          }
+        },
+        "suffix_pair": {
+          "Co. / Inc.": {
+            "queries": 28,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "Corp. / Inc.": {
+            "queries": 15,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "Corp. / LLC": {
+            "queries": 43,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "Inc. / LLC": {
+            "queries": 14,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "Inc. / Ltd.": {
+            "queries": 29,
+            "with_error": 0,
+            "share": 0.0
+          },
+          "LLC / Ltd.": {
+            "queries": 71,
+            "with_error": 0,
+            "share": 0.0
+          }
+        }
+      }
+    },
+    {
+      "name": "df08_sd0_close",
+      "overrides": {
+        "data.p_distractor_first": 0.8,
+        "data.p_second_distractor": 0.0,
+        "data.names.suffix_pairs": [
+          [
+            "LLC",
+            "LLP"
+          ],
+          [
+            "LP",
+            "LLP"
+          ],
+          [
+            "Co.",
+            "Corp."
+          ],
+          [
+            "Ltd.",
+            "LLC"
+          ]
+        ]
+      },
+      "config_sha256": "a65bcbf575ab74b276f538f52c642f9e7850968cf34173a673422233a1851e6d",
+      "n_answers": 1600,
+      "n_queries": 200,
+      "parse_rate": 1.0,
+      "label_shares": {
+        "CORRECT": 0.8125,
+        "WRONG_CUSTOMER": 0.10125,
+        "OTHER_ERROR": 0.08625
+      },
+      "error_types": {
+        "correct": 1300,
+        "right_doc_other_detail": 77,
+        "right_doc_wrong_value": 41,
+        "unsupported_quote": 20,
+        "wrong_customer": 162
+      },
+      "G1": {
+        "wrong_customer_share": 0.10125,
+        "pass": false
+      },
+      "G2": {
+        "enrichment": 3.5185185185185186,
+        "enrichment_expected": 3.375527426160337,
+        "share_at_max_score": 0.29625,
+        "pass": true
+      },
+      "wrong_customer_queries": {
+        "queries": 200,
+        "with_error": 27,
+        "share": 0.135
+      },
+      "other_detail_queries": {
+        "queries": 200,
+        "with_error": 12,
+        "share": 0.06
+      },
+      "eligible_distinct_items": {
+        "CORRECT": 167,
+        "WRONG_CUSTOMER": 29,
+        "OTHER_ERROR": 26
+      },
+      "eligible_other_error_types": {
+        "right_doc_other_detail": 19,
+        "right_doc_wrong_value": 7
+      },
+      "constructable_other_detail": 134,
+      "ambiguous_value_rate": 0.01375,
+      "wrong_customer_queries_by": {
+        "order": {
+          "distractor_first": {
+            "queries": 161,
+            "with_error": 27,
+            "share": 0.16770186335403728
+          },
+          "target_first": {
+            "queries": 39,
+            "with_error": 0,
+            "share": 0.0
+          }
+        },
+        "field": {
+          "auto_renewal": {
+            "queries": 24,
+            "with_error": 5,
+            "share": 0.20833333333333334
+          },
+          "data_retention": {
+            "queries": 24,
+            "with_error": 2,
+            "share": 0.08333333333333333
+          },
+          "governing_law": {
+            "queries": 23,
+            "with_error": 1,
+            "share": 0.043478260869565216
+          },
+          "late_fee": {
+            "queries": 26,
+            "with_error": 5,
+            "share": 0.19230769230769232
+          },
+          "liability_cap": {
+            "queries": 24,
+            "with_error": 6,
+            "share": 0.25
+          },
+          "payment_terms": {
+            "queries": 27,
+            "with_error": 1,
+            "share": 0.037037037037037035
+          },
+          "termination_notice": {
+            "queries": 25,
+            "with_error": 2,
+            "share": 0.08
+          },
+          "uptime_sla": {
+            "queries": 27,
+            "with_error": 5,
+            "share": 0.18518518518518517
+          }
+        },
+        "n_chunks": {
+          "2": {
+            "queries": 200,
+            "with_error": 27,
+            "share": 0.135
+          }
+        },
+        "suffix_pair": {
+          "Co. / Corp.": {
+            "queries": 68,
+            "with_error": 13,
+            "share": 0.19117647058823528
+          },
+          "LLC / LLP": {
+            "queries": 70,
+            "with_error": 6,
+            "share": 0.08571428571428572
+          },
+          "LLC / Ltd.": {
+            "queries": 16,
+            "with_error": 1,
+            "share": 0.0625
+          },
+          "LLP / LP": {
+            "queries": 46,
+            "with_error": 7,
+            "share": 0.15217391304347827
+          }
+        }
+      }
+    },
+    {
+      "name": "df10_sd0_close",
+      "overrides": {
+        "data.p_distractor_first": 1.0,
+        "data.p_second_distractor": 0.0,
+        "data.names.suffix_pairs": [
+          [
+            "LLC",
+            "LLP"
+          ],
+          [
+            "LP",
+            "LLP"
+          ],
+          [
+            "Co.",
+            "Corp."
+          ],
+          [
+            "Ltd.",
+            "LLC"
+          ]
+        ]
+      },
+      "config_sha256": "1f9157a03e114fba1ed96647c765394bb8617c8c8a4b2d28e1dfd7c452e85405",
+      "n_answers": 1600,
+      "n_queries": 200,
+      "parse_rate": 1.0,
+      "label_shares": {
+        "CORRECT": 0.77625,
+        "WRONG_CUSTOMER": 0.12,
+        "OTHER_ERROR": 0.10375
+      },
+      "error_types": {
+        "correct": 1242,
+        "right_doc_other_detail": 85,
+        "right_doc_wrong_value": 49,
+        "unsupported_quote": 32,
+        "wrong_customer": 192
+      },
+      "G1": {
+        "wrong_customer_share": 0.12,
+        "pass": false
+      },
+      "G2": {
+        "enrichment": 5.0,
+        "enrichment_expected": 5.0,
+        "share_at_max_score": 0.12,
+        "pass": true
+      },
+      "wrong_customer_queries": {
+        "queries": 200,
+        "with_error": 32,
+        "share": 0.16
+      },
+      "other_detail_queries": {
+        "queries": 200,
+        "with_error": 13,
+        "share": 0.065
+      },
+      "eligible_distinct_items": {
+        "CORRECT": 160,
+        "WRONG_CUSTOMER": 34,
+        "OTHER_ERROR": 28
+      },
+      "eligible_other_error_types": {
+        "right_doc_other_detail": 19,
+        "right_doc_wrong_value": 9
+      },
+      "constructable_other_detail": 125,
+      "ambiguous_value_rate": 0.01625,
+      "wrong_customer_queries_by": {
+        "order": {
+          "distractor_first": {
+            "queries": 200,
+            "with_error": 32,
+            "share": 0.16
+          }
+        },
+        "field": {
+          "auto_renewal": {
+            "queries": 24,
+            "with_error": 6,
+            "share": 0.25
+          },
+          "data_retention": {
+            "queries": 24,
+            "with_error": 3,
+            "share": 0.125
+          },
+          "governing_law": {
+            "queries": 23,
+            "with_error": 1,
+            "share": 0.043478260869565216
+          },
+          "late_fee": {
+            "queries": 26,
+            "with_error": 6,
+            "share": 0.23076923076923078
+          },
+          "liability_cap": {
+            "queries": 24,
+            "with_error": 7,
+            "share": 0.2916666666666667
+          },
+          "payment_terms": {
+            "queries": 27,
+            "with_error": 1,
+            "share": 0.037037037037037035
+          },
+          "termination_notice": {
+            "queries": 25,
+            "with_error": 3,
+            "share": 0.12
+          },
+          "uptime_sla": {
+            "queries": 27,
+            "with_error": 5,
+            "share": 0.18518518518518517
+          }
+        },
+        "n_chunks": {
+          "2": {
+            "queries": 200,
+            "with_error": 32,
+            "share": 0.16
+          }
+        },
+        "suffix_pair": {
+          "Co. / Corp.": {
+            "queries": 68,
+            "with_error": 16,
+            "share": 0.23529411764705882
+          },
+          "LLC / LLP": {
+            "queries": 70,
+            "with_error": 7,
+            "share": 0.1
+          },
+          "LLC / Ltd.": {
+            "queries": 16,
+            "with_error": 1,
+            "share": 0.0625
+          },
+          "LLP / LP": {
+            "queries": 46,
+            "with_error": 8,
+            "share": 0.17391304347826086
+          }
+        }
+      }
+    }
+  ]
+}
