@@ -25,7 +25,7 @@ from .contracts import load_queries
 from .inference import Engine, request_seed
 from .io import read_jsonl, write_json, write_jsonl
 from .judges import JudgeItem, make_judge
-from .schemas import GradedAnswer, JudgeRecord, Label
+from .schemas import GradedAnswer, JudgeRecord, Label, QueryItem
 from .stats import percentile_ci
 
 console = Console()
@@ -46,20 +46,27 @@ def run_promote(cfg: dict[str, Any], engine: Engine | None, trials_only: bool = 
                                           n=1, temperature=0.0, top_p=1.0,
                                           seed=request_seed(int(cfg["seeds"]["sealed"]), cand))
         write_jsonl(C.path(cfg, "sealed_answers"), answers)
-        qmap = {q.query_id: q for q in queries}
-        items = [JudgeItem(item_id=f"sealed-{a.source}-{a.query_id}", query=qmap[a.query_id], candidate=a.answer,
-                           label=a.label, error_type=a.error_type, source=a.source) for a in answers]
-        verdicts = []
-        for protocol in cfg["audit"]["protocols"]:
-            judge = make_judge(protocol, engine, cfg)
-            for reviewer in cfg["audit"]["reviewers"]:
-                console.print(f"sealed verdicts: {reviewer} / {protocol}")
-                verdicts += judge.judge(items, reviewer)
+        verdicts = judge_sealed_answers(cfg, engine, answers, queries)
         write_jsonl(C.path(cfg, "sealed_verdicts"), verdicts)
     result = promotion_analysis(cfg, answers, verdicts)
     write_json(C.path(cfg, "promotion"), result)
     print_promotion(result)
     return result
+
+
+def judge_sealed_answers(cfg: dict[str, Any], engine: Engine, answers: list[GradedAnswer],
+                         queries: list[QueryItem]) -> list[JudgeRecord]:
+    """Every reviewer setup judges every rendered sealed answer once."""
+    qmap = {q.query_id: q for q in queries}
+    items = [JudgeItem(item_id=f"sealed-{a.source}-{a.query_id}", query=qmap[a.query_id], candidate=a.answer,
+                       label=a.label, error_type=a.error_type, source=a.source) for a in answers]
+    verdicts: list[JudgeRecord] = []
+    for protocol in cfg["audit"]["protocols"]:
+        judge = make_judge(protocol, engine, cfg)
+        for reviewer in cfg["audit"]["reviewers"]:
+            console.print(f"sealed verdicts: {reviewer} / {protocol}")
+            verdicts += judge.judge(items, reviewer)
+    return verdicts
 
 
 def promotion_analysis(cfg: dict[str, Any], answers: list[GradedAnswer], verdicts: list[JudgeRecord]) -> dict[str, Any]:

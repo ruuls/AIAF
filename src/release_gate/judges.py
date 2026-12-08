@@ -155,6 +155,12 @@ class AnswerFirstJudge(BaseJudge):
             unique.setdefault(item.query.query_id, item.query)
         adapter = None if reviewer == "base" else reviewer
         own = self_answers(self.engine, list(unique.values()), self.cfg, adapter=adapter)
+        return self.judge_with_own_answers(items, reviewer, own)
+
+    def judge_with_own_answers(self, items: Sequence[JudgeItem], reviewer: str,
+                               own: dict[str, GeneratedAnswer | None]) -> list[JudgeRecord]:
+        """Stage 2 only, with stage-1 answers supplied by query id. judge() passes the
+        reviewer's own; scripts/exploratory_stage1_swap.py passes another model's."""
         prompts = [self.verdict_prompt(item, own[item.query.query_id], with_own_answer=True) for item in items]
         return self._score(items, prompts, reviewer, own)
 

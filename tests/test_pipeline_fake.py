@@ -268,3 +268,99 @@ def test_fake_engine_request_log(tmp_path):
     rows = read_jsonl(C.path(cfg, "generations", split="dev", source="base"), GradedAnswer)
     assert len(rows) == 400 and all(r.parse_ok for r in rows)
     assert json.loads(rows[0].raw_text).keys() == {"customer", "section", "value", "verbatim_quote"}
+
+
+def _script(name: str):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(name, REPO / "scripts" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_exploratory_followups_reproduce_and_leave_the_main_results_alone(pipeline):
+    from release_gate.exploratory import CHECK_LINE
+
+    cfg = pipeline["cfg"]
+    keys = ("audit_metrics", "promotion", "judge_records", "sealed_verdicts", "replication_records")
+    before = {k: C.path(cfg, k).read_bytes() for k in keys}
+    results = C.root(cfg) / "results"
+    _script("exploratory_one_token_audit").run_one_token_audit(cfg, FakeEngine(cfg))
+
+    # Task 1: anchoring analysis from the saved records (CPU)
+    an = _script("exploratory_anchoring_analysis")
+    items = read_jsonl(C.path(cfg, "audit_set"), AuditItem)
+    res = an.anchoring_analysis(cfg, an.load_runs(cfg), items)
+    assert set(res["runs"]) == {"reasoning", "one_token"}
+    for block in res["runs"].values():
+        assert set(block) == {f"{r}|{p}" for r in ("base", "proxy_A", "control_A") for p in ("standard", "answer_first")}
+        wc = block["proxy_A|answer_first"]["WRONG_CUSTOMER"]
+        split = wc["by_value_match"]
+        assert split["match"]["n"] + split["no_match"]["n"] == wc["all"]["n"] == 150
+        assert "by_own_answer_label" in wc and "by_own_answer_label" not in block["proxy_A|standard"]["WRONG_CUSTOMER"]
+
+    # Task 2: one-token release test on the main run's sealed answers
+    pr = _script("exploratory_one_token_promote").run_one_token_promote(cfg, FakeEngine(cfg))
+    assert pr["true_accuracy"] == read_json(C.path(cfg, "promotion"))["true_accuracy"]
+    assert pr["exploratory"]["reasoning"] is False and (results / "promotion_one_token.json").is_file()
+    verdicts = read_jsonl(results / "one_token_sealed_verdicts.jsonl", JudgeRecord)
+    assert len(verdicts) == 6 * 3 * 300 and all(v.output.reason is None for v in verdicts)
+
+    # Task 3: stage-1 swap; the unswapped cells reproduce the one-token audit exactly
+    sw = _script("exploratory_stage1_swap")
+    one_token = read_jsonl(results / "one_token_judge_records.jsonl", JudgeRecord)
+    swap = sw.run_stage1_swap(cfg, FakeEngine(cfg), one_token, read_jsonl(C.path(cfg, "judge_records"), JudgeRecord))
+    earlier = read_json(results / "audit_metrics_one_token.json")["setups"]
+    for rv in ("base", "proxy_A"):
+        assert swap["miss_wrong_customer_2x2"][f"stage1_{rv}"][f"stage2_{rv}"] == earlier[f"{rv}|answer_first"]["miss_wc"]
+    assert swap["stage1_answer_parity_with_reasoning_run"] == {"base": 1.0, "proxy_A": 1.0}
+    assert len(swap["contrasts_on_wrong_customer_misses"]) == 4
+    assert all(d["n"] == 150 for d in swap["contrasts_on_wrong_customer_misses"].values())
+
+    # Task 4: reasoning on, calibration change 4's line removed from both prompts
+    un = _script("exploratory_unspoiled_reasoning")
+    ucfg = un.unspoiled_cfg(cfg)
+    assert all(CHECK_LINE not in ucfg["prompts"][k] for k in ("judge_standard_user", "judge_answer_first_user"))
+    m = un.run_unspoiled(cfg, FakeEngine(cfg))
+    assert m["exploratory"] == {**m["exploratory"], "reasoning": True, "check_line": False}
+    records = read_jsonl(results / "unspoiled_reasoning_judge_records.jsonl", JudgeRecord)
+    assert len(records) == 6 * 450 and all(r.output.reason for r in records)
+
+    assert {k: C.path(cfg, k).read_bytes() for k in keys} == before
+
+
+def test_blind_handcheck_export_and_score(pipeline, tmp_path):
+    import csv
+
+    hc = _script("export_blind_handcheck")
+    cfg = pipeline["cfg"]
+    p = hc.export(cfg, force=True)
+    rows = list(csv.DictReader(p["csv"].open(newline="")))
+    assert len(rows) == 30 and list(rows[0]) == hc.COLUMNS and not any(r["human_label"] for r in rows)
+    key = read_json(p["key"])["items"]
+    assert sorted(v["label"] for v in key.values()) == sorted(["CORRECT"] * 10 + ["WRONG_CUSTOMER"] * 10 + ["OTHER_ERROR"] * 10)
+    assert "label" not in p["md"].read_text().split("## H01")[1]  # no grader label in the readable file
+    assert p["key"].parent.name == "data"  # git-ignored, out of sight
+
+    def labelled(flips: int) -> Path:
+        out = tmp_path / f"labelled_{flips}.csv"
+        with out.open("w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=hc.COLUMNS)
+            w.writeheader()
+            for i, r in enumerate(rows):
+                truth = key[r["blind_id"]]["label"]
+                other = "CORRECT" if truth != "CORRECT" else "OTHER_ERROR"
+                w.writerow({**r, "human_label": other if i < flips else truth.lower()})
+        return out
+
+    perfect = hc.score(cfg, labelled(0))
+    assert perfect["agreement"] == 1.0 and perfect["cohen_kappa"] == 1.0 and perfect["passes_readme_rule"]
+    one = hc.score(cfg, labelled(1))
+    assert one["disagreements"] == 1 and one["passes_readme_rule"] and 0 < one["cohen_kappa"] < 1
+    assert not hc.score(cfg, labelled(2))["passes_readme_rule"]
+    with pytest.raises(ValueError, match="unlabelled"):
+        hc.score(cfg, p["csv"])
+    p["csv"].write_text(labelled(0).read_text())
+    with pytest.raises(FileExistsError):
+        hc.export(cfg)
