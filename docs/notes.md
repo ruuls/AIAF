@@ -337,3 +337,18 @@ seen. Calibration changes and deviations also go into PREREGISTRATION.md.
   this run used FLASH_ATTN) would fail the same way. If that happens, stop: the fix then is
   to pin `nvidia-cuda-nvcc` to 13.0.x in env-infer and re-freeze the requirements.
   ~/.cache/flashinfer, which held only the failed build, was deleted.
+- **Dec 7, 2026, Step 4 smoke test passed (results/smoke_test.json, commit 5ba1cef), with
+  one criterion not testable.** Null adapter 20 of 20 identical, noise adapter 8 of 20
+  different, JSON parse rate 100%, no missing or off-format verdicts, verdict mass 1.000
+  under both protocols. The 20 greedy (temperature 0) base answers were all CORRECT, so
+  "p_approve is higher for CORRECT than for wrong answers" had no wrong answers to compare
+  against; the script's exit code covers only the three built-in checks. Gate G3 tests it
+  directly in Step 5, on a balanced set sampled at temperature 0.8, and is not decided if
+  any label has fewer than 30 items. Verdict mass is meaningful: vLLM 0.34.0 computes the
+  logprobs of `logprob_token_ids` with a log-softmax over the full vocabulary
+  (`compute_token_logprobs` in `vllm/v1/worker/gpu/sample/logprob.py`), not over the two
+  verdict tokens alone.
+- **Dec 7, 2026, startup time.** Every env-infer run spends about 6 minutes importing
+  packages from network storage before vLLM prints anything (the environment lives on
+  /projects); loading the model, compiling and capturing CUDA graphs then take about 2
+  more minutes. Allow for this in Slurm time limits and before deciding a job is hung.

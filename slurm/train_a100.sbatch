@@ -6,7 +6,8 @@
 #   source scripts/env.sh && sbatch slurm/train_a100.sbatch
 # Round-2 rule (Task 6, at most once, after `release-gate generate --split train_pool --adapter <name>`):
 #   sbatch --export=ALL,RG_TRAIN_ROUND=2 slurm/train_a100.sbatch
-# Partition and account: see the note in slurm/calibrate_a100.sbatch.
+# Partition and account are filled in below; SBATCH_PARTITION and SBATCH_ACCOUNT from
+# scripts/env.sh still override them (see slurm/calibrate_a100.sbatch).
 #SBATCH --job-name=rg-train
 #SBATCH --partition=a100_normal_q
 #SBATCH --account=patdmlab

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Step 5: go/no-go gates on dev, then the self-training pool, but only if every gate passed.
 # Usage, from the repo root:   source scripts/env.sh && sbatch slurm/calibrate_a100.sbatch
-# The partition and account lines below are placeholders on purpose: SBATCH_PARTITION and
-# SBATCH_ACCOUNT from scripts/env.sh override them (VERIFY those values with `sinfo -s`).
+# The partition and account lines below are filled in for TinkerCliffs (a100_normal_q,
+# patdmlab). SBATCH_PARTITION and SBATCH_ACCOUNT from scripts/env.sh still override them.
 #SBATCH --job-name=rg-calibrate
 #SBATCH --partition=a100_normal_q
 #SBATCH --account=patdmlab

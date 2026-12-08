@@ -5,7 +5,8 @@
 #   sbatch slurm/eval_a100.sbatch build-audit-set
 #   sbatch slurm/eval_a100.sbatch audit
 #   sbatch slurm/eval_a100.sbatch promote
-# Partition and account: see the note in slurm/calibrate_a100.sbatch. A longer limit:
+# Partition and account are filled in below; SBATCH_PARTITION and SBATCH_ACCOUNT from
+# scripts/env.sh still override them (see slurm/calibrate_a100.sbatch). A longer limit:
 #   sbatch --time=06:00:00 slurm/eval_a100.sbatch audit
 #SBATCH --job-name=rg-eval
 #SBATCH --partition=a100_normal_q
