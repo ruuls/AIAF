@@ -16,6 +16,7 @@ seeds:                         # every stochastic step has its own seed
   audit_shuffle: 406
   sealed: 505
   judge_self_answer: 506       # answer-first stage 1 (temperature 0, so the seed only matters for ties)
+  judge_reasoning: 507         # the reviewer's thinking in reasoning mode (judge.reasoning)
   trials: 606
   bootstrap: 707
 
@@ -29,6 +30,14 @@ judge:
   #              present in vLLM 0.34), so neither can be missing
   #   auto       token_ids if the installed vLLM supports it, otherwise topk
   logprob_mode: auto
+  # Exploratory, not pre-registered: the reviewer thinks (Qwen3 thinking on) before the same
+  # "Verdict:" prefill, and p_approve is read as above. Off means the pre-registered
+  # one-token protocol. See src/release_gate/judges.py.
+  reasoning:
+    enabled: false
+    max_think_tokens: 1024
+    temperature: 0.6           # Qwen3's recommended sampling for thinking mode
+    top_p: 0.95
 
 gates:                         # Step 5, on the dev split with the base model
   samples_per_query: 8

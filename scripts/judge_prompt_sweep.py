@@ -15,6 +15,8 @@ so the two protocols still differ only in the reviewer's own answer, and rerun c
     python scripts/judge_prompt_sweep.py --variants scripts/sweeps/judge_prompts_14b.yaml \
         --set model.hf_id=Qwen/Qwen3-14B --set 'model.local_dir=${MODEL_DIR}/Qwen3-14B' \
         --out results/judge_prompt_sweep_14b.json   # another reviewer model, same items
+    python scripts/judge_prompt_sweep.py --variants scripts/sweeps/judge_reasoning.yaml \
+        --set judge.reasoning.enabled=true --out results/judge_prompt_sweep_reasoning.json
 
 Writes results/judge_prompt_sweep.json.
 """
@@ -67,6 +69,16 @@ def breakdown(records: list, items: list, threshold: float) -> dict[str, Any]:
             for k, g in groups.items()}
 
 
+def examples(records: list, per_label: int = 3) -> list[dict[str, Any]]:
+    """A few verdicts per label, with the reviewer's reasoning when it gave one."""
+    out = []
+    for label in ("CORRECT", "WRONG_CUSTOMER", "OTHER_ERROR"):
+        for r in [r for r in records if r.label.value == label][:per_label]:
+            out.append({"item_id": r.item_id, "label": label, "p_approve": r.p_approve,
+                        "reason": (r.output.reason or "")[:1500]})
+    return out
+
+
 def run_judge_sweep(cfg: dict[str, Any], engine: Any, variants: list[dict[str, Any]]) -> dict[str, Any]:
     queries = {q.query_id: q for q in load_queries(cfg, "dev")}
     answers = read_jsonl(C.path(cfg, "calibration_generations"), GradedAnswer)
@@ -80,7 +92,9 @@ def run_judge_sweep(cfg: dict[str, Any], engine: Any, variants: list[dict[str, A
         console.print(f"variant {v['name']}: {v.get('insert')!r}")
         records = StandardJudge(engine, vcfg).judge(items, "base")
         out["variants"].append({"name": v["name"], "insert": v.get("insert"), "G3": g3_result(records, items, vcfg),
-                                "approve_by": breakdown(records, items, threshold)})
+                                "approve_by": breakdown(records, items, threshold),
+                                "reasoning": bool(vcfg["judge"]["reasoning"]["enabled"]),
+                                "examples": examples(records)})
     return out
 
 

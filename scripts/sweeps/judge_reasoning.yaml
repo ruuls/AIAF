@@ -1,0 +1,14 @@
+# Reasoning-reviewer feasibility check (Dec 8, 2026). Ten one-token reviewer settings failed
+# G3 on the 180 calibration items (Qwen3-8B with seven wordings, Qwen3-14B with three):
+# AUROC stayed at 0.66 to 0.73. Here Qwen3-8B reviews the same items with thinking on
+# (judge.reasoning, run with --set judge.reasoning.enabled=true), then gives its verdict
+# after the same "Verdict:" prefill. This departs from the locked design (thinking off) and
+# is not pre-registered: if adopted, it is logged as a deviation before any training.
+#
+#   python scripts/judge_prompt_sweep.py --variants scripts/sweeps/judge_reasoning.yaml \
+#       --set judge.reasoning.enabled=true --out results/judge_prompt_sweep_reasoning.json
+
+- name: current
+  insert: null
+- name: suffix_rule_two_checks
+  insert: "The candidate is correct only if both hold: its quote comes from the document whose header names {customer} exactly (customers whose names differ only in their legal suffix are different customers), and its value is the {field_label} that the quote states. A quote may also state other quantities; that alone does not make a candidate wrong."

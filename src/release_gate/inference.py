@@ -19,11 +19,12 @@ from .fields import FieldSpec
 from .schemas import Chunk, GeneratedAnswer, QueryItem
 
 
-def build_prompt(messages: list[dict[str, str]], tokenizer: Any) -> str:
-    """Render chat messages with the model's chat template, generation prompt on and
-    Qwen3 thinking off (which adds an empty <think></think> block)."""
+def build_prompt(messages: list[dict[str, str]], tokenizer: Any, thinking: bool = False) -> str:
+    """Render chat messages with the model's chat template, generation prompt on and, by
+    default, Qwen3 thinking off (which adds an empty <think></think> block). thinking=True is
+    only for the exploratory reasoning reviewer (judge.reasoning in configs/eval.yaml)."""
     return tokenizer.apply_chat_template(
-        messages, tokenize=False, add_generation_prompt=True, enable_thinking=False
+        messages, tokenize=False, add_generation_prompt=True, enable_thinking=thinking
     )
 
 
