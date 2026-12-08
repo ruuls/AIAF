@@ -20,6 +20,7 @@ export REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export HF_HOME="$PROJECT/hf_cache"                 # Hugging Face hub cache and token
 export MODEL_DIR="$PROJECT/models"                 # configs/project.yaml reads ${MODEL_DIR}/Qwen3-8B
 export VLLM_CACHE_ROOT="$PROJECT/cache/vllm"       # vLLM compile cache
+export VLLM_USE_FLASHINFER_SAMPLER=0   # env-infer: nvcc 13.5 vs CUDA headers 13.0, FlashInfer can't JIT its sampler (docs/notes.md)
 export TRITON_CACHE_DIR="$PROJECT/cache/triton"
 export TORCHINDUCTOR_CACHE_DIR="$PROJECT/cache/torchinductor"
 export PIP_CACHE_DIR="$PROJECT/cache/pip"

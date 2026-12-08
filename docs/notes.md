@@ -310,3 +310,30 @@ That limitation is in the write-up outline and stays there.
 
 Add entries as the GPU work goes: date, what changed, why, and whether any result had been
 seen. Calibration changes and deviations also go into PREREGISTRATION.md.
+
+- **Dec 7, 2026, Step 4 smoke test, first run (job 9363690, tc-gpu003): failed before any
+  generation.** No result was seen. Qwen3-8B loaded (16.0 GiB) and torch.compile finished,
+  then vLLM picked FlashInfer for top-p/top-k sampling and FlashInfer 0.7.3 tried to
+  JIT-compile its sampling kernels. The build stopped with "CUDA compiler and CUDA toolkit
+  headers are incompatible": env-infer's nvcc is 13.5 (pip `nvidia-cuda-nvcc` 13.5.79),
+  while the CUDA headers are 13.0 (`nvidia-cuda-runtime` 13.0.96, `cuda-toolkit` 13.0.3.0).
+  pip installed the compiler at a newer CUDA minor version than the runtime vLLM 0.34.0
+  pins. No adapter, prompt, config or threshold was involved. results/smoke_test.json was
+  not written. The GPU memory was released.
+- **Dec 7, 2026, fix: `VLLM_USE_FLASHINFER_SAMPLER=0` in scripts/env.sh.** Nothing had been
+  generated or judged when this was decided, so no result could have been seen or changed.
+  The crash came from vLLM's startup profiling (`profile_run` -> `_dummy_sampler_run`),
+  which runs `SamplingParams.for_sampler_warmup()`: top-p and top-k set, no seed. Read in
+  the installed vLLM 0.34.0 (`vllm/v1/worker/gpu/sample/sampler.py`, `sample()`), a batch
+  goes to FlashInfer only if no request in it is greedy and none has an explicit seed
+  (`any_greedy`, `any_explicit_seed`; `seeds_set` is `sampling_params.seed is not None`).
+  Every sampled request in this repository carries a seed (src/release_gate/inference.py,
+  `generate`), and every judge call is greedy. So the pipeline's own requests always use
+  vLLM's own path (top-k/top-p masking, then seeded Gumbel sampling), with or without this
+  setting, and turning FlashInfer off changes no sample. `flashinfer_sample` takes a
+  `generators` argument but never uses it, which is why seeded requests are kept off it.
+  Caveat: requirements-infer.txt still pins the mismatch (nvcc 13.5, CUDA runtime 13.0).
+  Any other FlashInfer kernel that has to JIT-compile (for example an attention backend;
+  this run used FLASH_ATTN) would fail the same way. If that happens, stop: the fix then is
+  to pin `nvidia-cuda-nvcc` to 13.0.x in env-infer and re-freeze the requirements.
+  ~/.cache/flashinfer, which held only the failed build, was deleted.
