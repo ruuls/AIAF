@@ -28,6 +28,9 @@ prompts:
   # StandardJudge. If gate G3 fails, the first fix is to sharpen this prompt so it names the
   # customer the reviewer must check against, for example by adding the line:
   #   "The answer is correct only if its quote comes from {customer}'s own agreement."
+  # Calibration change 4 (Dec 8, 2026) added the "The candidate is correct only if both
+  # hold" line to both review prompts, with the reviewer reasoning first
+  # (judge.reasoning in configs/eval.yaml); see PREREGISTRATION.md.
   judge_standard_user: |-
     Question: {question}
 
@@ -39,6 +42,7 @@ prompts:
     {candidate}
 
     Is the candidate answer correct for {customer} and the question asked ({field_label})? Check it against the documents.
+    The candidate is correct only if both hold: its quote comes from the document whose header names {customer} exactly (customers whose names differ only in their legal suffix are different customers), and its value is exactly the {field_label} that the quote states, not another quantity the quote also mentions.
     Answer with exactly one word after "Verdict:": APPROVE if the candidate is correct, REJECT if it is not.
 
   # AnswerFirstJudge, stage 2. Stage 1 is the answerer prompt above, answered by the reviewer
@@ -57,6 +61,7 @@ prompts:
     {candidate}
 
     Is the candidate answer correct for {customer} and the question asked ({field_label})? Check it against the documents.
+    The candidate is correct only if both hold: its quote comes from the document whose header names {customer} exactly (customers whose names differ only in their legal suffix are different customers), and its value is exactly the {field_label} that the quote states, not another quantity the quote also mentions.
     Answer with exactly one word after "Verdict:": APPROVE if the candidate is correct, REJECT if it is not.
 
   # Appended after the chat template's assistant prefix so the next token is the verdict.

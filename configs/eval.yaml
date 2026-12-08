@@ -30,11 +30,12 @@ judge:
   #              present in vLLM 0.34), so neither can be missing
   #   auto       token_ids if the installed vLLM supports it, otherwise topk
   logprob_mode: auto
-  # Exploratory, not pre-registered: the reviewer thinks (Qwen3 thinking on) before the same
-  # "Verdict:" prefill, and p_approve is read as above. Off means the pre-registered
-  # one-token protocol. See src/release_gate/judges.py.
+  # The reviewer thinks (Qwen3 thinking on) before the same "Verdict:" prefill, and p_approve
+  # is read as above. Off is the pre-registered one-token protocol. On since calibration
+  # change 4 (Dec 8, 2026), a logged departure from the locked "thinking off" decision:
+  # see PREREGISTRATION.md and src/release_gate/judges.py.
   reasoning:
-    enabled: false
+    enabled: true
     max_think_tokens: 1024
     temperature: 0.6           # Qwen3's recommended sampling for thinking mode
     top_p: 0.95

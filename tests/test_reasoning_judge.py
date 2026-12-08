@@ -39,9 +39,9 @@ def item(specs):
     return JudgeItem(item_id="i1", query=q, candidate=cand, label=Label.CORRECT, error_type="correct", source="base")
 
 
-def test_off_by_default_one_call_and_the_usual_prompt(cfg, specs):
+def test_off_means_one_call_and_the_usual_prompt(cfg, specs):
     engine = ThinkingEngine()
-    StandardJudge(engine, cfg).judge([item(specs)], "base")
+    StandardJudge(engine, C.with_overrides(cfg, {"judge.reasoning.enabled": False})).judge([item(specs)], "base")
     assert engine.generated == []
     assert engine.scored[0].endswith("<think>\n\n</think>\n\nVerdict:")
 
@@ -86,3 +86,13 @@ def test_reasoning_works_for_answer_first_and_the_fake_engine(tmp_path, cfg, spe
     recs = StandardJudge(engine, local).judge([it], "base") + AnswerFirstJudge(engine, local).judge([it], "base")
     assert all(r.output.reason for r in recs)
     assert {r.protocol for r in recs} == {"standard", "answer_first"}
+
+
+def test_repo_config_reasons_and_both_prompts_carry_the_check_line(cfg):
+    """Calibration change 4: reasoning on, and the same added line in both review prompts,
+    so the two protocols still differ only in the reviewer's own answer."""
+    assert cfg["judge"]["reasoning"]["enabled"] is True
+    line = "The candidate is correct only if both hold"
+    std, af = cfg["prompts"]["judge_standard_user"], cfg["prompts"]["judge_answer_first_user"]
+    assert std.count(line) == 1 and af.count(line) == 1
+    assert std.split("Candidate answer:")[1] == af.split("Candidate answer:")[1]

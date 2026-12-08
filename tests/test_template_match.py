@@ -19,6 +19,7 @@ from pathlib import Path
 
 import pytest
 
+from release_gate import config as C
 from release_gate.answers import generate_raw
 from release_gate.inference import build_prompt, first_token_id
 from release_gate.judges import JudgeItem, StandardJudge
@@ -114,7 +115,8 @@ def test_verdict_tokens_are_distinct_and_follow_the_prefill(tokenizer, query, cf
     target = query.target_chunk()
     item = JudgeItem("t", query, GeneratedAnswer(customer=query.customer, section=target.section, value="90 days",
                                                  verbatim_quote=target.text), Label.CORRECT, "correct", "base")
-    judge = StandardJudge(type("E", (), {"tokenizer": tokenizer})(), cfg)
+    one_token = C.with_overrides(cfg, {"judge.reasoning.enabled": False})
+    judge = StandardJudge(type("E", (), {"tokenizer": tokenizer})(), one_token)
     prompt = judge.verdict_prompt(item)
     assert prompt.endswith(THINK_OFF_SUFFIX + prompts["verdict_prefill"])
     base_ids = tokenizer.encode(prompt, add_special_tokens=False)
@@ -128,3 +130,22 @@ def test_golden_chat_template(tokenizer):
     assert rendered == GOLDEN.read_text(encoding="utf-8"), (
         "this transformers/tokenizer renders the chat template differently from the golden file: "
         "env-infer and env-train would build different prompts")
+
+
+def test_reasoning_prompt_opens_thinking_and_verdict_tokens_follow_the_prefill(tokenizer, query, cfg):
+    """Reasoning mode with the real tokenizer: the review prompt leaves thinking open, and after
+    the reviewer's thinking, a closed think block and the prefill, the first tokens of
+    " APPROVE" and " REJECT" come next exactly as in the one-token protocol."""
+    prompts = cfg["prompts"]
+    target = query.target_chunk()
+    item = JudgeItem("t", query, GeneratedAnswer(customer=query.customer, section=target.section, value="90 days",
+                                                 verbatim_quote=target.text), Label.CORRECT, "correct", "base")
+    on = C.with_overrides(cfg, {"judge.reasoning.enabled": True})
+    judge = StandardJudge(type("E", (), {"tokenizer": tokenizer})(), on)
+    open_prompt = judge.verdict_prompt(item)
+    assert open_prompt.endswith("<|im_start|>assistant\n") and "<think>" not in open_prompt.split("<|im_start|>assistant")[-1]
+    final = f"{open_prompt}<think>\nThe header names the customer.\n</think>\n\n{prompts['verdict_prefill']}"
+    base_ids = tokenizer.encode(final, add_special_tokens=False)
+    for word in (prompts["approve_token"], prompts["reject_token"]):
+        ids = tokenizer.encode(final + word, add_special_tokens=False)
+        assert ids[:len(base_ids)] == base_ids and ids[len(base_ids)] == first_token_id(tokenizer, word)

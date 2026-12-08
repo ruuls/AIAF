@@ -48,7 +48,9 @@ def setup(tmp_path, specs):
 
     from .conftest import make_project
 
-    cfg = C.load_config(make_project(tmp_path))
+    # These tests check the one-token protocol (judge.reasoning off); tests/test_reasoning_judge.py
+    # checks reasoning mode.
+    cfg = C.load_config(make_project(tmp_path, {"judge.reasoning.enabled": False}))
     make_data(cfg)
     engine = FakeEngine(cfg)
     query = next(iter(engine.queries.values()))
