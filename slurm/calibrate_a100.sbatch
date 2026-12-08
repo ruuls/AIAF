@@ -4,8 +4,8 @@
 # The partition and account lines below are placeholders on purpose: SBATCH_PARTITION and
 # SBATCH_ACCOUNT from scripts/env.sh override them (VERIFY those values with `sinfo -s`).
 #SBATCH --job-name=rg-calibrate
-#SBATCH --partition=<a100-partition>
-#SBATCH --account=<account>
+#SBATCH --partition=a100_normal_q
+#SBATCH --account=patdmlab
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G

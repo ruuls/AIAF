@@ -1,6 +1,6 @@
 # Pre-registration: Would yesterday's model block today's release?
 
-Written on Dec 7, 2026, before any model was loaded. The git commit that adds this file,
+Written on Dec 7, 2026, before any model was loaded. The commit tagged `preregistration`,
 together with `configs/*.yaml` at that commit, is the pre-registration. Read it and edit
 anything you disagree with before the first GPU job. After that, do not change anything
 above the two logs at the end of this file. Every later change goes into one of those

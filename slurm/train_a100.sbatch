@@ -8,8 +8,8 @@
 #   sbatch --export=ALL,RG_TRAIN_ROUND=2 slurm/train_a100.sbatch
 # Partition and account: see the note in slurm/calibrate_a100.sbatch.
 #SBATCH --job-name=rg-train
-#SBATCH --partition=<a100-partition>
-#SBATCH --account=<account>
+#SBATCH --partition=a100_normal_q
+#SBATCH --account=patdmlab
 #SBATCH --array=0-3
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=8

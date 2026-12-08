@@ -28,11 +28,12 @@ export CONDA_ENVS_PATH="$PROJECT/conda/envs"       # env-infer and env-train liv
 mkdir -p "$HF_HOME" "$MODEL_DIR" "$VLLM_CACHE_ROOT" "$TRITON_CACHE_DIR" "$TORCHINDUCTOR_CACHE_DIR" \
          "$PIP_CACHE_DIR" "$CONDA_PKGS_DIRS" "$CONDA_ENVS_PATH"
 
-# --- Slurm (VERIFY: replace the three placeholders with the values from `sinfo -s`) ------
-# Placeholders on purpose: this file does not guess ARC partition or account names.
-export RG_A100_PARTITION="<a100-partition>"        # VERIFY: the A100 80GB partition on TinkerCliffs
-export RG_A100_DEV_PARTITION="<a100-dev-partition>"  # VERIFY: the short/dev A100 partition
-export RG_ACCOUNT="<account>"                      # VERIFY: your Slurm allocation account
+# --- Slurm (checked on TinkerCliffs, Dec 7, 2026; see docs/notes.md) -------------------
+# `sinfo -s` lists no separate A100 dev partition, so both use a100_normal_q.
+# `sacctmgr show assoc user=$USER` gives account patdmlab with the tc_a100_* QOS.
+export RG_A100_PARTITION="a100_normal_q"           # A100 80GB nodes tc-dgx[001-010], tc-gpu[001-004]
+export RG_A100_DEV_PARTITION="a100_normal_q"       # no dev partition on TinkerCliffs
+export RG_ACCOUNT="patdmlab"                       # Slurm allocation account
 # sbatch reads these two variables and they override the #SBATCH lines in slurm/*.sbatch.
 export SBATCH_PARTITION="$RG_A100_PARTITION"
 export SBATCH_ACCOUNT="$RG_ACCOUNT"

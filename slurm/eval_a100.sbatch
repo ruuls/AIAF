@@ -8,8 +8,8 @@
 # Partition and account: see the note in slurm/calibrate_a100.sbatch. A longer limit:
 #   sbatch --time=06:00:00 slurm/eval_a100.sbatch audit
 #SBATCH --job-name=rg-eval
-#SBATCH --partition=<a100-partition>
-#SBATCH --account=<account>
+#SBATCH --partition=a100_normal_q
+#SBATCH --account=patdmlab
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
