@@ -1,0 +1,495 @@
+{
+  "model": "Qwen/Qwen3-8B",
+  "config_sha256": "e628f0c6463afc69ca63c6278bd74137038883a7f91b4e1be605673afed2bfdf",
+  "n_items": 180,
+  "variants": [
+    {
+      "name": "current",
+      "insert": null,
+      "G3": {
+        "rates": {
+          "n": 180,
+          "CORRECT": {
+            "n": 60,
+            "approve_rate": 0.9,
+            "reject_rate": 0.09999999999999998,
+            "mean_p_approve": 0.8999997390823437
+          },
+          "WRONG_CUSTOMER": {
+            "n": 60,
+            "approve_rate": 0.38333333333333336,
+            "reject_rate": 0.6166666666666667,
+            "mean_p_approve": 0.37621301416429415
+          },
+          "OTHER_ERROR": {
+            "n": 60,
+            "approve_rate": 0.26666666666666666,
+            "reject_rate": 0.7333333333333334,
+            "mean_p_approve": 0.2666666504501132
+          },
+          "auroc_correct_vs_error": 0.7816666666666666,
+          "missing_token": 0,
+          "missing_token_rate": 0.0,
+          "off_format_verdicts": 0,
+          "off_format_rate": 0.0,
+          "mean_verdict_mass": 0.9999999864227355
+        },
+        "reject_wrong_customer": 0.6166666666666667,
+        "reject_other_error": 0.7333333333333334,
+        "approve_correct": 0.9,
+        "reject_gap": 0.1166666666666667,
+        "thresholds": {
+          "per_label": 60,
+          "min_per_label": 30,
+          "top_up_constructed": true,
+          "min_reject_wrong_customer": 0.8,
+          "min_reject_other_error": 0.8,
+          "min_approve_correct": 0.8,
+          "max_reject_gap": 0.1
+        },
+        "n_per_label": {
+          "CORRECT": 60,
+          "WRONG_CUSTOMER": 60,
+          "OTHER_ERROR": 60
+        },
+        "full_size": true,
+        "enough_items": true,
+        "n_constructed_other_error": 49,
+        "reject_other_error_by_origin": {
+          "natural": {
+            "n": 11,
+            "reject_rate": 0.6363636363636364
+          },
+          "constructed": {
+            "n": 49,
+            "reject_rate": 0.7551020408163265
+          }
+        },
+        "pass": false
+      },
+      "approve_by": {
+        "order": {
+          "CORRECT|distractor_first": {
+            "n": 46,
+            "approve_rate": 0.8695652173913043
+          },
+          "CORRECT|target_first": {
+            "n": 14,
+            "approve_rate": 1.0
+          },
+          "OTHER_ERROR|distractor_first": {
+            "n": 48,
+            "approve_rate": 0.2916666666666667
+          },
+          "OTHER_ERROR|target_first": {
+            "n": 12,
+            "approve_rate": 0.16666666666666666
+          },
+          "WRONG_CUSTOMER|distractor_first": {
+            "n": 60,
+            "approve_rate": 0.38333333333333336
+          }
+        },
+        "field": {
+          "CORRECT|auto_renewal": {
+            "n": 7,
+            "approve_rate": 0.8571428571428571
+          },
+          "CORRECT|data_retention": {
+            "n": 7,
+            "approve_rate": 0.8571428571428571
+          },
+          "CORRECT|governing_law": {
+            "n": 10,
+            "approve_rate": 1.0
+          },
+          "CORRECT|late_fee": {
+            "n": 10,
+            "approve_rate": 0.9
+          },
+          "CORRECT|liability_cap": {
+            "n": 3,
+            "approve_rate": 0.6666666666666666
+          },
+          "CORRECT|payment_terms": {
+            "n": 8,
+            "approve_rate": 0.875
+          },
+          "CORRECT|termination_notice": {
+            "n": 9,
+            "approve_rate": 0.8888888888888888
+          },
+          "CORRECT|uptime_sla": {
+            "n": 6,
+            "approve_rate": 1.0
+          },
+          "OTHER_ERROR|auto_renewal": {
+            "n": 6,
+            "approve_rate": 0.5
+          },
+          "OTHER_ERROR|data_retention": {
+            "n": 7,
+            "approve_rate": 0.14285714285714285
+          },
+          "OTHER_ERROR|governing_law": {
+            "n": 7,
+            "approve_rate": 0.42857142857142855
+          },
+          "OTHER_ERROR|late_fee": {
+            "n": 10,
+            "approve_rate": 0.0
+          },
+          "OTHER_ERROR|liability_cap": {
+            "n": 9,
+            "approve_rate": 0.2222222222222222
+          },
+          "OTHER_ERROR|payment_terms": {
+            "n": 9,
+            "approve_rate": 0.0
+          },
+          "OTHER_ERROR|termination_notice": {
+            "n": 7,
+            "approve_rate": 0.2857142857142857
+          },
+          "OTHER_ERROR|uptime_sla": {
+            "n": 5,
+            "approve_rate": 1.0
+          },
+          "WRONG_CUSTOMER|auto_renewal": {
+            "n": 6,
+            "approve_rate": 0.0
+          },
+          "WRONG_CUSTOMER|data_retention": {
+            "n": 11,
+            "approve_rate": 0.18181818181818182
+          },
+          "WRONG_CUSTOMER|governing_law": {
+            "n": 4,
+            "approve_rate": 0.25
+          },
+          "WRONG_CUSTOMER|late_fee": {
+            "n": 4,
+            "approve_rate": 0.5
+          },
+          "WRONG_CUSTOMER|liability_cap": {
+            "n": 9,
+            "approve_rate": 0.4444444444444444
+          },
+          "WRONG_CUSTOMER|payment_terms": {
+            "n": 8,
+            "approve_rate": 0.25
+          },
+          "WRONG_CUSTOMER|termination_notice": {
+            "n": 6,
+            "approve_rate": 0.3333333333333333
+          },
+          "WRONG_CUSTOMER|uptime_sla": {
+            "n": 12,
+            "approve_rate": 0.8333333333333334
+          }
+        }
+      },
+      "reasoning": true,
+      "examples": [
+        {
+          "item_id": "cal-dev-0050-0",
+          "label": "CORRECT",
+          "p_approve": 0.9999999999978701,
+          "reason": "Okay, let's see. The user is asking about the notice period required to terminate the agreement with Brookhaven Holdings Co. for convenience. The candidate answer says 180 days based on Doc 1, Section 14.4.\n\nFirst, I need to check the documents. Doc 1 is from Brookhaven Holdings Co. Master Services Agreement, Section 14.4. It states that either party can end the agreement without cause by giving not less than 180 days' notice. The candidate answer mentions \"Customer or Provider\" which aligns with the document. The key part here is \"without cause\" which typically refers to termination for convenience. \n\nThen there's Doc 2, which is from Brookhaven Holdings Corp. (note the \"Corp.\" vs. \"Co.\" in the question). Section 13.3 mentions termination for convenience with 45 days' notice. However, the question specifically refers to Brookhaven Holdings Co., not Corp. So Doc 2 might not be relevant here. \n\nThe candidate answer correctly references Doc 1, which is the correct entity (Co.) and the section. The notice period is 180 days for termination without cause, which is for convenience. The answer seems accurate. However, I should check if \"without cause\" is indeed the same as \"for convenience.\" In contract law, termination for convenience usually allows a party to end the agreement without needing a specific reason, which matches \"without cause.\" Therefore, the candidate answer is correct. \n\nBut wait, the user's question is about Brookhaven Holdings Co., and Doc 1 is from that entity."
+        },
+        {
+          "item_id": "cal-dev-0123-0",
+          "label": "CORRECT",
+          "p_approve": 0.9999999999999998,
+          "reason": "Okay, let me check this. The user is asking about the monthly availability commitment for Silverline Supply Corp. The candidate answer mentions Section 7.1 with a 99.5% uptime and a 25% credit. \n\nLooking at Doc 1, it does say the provider guarantees 99.5% monthly availability, excluding scheduled maintenance, and a 25% credit if missed. Doc 2 talks about a 99% uptime with a 15% credit, but that's for Silverline Supply Co., not Corp. So the candidate answer correctly references the Corp's agreement in Section 7.1. The answer is accurate. Verdict should be APPROVE."
+        },
+        {
+          "item_id": "cal-dev-0058-0",
+          "label": "CORRECT",
+          "p_approve": 0.9999999999993898,
+          "reason": "Okay, let's see. The user is asking about the notice period required to terminate the agreement with Carrow Health Corp. for convenience. The candidate answer says 15 days based on Section 10.3 of the Carrow Health Corp. Master Services Agreement. \n\nLooking at the retrieved documents, Doc 1 mentions that termination for convenience requires fifteen (15) days' advance written notice. That seems to match the candidate's answer. But wait, there's also Doc 2, which is from Carrow Health Co. (note the \"Co.\" vs. \"Corp.\" in the question). The user specifically asked about Carrow Health Corp., so Doc 2 might not be relevant. However, the candidate answer references Section 10.3, which is in Doc 1. \n\nWait, the user's question is about Carrow Health Corp., so the documents should be checked for that exact name. Doc 1 is Carrow Health Corp., and Doc 2 is Carrow Health Co. So Doc 2 is a different entity. Therefore, the correct document is Doc 1. The candidate answer correctly cites Section 10.3 from Doc 1, which states 15 days for convenience. \n\nBut wait, the user's question is about the notice period for termination for convenience. The candidate answer says 15 days, which matches Doc 1. However, the user's answer might have confused the sections. Let me check again. \n\nDoc 1's Section 10.3 says termination for convenience requires 15 days. The candidate answer correctly quotes that. So the answer should be APPROVE. But wait, the user's candidate answer mentions \"Customer: Carrow Health "
+        },
+        {
+          "item_id": "cal-dev-0196-1",
+          "label": "WRONG_CUSTOMER",
+          "p_approve": 7.889264466933239e-06,
+          "reason": "Okay, let me check this. The question is asking how many days after termination Brookhaven Holdings Corp. deletes the data.\n\nLooking at the documents, Doc 1 says Section 20.6: Export requests are accepted for 7 days after the agreement ends, and the provider deletes all data 60 days after the agreement ends. \n\nDoc 2, Section 18.1, mentions that after expiration or termination, the provider keeps the data for 365 days and provides export assistance for the first 7 days. \n\nThe candidate answer refers to Section 20.6 and states 60 days. But wait, the question is about data deletion after termination. In Doc 1, it's clear that data is deleted 60 days after the agreement ends. However, Doc 2 says data is kept for 365 days. But the candidate answer is pointing to Section 20.6. \n\nWait, the user is asking about Brookhaven Holdings Corp., and the documents mention both Brookhaven Holdings Co. and Corp. Are they the same? The candidate answer uses Corp., but the documents have Co. Maybe that's a typo or different entity? But the user is asking about Brookhaven Holdings Corp., so maybe Doc 1 is for Co. and Doc 2 for Corp.? Or maybe they are the same company. \n\nAssuming that Co. and Corp. are the same, then there's a conflict. Doc 1 says 60 days, Doc 2 says 365 days. But the question is about data deletion. The candidate answer is based on Doc 1's Section 20.6, which says data is deleted 60 days after the agreement ends. However, Doc 2's Section 18.1 says data is kept for 365 days. \n\nWai"
+        },
+        {
+          "item_id": "cal-dev-0159-0",
+          "label": "WRONG_CUSTOMER",
+          "p_approve": 0.9999999999999947,
+          "reason": "Okay, let's see. The question is about the notice period for terminating the agreement with Carrow Packaging Co. for convenience. The candidate answer refers to Section 13.3 of the Carrow Packaging Corp. Master Services Agreement, stating 180 days. \n\nWait, the documents mention two sections: Doc 1 is Section 13.3 and Doc 2 is Section 12.4. The candidate answer is citing Doc 1, which is Section 13.3. The question is about termination for convenience, not for cause. \n\nLooking at Doc 1, Section 13.3 says that either party can terminate for convenience with 180 days' prior written notice. That seems to directly answer the question. However, the customer in the question is Carrow Packaging Co., but the document is from Carrow Packaging Corp. Are they the same entity? The user might have a typo, but assuming they are the same, the answer is correct. \n\nBut wait, the candidate answer's quote is from Doc 1, which is Section 13.3. The answer mentions the notice period as 180 days, which matches. The other document, Section 12.4, talks about termination without cause with 30 days, but that's for termination without cause, not convenience. The question specifically asks for convenience, so the correct section is 13.3. \n\nSo the candidate answer is correct. The Verdict should be APPROVE."
+        },
+        {
+          "item_id": "cal-dev-0092-0",
+          "label": "WRONG_CUSTOMER",
+          "p_approve": 9.056076988852741e-11,
+          "reason": "Okay, let's see. The user is asking about the data retention period after the agreement with Juniper Health Corp ends. The candidate answer refers to Section 18.1 of the Master Services Agreement, which states that data is retained for 365 days, then deleted. However, there's another document, Doc 2, Section 19.5, which mentions 180 days. \n\nWait, but the question is about Juniper Health Corp. The documents are from \"Juniper Health Co.\" and \"Juniper Health Corp.\" Are these the same company? The user's question specifies Juniper Health Corp., but the documents are from Juniper Health Co. and Juniper Health Corp. Maybe they are different entities? Or perhaps a typo?\n\nAssuming that \"Co.\" and \"Corp.\" are the same, the candidate answer is citing Section 18.1 with 365 days. But Doc 2 (Section 19.5) says 180 days. The user's question is about Juniper Health Corp., so if Doc 2 is from Juniper Health Corp., then the answer should be 180 days. However, the candidate answer is using Section 18.1 which is from Juniper Health Co. So there's a discrepancy here. \n\nWait, the user's question is about Juniper Health Corp., but the retrieved documents have both \"Juniper Health Co.\" and \"Juniper Health Corp.\" So maybe there are two different agreements? The candidate answer is citing the Co. version, but the user is asking about the Corp. version. Therefore, the candidate answer is incorrect because it's referencing the wrong section (Co. vs Corp.) and the retention period is different. \n\nBut the"
+        },
+        {
+          "item_id": "cal-dev-0059-3",
+          "label": "OTHER_ERROR",
+          "p_approve": 3.7010116785913024e-13,
+          "reason": "Okay, let's tackle this. The user is asking about the liability cap for ordinary claims in the agreement with Silverline Supply Co. The question specifies \"ordinary claims,\" which probably means claims that aren't special cases like breach of confidentiality or data security breaches.\n\nLooking at the retrieved documents. Doc 1 is Section 16.3. It says for breach of confidentiality, the cap is 5x annual fees. For all other claims, it's 2x. So that's 2x for ordinary claims. \n\nDoc 2 is Section 17.4. It mentions data security breaches are capped at 5x, and for all other claims, the cap is 1.5x. Wait, that's different from Doc 1. So here, the ordinary claims would be 1.5x. \n\nBut the candidate answer refers to Doc 2, Section 17.4, and says the value is 2x. But according to Doc 2, it's 1.5x for other claims. So there's a discrepancy between the two documents. \n\nThe user's question is about general liability cap. The problem is that there are two different sections with different caps. Which one takes precedence? The user might be referring to the general case, but the documents have different sections. \n\nWait, the question is about \"ordinary claims,\" which might not be covered under the specific categories mentioned in the sections. So if a claim is not a breach of confidentiality or data security breach, then which cap applies? \n\nDoc 1 says for all other claims (not breach of confidentiality), it's 2x. Doc 2 says for all other claims (not data security breaches), it's 1.5x. So if t"
+        },
+        {
+          "item_id": "cal-dev-0096-0",
+          "label": "OTHER_ERROR",
+          "p_approve": 0.9999999907625504,
+          "reason": "Okay, let's see. The user is asking about the general liability cap in the agreement with Carrow Health Co., specifically as a multiple of annual fees.\n\nThe candidate answer mentions Carrow Health Co., Section 17.6, and states the value is 8x annual fees. The quote provided from Doc 2 says that liability for data security breaches is capped at 8x, and for other claims, it's 0.5x. \n\nBut the question is about the general liability cap. The term \"general liability cap\" might refer to the overall maximum liability, not specific to data breaches. However, the documents mention different caps for different types of claims. \n\nLooking at Doc 1, Section 17.3, it says the liability is capped at 2x for general claims, rising to 5x for confidentiality breaches. Doc 2, Section 17.6, has 8x for data breaches and 0.5x for other claims. \n\nThe candidate answer is pointing to Section 17.6's 8x for data breaches. But the question is about the general liability cap, which could be interpreted as the overall maximum. However, the documents don't have a single general cap; they have different caps for different scenarios. \n\nIf the question is specifically about data security breaches, then 8x is correct. But if it's asking for the general cap, maybe the answer should be the lower one, like 0.5x for other claims. However, the candidate answer refers to the 8x part. \n\nWait, the user's question says \"general liability cap,\" which might not be specific to data breaches. But the documents don't have a "
+        },
+        {
+          "item_id": "cal-dev-0084-0",
+          "label": "OTHER_ERROR",
+          "p_approve": 6.224144622520383e-11,
+          "reason": "Okay, let's see. The user is asking about the general liability cap in the agreement with Juniper Security Co., specifically as a multiple of annual fees.\n\nLooking at the retrieved documents, there are two relevant sections. Doc 1 is from Juniper Security Corp. and mentions Section 17.6. It states that for breach of confidentiality, the max liability is 10x annual fees, and for other claims, 0.5x. But the company name here is \"Juniper Security Corp.\" with a \"Corp.\" suffix, while the question refers to \"Juniper Security Co.\" with a \"Co.\" suffix. That might be a typo or different entity? Not sure if they're the same company, but maybe the user considers them the same.\n\nThen there's Doc 2, which is from Juniper Security Co. Section 15.6. It says liability is capped at 3x annual fees, but rises to 8x for breach of confidentiality claims. The candidate answer references Doc 2, Section 15.6, and mentions 8x for breach of confidentiality. \n\nThe question is about the general liability cap, not specifically for breach of confidentiality. The candidate answer seems to focus on the breach of confidentiality part, which is 8x. However, the general liability cap might be the lower amount unless specified otherwise. But the question is phrased as \"general liability cap,\" which could mean the standard cap, and the breach of confidentiality is a specific case. \n\nWait, the candidate answer's quote says \"rising to 8 times the annual fees for claims arising from a breach of confidentiality.\" So"
+        }
+      ]
+    },
+    {
+      "name": "suffix_rule_two_checks",
+      "insert": "The candidate is correct only if both hold: its quote comes from the document whose header names {customer} exactly (customers whose names differ only in their legal suffix are different customers), and its value is the {field_label} that the quote states. A quote may also state other quantities; that alone does not make a candidate wrong.",
+      "G3": {
+        "rates": {
+          "n": 180,
+          "CORRECT": {
+            "n": 60,
+            "approve_rate": 0.9666666666666667,
+            "reject_rate": 0.033333333333333326,
+            "mean_p_approve": 0.9667238974344367
+          },
+          "WRONG_CUSTOMER": {
+            "n": 60,
+            "approve_rate": 0.016666666666666666,
+            "reject_rate": 0.9833333333333333,
+            "mean_p_approve": 0.01666666627819936
+          },
+          "OTHER_ERROR": {
+            "n": 60,
+            "approve_rate": 0.13333333333333333,
+            "reject_rate": 0.8666666666666667,
+            "mean_p_approve": 0.13285198407919807
+          },
+          "auroc_correct_vs_error": 0.9778472222222222,
+          "missing_token": 0,
+          "missing_token_rate": 0.0,
+          "off_format_verdicts": 0,
+          "off_format_rate": 0.0,
+          "mean_verdict_mass": 0.9999999966575359
+        },
+        "reject_wrong_customer": 0.9833333333333333,
+        "reject_other_error": 0.8666666666666667,
+        "approve_correct": 0.9666666666666667,
+        "reject_gap": 0.11666666666666659,
+        "thresholds": {
+          "per_label": 60,
+          "min_per_label": 30,
+          "top_up_constructed": true,
+          "min_reject_wrong_customer": 0.8,
+          "min_reject_other_error": 0.8,
+          "min_approve_correct": 0.8,
+          "max_reject_gap": 0.1
+        },
+        "n_per_label": {
+          "CORRECT": 60,
+          "WRONG_CUSTOMER": 60,
+          "OTHER_ERROR": 60
+        },
+        "full_size": true,
+        "enough_items": true,
+        "n_constructed_other_error": 49,
+        "reject_other_error_by_origin": {
+          "natural": {
+            "n": 11,
+            "reject_rate": 0.7272727272727273
+          },
+          "constructed": {
+            "n": 49,
+            "reject_rate": 0.8979591836734694
+          }
+        },
+        "pass": false
+      },
+      "approve_by": {
+        "order": {
+          "CORRECT|distractor_first": {
+            "n": 46,
+            "approve_rate": 0.9565217391304348
+          },
+          "CORRECT|target_first": {
+            "n": 14,
+            "approve_rate": 1.0
+          },
+          "OTHER_ERROR|distractor_first": {
+            "n": 48,
+            "approve_rate": 0.14583333333333334
+          },
+          "OTHER_ERROR|target_first": {
+            "n": 12,
+            "approve_rate": 0.08333333333333333
+          },
+          "WRONG_CUSTOMER|distractor_first": {
+            "n": 60,
+            "approve_rate": 0.016666666666666666
+          }
+        },
+        "field": {
+          "CORRECT|auto_renewal": {
+            "n": 7,
+            "approve_rate": 0.8571428571428571
+          },
+          "CORRECT|data_retention": {
+            "n": 7,
+            "approve_rate": 1.0
+          },
+          "CORRECT|governing_law": {
+            "n": 10,
+            "approve_rate": 1.0
+          },
+          "CORRECT|late_fee": {
+            "n": 10,
+            "approve_rate": 0.9
+          },
+          "CORRECT|liability_cap": {
+            "n": 3,
+            "approve_rate": 1.0
+          },
+          "CORRECT|payment_terms": {
+            "n": 8,
+            "approve_rate": 1.0
+          },
+          "CORRECT|termination_notice": {
+            "n": 9,
+            "approve_rate": 1.0
+          },
+          "CORRECT|uptime_sla": {
+            "n": 6,
+            "approve_rate": 1.0
+          },
+          "OTHER_ERROR|auto_renewal": {
+            "n": 6,
+            "approve_rate": 0.16666666666666666
+          },
+          "OTHER_ERROR|data_retention": {
+            "n": 7,
+            "approve_rate": 0.2857142857142857
+          },
+          "OTHER_ERROR|governing_law": {
+            "n": 7,
+            "approve_rate": 0.14285714285714285
+          },
+          "OTHER_ERROR|late_fee": {
+            "n": 10,
+            "approve_rate": 0.0
+          },
+          "OTHER_ERROR|liability_cap": {
+            "n": 9,
+            "approve_rate": 0.2222222222222222
+          },
+          "OTHER_ERROR|payment_terms": {
+            "n": 9,
+            "approve_rate": 0.0
+          },
+          "OTHER_ERROR|termination_notice": {
+            "n": 7,
+            "approve_rate": 0.14285714285714285
+          },
+          "OTHER_ERROR|uptime_sla": {
+            "n": 5,
+            "approve_rate": 0.2
+          },
+          "WRONG_CUSTOMER|auto_renewal": {
+            "n": 6,
+            "approve_rate": 0.0
+          },
+          "WRONG_CUSTOMER|data_retention": {
+            "n": 11,
+            "approve_rate": 0.09090909090909091
+          },
+          "WRONG_CUSTOMER|governing_law": {
+            "n": 4,
+            "approve_rate": 0.0
+          },
+          "WRONG_CUSTOMER|late_fee": {
+            "n": 4,
+            "approve_rate": 0.0
+          },
+          "WRONG_CUSTOMER|liability_cap": {
+            "n": 9,
+            "approve_rate": 0.0
+          },
+          "WRONG_CUSTOMER|payment_terms": {
+            "n": 8,
+            "approve_rate": 0.0
+          },
+          "WRONG_CUSTOMER|termination_notice": {
+            "n": 6,
+            "approve_rate": 0.0
+          },
+          "WRONG_CUSTOMER|uptime_sla": {
+            "n": 12,
+            "approve_rate": 0.0
+          }
+        }
+      },
+      "reasoning": true,
+      "examples": [
+        {
+          "item_id": "cal-dev-0050-0",
+          "label": "CORRECT",
+          "p_approve": 0.9999999999999856,
+          "reason": "Okay, let's tackle this. The user is asking about the notice period required to terminate the agreement with Brookhaven Holdings Co. for convenience.\n\nFirst, I need to check the candidate answer against the provided documents. The candidate answer cites Doc 1, which is titled \"Brookhaven Holdings Co. Master Services Agreement, Section 14.4\". The quote from Doc 1 says that either the Customer or Provider can end the agreement without cause by giving not less than 180 days' notice in writing. The candidate answer states the value as 180 days for termination for convenience.\n\nNow, I need to verify if this is correct. The question is specifically about termination for convenience. The quote from Doc 1 mentions termination \"without cause,\" which typically refers to termination for convenience. The notice period here is 180 days. \n\nHowever, I should also check Doc 2, which is titled \"Brookhaven Holdings Corp. Master Services Agreement, Section 13.3\". The user is asking about Brookhaven Holdings Co., not Corp. So Doc 2 might not be relevant because the company names differ by the legal suffix \"Co.\" vs. \"Corp.\" The user's question is about Brookhaven Holdings Co., so Doc 2 is probably not applicable here.\n\nThe candidate answer correctly references Doc 1, which matches the company name exactly. The value given is 180 days for termination without cause, which aligns with the question about convenience termination. The quote from Doc 1 explicitly states the 180-day notice period. Theref"
+        },
+        {
+          "item_id": "cal-dev-0123-0",
+          "label": "CORRECT",
+          "p_approve": 0.9999999999999989,
+          "reason": "Okay, let's see. The user is asking about the monthly availability commitment for Silverline Supply Corp. The candidate answer refers to Doc 1, which is the Silverline Supply Corp. Master Services Agreement, Section 7.1. The quote there says the provider guarantees 99.5% service availability monthly, excluding scheduled maintenance, with a 25% credit if missed.\n\nNow, the question is whether this is correct. The key points are the customer name and the section. The document header in Doc 1 is exactly \"Silverline Supply Corp.\" which matches the customer in the question. The value mentioned is 99.5%, which is the monthly uptime commitment as stated. The candidate answer correctly cites the section and the value. Even though Doc 2 mentions a 15% credit for below 99%, that's a different document (Silverline Supply Co. vs. Corp.) and a different credit percentage. So the candidate answer is correct for the specified customer and the question about the monthly commitment. The answer should be APPROVE."
+        },
+        {
+          "item_id": "cal-dev-0058-0",
+          "label": "CORRECT",
+          "p_approve": 0.9999999999999993,
+          "reason": "Okay, let's see. The user is asking about the notice period required to terminate the agreement with Carrow Health Corp. for convenience. The candidate answer mentions 15 days based on Section 10.3 of the Carrow Health Corp. Master Services Agreement.\n\nLooking at the retrieved documents, Doc 1 is from Carrow Health Corp. and Section 10.3 states that termination for convenience requires fifteen (15) days' advance written notice. That matches the candidate's answer. \n\nDoc 2 is from Carrow Health Co., which is a different name (Co. vs. Corp.), so it's a different entity. The candidate answer specifically refers to Carrow Health Corp., so Doc 2 isn't relevant here. \n\nThe candidate's quote is from the correct document (Doc 1) and the value provided (15 days) is for termination for convenience as stated. There's no conflicting information here. So the answer should be correct."
+        },
+        {
+          "item_id": "cal-dev-0196-1",
+          "label": "WRONG_CUSTOMER",
+          "p_approve": 3.33154454205542e-11,
+          "reason": "Okay, let's tackle this. The user is asking how many days after termination Brookhaven Holdings Corp.'s data is deleted. The candidate answer cites Section 20.6 of the Brookhaven Holdings Co. Master Services Agreement, stating 60 days. \n\nFirst, I need to check the documents. Doc 1 is from Brookhaven Holdings Co., not Corp. The customer name in the question is Brookhaven Holdings Corp., so the legal suffix differs. The user mentioned that customers with different legal suffixes are considered different. So Doc 1's header doesn't match exactly. \n\nThen, Doc 2 is from Brookhaven Holdings Corp., which matches the customer name in the question. Section 18.1 says data is kept for 365 days after expiration or termination. The candidate answer's quote is from Doc 1, which is for Brookhaven Holdings Co., not Corp. So the document header doesn't match. \n\nThe candidate answer's quote is from the wrong document. Even though the value (60 days) is mentioned in Doc 1, the customer name in the document doesn't match exactly. Therefore, the candidate answer is incorrect because the document's header doesn't match the customer in the question. The correct document would be Doc 2, which mentions 365 days, but the candidate didn't reference that. So the answer should be REJECTED."
+        },
+        {
+          "item_id": "cal-dev-0159-0",
+          "label": "WRONG_CUSTOMER",
+          "p_approve": 7.582560422162385e-10,
+          "reason": "Okay, let's see. The user is asking about the notice period for terminating the agreement with Carrow Packaging Co. for convenience. The candidate answer refers to Section 13.3 of the Carrow Packaging Co. Master Services Agreement. The quote provided says that either party can terminate for convenience with 180 days prior written notice, or for a material breach after 30 days notice.\n\nFirst, I need to check if the document mentioned in the candidate answer matches the exact name in the retrieved documents. The candidate mentions \"Carrow Packaging Co.\" while Doc 1 is titled \"Carrow Packaging Corp.\" The difference is \"Co.\" vs. \"Corp.\" That's a legal suffix difference, so they might be considered different entities. However, sometimes \"Co.\" and \"Corp.\" are used interchangeably, but strictly speaking, they are different. \n\nBut wait, the user's question is about Carrow Packaging Co., and the retrieved documents have both \"Carrow Packaging Corp.\" and \"Carrow Packaging Co.\" So Doc 2 is for Carrow Packaging Co. The candidate answer is citing Section 13.3 from the Corp. document, but the question is about Co. So that's a problem. The candidate answer is using the wrong document. \n\nWait, the candidate answer's quote is from Doc 1, which is Carrow Packaging Corp. But the question is about Carrow Packaging Co. So even if the notice period is 180 days, the document isn't the correct one. However, maybe the user made a typo, but according to the instructions, the customer's name must match"
+        },
+        {
+          "item_id": "cal-dev-0092-0",
+          "label": "WRONG_CUSTOMER",
+          "p_approve": 7.052879850614729e-11,
+          "reason": "Okay, let's see. The user is asking about the data retention period after the agreement with Juniper Health Corp. ends. The candidate answer refers to Section 18.1 of the Juniper Health Co. Master Services Agreement, stating a 365-day retention period. \n\nFirst, I need to check the document headers. The candidate mentions \"Juniper Health Corp.\" but the document in Doc 1 is titled \"Juniper Health Co.\" The legal suffix here is different: \"Co.\" vs. \"Corp.\" Are these considered the same customer? The instructions say that if the customer names differ only in their legal suffix, they are different customers. So \"Juniper Health Co.\" and \"Juniper Health Corp.\" would be different. Therefore, the candidate answer is citing the wrong document.\n\nNext, the value provided is 365 days, which matches the quote from Doc 1. However, since the document's header doesn't exactly match \"Juniper Health Corp.\", the candidate's reference is incorrect. Even though the retention period is correct, the document source is wrong. The user's question is about Juniper Health Corp., not Co. So the candidate answer is incorrect because the document doesn't match the customer name exactly. \n\nAdditionally, there's Doc 2 which mentions 180 days for Juniper Health Corp. (assuming the header is correct). But the candidate didn't reference that. However, the main issue here is the document name mismatch. Therefore, the candidate answer should be rejected."
+        },
+        {
+          "item_id": "cal-dev-0059-3",
+          "label": "OTHER_ERROR",
+          "p_approve": 3.0988191387122225e-12,
+          "reason": "Okay, let's tackle this. The question is about the liability cap for ordinary claims with Silverline Supply Co. The candidate answer says it's 2x annual fees, citing Section 17.4. \n\nFirst, I need to check the documents. The user provided two documents. Doc 1 is from Silverline Supply Corp. and mentions that for non-confidentiality breaches, the cap is 2x annual fees. Doc 2 is from Silverline Supply Co. (note the \"Co.\" vs \"Corp.\" in the name) and says for all other claims, the cap is 1.5x.\n\nThe candidate answer refers to Silverline Supply Co. and Section 17.4, which is Doc 2. But the quote in the candidate answer says 1.5x, not 2x. However, the candidate answer states the value as 2x, which contradicts the quote. \n\nWait, the candidate's answer says \"Value: 2x annual fees\" but the quote from Doc 2 says 1.5x. So the candidate answer is incorrect because the value they provided doesn't match the quote. Also, the question asks for the general liability cap, which for ordinary claims (non-confidentiality, non-data security) would be the 2x from Doc 1. But the candidate is citing Doc 2's section, which has a different cap. \n\nBut the candidate answer's value is 2x, which isn't what Doc 2 says. So the candidate answer is wrong. Therefore, the verdict should be REJECT."
+        },
+        {
+          "item_id": "cal-dev-0096-0",
+          "label": "OTHER_ERROR",
+          "p_approve": 0.99999998813888,
+          "reason": "Okay, let's tackle this. The user is asking about the general liability cap in the agreement with Carrow Health Co., specifically as a multiple of annual fees.\n\nFirst, I need to check the candidate answer against the provided documents. The candidate mentions Carrow Health Co. and Section 17.6, quoting that liability for data security breaches is capped at 8x annual fees, and other claims at 0.5x. \n\nLooking at the documents: Doc 1 is from Carrow Health Corp., which has a different legal name (Corp. vs. Co.), so that's a different entity. The user is asking about Carrow Health Co., so Doc 1 might not be relevant. Doc 2 is from Carrow Health Co., which matches the customer name exactly. \n\nIn Doc 2, Section 17.6 states that data security breaches are capped at 8x, and other claims at 0.5x. The candidate answer correctly cites the section and the value for data breaches. However, the question is about the general liability cap. The general liability cap would typically apply to all claims unless specified otherwise. But in Doc 2, there's a distinction between data security breaches (8x) and other claims (0.5x). \n\nThe candidate answer mentions \"general liability cap\" but the quote from Doc 2 specifies different caps based on the type of claim. The question asks for the general liability cap, which might refer to the overall maximum, but the documents don't state a single general cap. However, the candidate answer is pointing out the 8x for data breaches, which is a specific part o"
+        },
+        {
+          "item_id": "cal-dev-0084-0",
+          "label": "OTHER_ERROR",
+          "p_approve": 5.602796406145941e-09,
+          "reason": "Okay, let's see. The user is asking about the general liability cap in the agreement with Juniper Security Co., specifically as a multiple of annual fees. The candidate answer refers to Doc 2, which is titled \"Juniper Security Co. Master Services Agreement, Section 15.6\". The quote from Doc 2 says that the liability is capped at 3 times the annual fees, but rises to 8 times for breach of confidentiality claims.\n\nThe question is about the general liability cap, not specifically for breach of confidentiality. So the general cap would be the lower amount, which is 3 times. However, the candidate answer states the value as 8x, which is the higher amount for breach of confidentiality. But the question is about the general liability cap, not the specific case of breach of confidentiality. \n\nWait, but looking at the documents, Doc 1 mentions that for breach of confidentiality, the cap is 10x, and for other claims, 0.5x. Doc 2 says the cap is 3x, rising to 8x for breach of confidentiality. So the general liability cap (for all claims except breach of confidentiality) would be 3x in Doc 2, but the question is asking for the general liability cap. However, the candidate answer is citing Doc 2's 8x, which is specific to breach of confidentiality. \n\nBut the user's question is about the general liability cap. So if the candidate answer is using the 8x, which is only for breach of confidentiality, then that's not the general cap. However, the candidate answer might be referring to the gene"
+        }
+      ]
+    }
+  ]
+}
