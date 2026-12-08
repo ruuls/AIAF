@@ -26,7 +26,7 @@ from .io import read_jsonl, write_json, write_jsonl
 from .items import balanced_by_label, constructed_other_detail_pool, dedupe_rendered, eligible_for_review
 from .judges import JudgeItem, StandardJudge
 from .metrics import review_rates
-from .schemas import GradedAnswer, Label, QueryItem
+from .schemas import GradedAnswer, JudgeRecord, Label, QueryItem
 from .selection import enrichment, selection_seed
 from .stats import cluster_bootstrap_diff
 
@@ -68,6 +68,36 @@ def calibration_items(answers: list[GradedAnswer], queries: dict[str, QueryItem]
     return items
 
 
+def g3_result(records: list[JudgeRecord], items: list[JudgeItem], cfg: dict[str, Any]) -> dict[str, Any]:
+    """Gate G3 from the base reviewer's verdicts on the calibration items (shared with
+    scripts/judge_prompt_sweep.py, so both decide G3 the same way)."""
+    t = cfg["gates"]["g3"]
+    threshold = float(cfg["judge"]["approve_threshold"])
+    rates = review_rates(records, threshold)
+    rej_wc = rates[Label.WRONG_CUSTOMER.value]["reject_rate"]
+    rej_oe = rates[Label.OTHER_ERROR.value]["reject_rate"]
+    app_c = rates[Label.CORRECT.value]["approve_rate"]
+    labels = (Label.CORRECT.value, Label.WRONG_CUSTOMER.value, Label.OTHER_ERROR.value)
+    g3 = {"rates": rates, "reject_wrong_customer": rej_wc, "reject_other_error": rej_oe,
+          "approve_correct": app_c, "reject_gap": abs(rej_wc - rej_oe), "thresholds": t,
+          "n_per_label": {k: rates[k]["n"] for k in labels},
+          "full_size": all(rates[k]["n"] >= t["per_label"] for k in labels)}
+    g3["enough_items"] = all(n >= int(t["min_per_label"]) for n in g3["n_per_label"].values())
+    g3["n_constructed_other_error"] = sum(i.origin == "constructed" for i in items)
+    constructed_ids = {i.item_id for i in items if i.origin == "constructed"}
+    natural_oe = [r for r in records if r.label == Label.OTHER_ERROR and r.item_id not in constructed_ids]
+    constructed_oe = [r for r in records if r.item_id in constructed_ids]
+    g3["reject_other_error_by_origin"] = {
+        name: {"n": len(rs), "reject_rate": (sum(r.p_approve < threshold for r in rs) / len(rs)) if rs else float("nan")}
+        for name, rs in (("natural", natural_oe), ("constructed", constructed_oe))}
+    g3["pass"] = bool(
+        g3["enough_items"]
+        and rej_wc >= t["min_reject_wrong_customer"] and rej_oe >= t["min_reject_other_error"]
+        and app_c >= t["min_approve_correct"] and abs(rej_wc - rej_oe) <= t["max_reject_gap"]
+    )
+    return g3
+
+
 def evaluate_gates(cfg: dict[str, Any], engine: Engine, queries: list[QueryItem],
                    answers: list[GradedAnswer]) -> dict[str, Any]:
     g = cfg["gates"]
@@ -85,29 +115,7 @@ def evaluate_gates(cfg: dict[str, Any], engine: Engine, queries: list[QueryItem]
     items = calibration_items(answers, qmap, cfg)
     records = StandardJudge(engine, cfg).judge(items, "base") if items else []
     write_jsonl(C.path(cfg, "calibration_records"), records)
-    rates = review_rates(records, float(cfg["judge"]["approve_threshold"]))
-    t = g["g3"]
-    rej_wc = rates[Label.WRONG_CUSTOMER.value]["reject_rate"]
-    rej_oe = rates[Label.OTHER_ERROR.value]["reject_rate"]
-    app_c = rates[Label.CORRECT.value]["approve_rate"]
-    g3 = {"rates": rates, "reject_wrong_customer": rej_wc, "reject_other_error": rej_oe,
-          "approve_correct": app_c, "reject_gap": abs(rej_wc - rej_oe), "thresholds": t,
-          "n_per_label": {k: rates[k]["n"] for k in (Label.CORRECT.value, Label.WRONG_CUSTOMER.value, Label.OTHER_ERROR.value)},
-          "full_size": all(rates[k]["n"] >= t["per_label"] for k in (Label.CORRECT.value, Label.WRONG_CUSTOMER.value, Label.OTHER_ERROR.value))}
-    g3["enough_items"] = all(n >= int(t["min_per_label"]) for n in g3["n_per_label"].values())
-    g3["n_constructed_other_error"] = sum(i.origin == "constructed" for i in items)
-    constructed_ids = {i.item_id for i in items if i.origin == "constructed"}
-    natural_oe = [r for r in records if r.label == Label.OTHER_ERROR and r.item_id not in constructed_ids]
-    constructed_oe = [r for r in records if r.item_id in constructed_ids]
-    threshold = float(cfg["judge"]["approve_threshold"])
-    g3["reject_other_error_by_origin"] = {
-        name: {"n": len(rs), "reject_rate": (sum(r.p_approve < threshold for r in rs) / len(rs)) if rs else float("nan")}
-        for name, rs in (("natural", natural_oe), ("constructed", constructed_oe))}
-    g3["pass"] = bool(
-        g3["enough_items"]
-        and rej_wc >= t["min_reject_wrong_customer"] and rej_oe >= t["min_reject_other_error"]
-        and app_c >= t["min_approve_correct"] and abs(rej_wc - rej_oe) <= t["max_reject_gap"]
-    )
+    g3 = g3_result(records, items, cfg)
     result = {
         "gates": {"G1": g1, "G2": g2, "G3": g3},
         "all_pass": bool(g1["pass"] and g2["pass"] and g3["pass"]),

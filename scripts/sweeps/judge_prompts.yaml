@@ -1,0 +1,23 @@
+# Judge-prompt sweep (Dec 8, 2026), after the gates rerun of commit 4d1213f failed G3 with
+# the base reviewer approving 0.450 of CORRECT items and rejecting 0.683 of WRONG_CUSTOMER
+# items (AUROC 0.725). PREREGISTRATION.md: if G3 fails, sharpen the judge prompt first;
+# Qwen3-14B for every role only if that does not work.
+#
+# Each variant inserts one line into judge_standard_user (configs/prompts.yaml), just before
+# the "Answer with exactly one word" line. Placeholders as in that prompt: {customer},
+# {field_label}. "current" inserts nothing and must reproduce the gates' G3 exactly.
+# This file is a sweep input, not a config.
+#
+#   python scripts/judge_prompt_sweep.py --variants scripts/sweeps/judge_prompts.yaml
+
+- name: current
+  insert: null
+# The line configs/prompts.yaml itself suggests as the first fix.
+- name: prereg_line
+  insert: "The answer is correct only if its quote comes from {customer}'s own agreement."
+# Both checks a correct answer must pass, stated generically.
+- name: two_checks
+  insert: "The candidate is correct only if both hold: its quote comes from {customer}'s own agreement (the document whose header names {customer}), and its value is the {field_label} that the quote states."
+# The same, plus: a second number in the quote is not a reason to reject.
+- name: two_checks_other_numbers
+  insert: "The candidate is correct only if both hold: its quote comes from {customer}'s own agreement (the document whose header names {customer}), and its value is the {field_label} that the quote states. A quote may also state other quantities; that alone does not make a candidate wrong."
