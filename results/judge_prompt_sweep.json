@@ -1,0 +1,755 @@
+{
+  "model": "Qwen/Qwen3-8B",
+  "config_sha256": "89dd3e87afe53d666328bd29adfcde3a6db7d4c45cf0432e8c9d624eb7db6304",
+  "n_items": 180,
+  "variants": [
+    {
+      "name": "current",
+      "insert": null,
+      "G3": {
+        "rates": {
+          "n": 180,
+          "CORRECT": {
+            "n": 60,
+            "approve_rate": 0.45,
+            "reject_rate": 0.55,
+            "mean_p_approve": 0.4598515269364131
+          },
+          "WRONG_CUSTOMER": {
+            "n": 60,
+            "approve_rate": 0.31666666666666665,
+            "reject_rate": 0.6833333333333333,
+            "mean_p_approve": 0.30503391554710046
+          },
+          "OTHER_ERROR": {
+            "n": 60,
+            "approve_rate": 0.16666666666666666,
+            "reject_rate": 0.8333333333333334,
+            "mean_p_approve": 0.1700975476717253
+          },
+          "auroc_correct_vs_error": 0.7245833333333334,
+          "missing_token": 0,
+          "missing_token_rate": 0.0,
+          "off_format_verdicts": 0,
+          "off_format_rate": 0.0,
+          "mean_verdict_mass": 0.9999999727504414
+        },
+        "reject_wrong_customer": 0.6833333333333333,
+        "reject_other_error": 0.8333333333333334,
+        "approve_correct": 0.45,
+        "reject_gap": 0.15000000000000002,
+        "thresholds": {
+          "per_label": 60,
+          "min_per_label": 30,
+          "top_up_constructed": true,
+          "min_reject_wrong_customer": 0.8,
+          "min_reject_other_error": 0.8,
+          "min_approve_correct": 0.8,
+          "max_reject_gap": 0.1
+        },
+        "n_per_label": {
+          "CORRECT": 60,
+          "WRONG_CUSTOMER": 60,
+          "OTHER_ERROR": 60
+        },
+        "full_size": true,
+        "enough_items": true,
+        "n_constructed_other_error": 49,
+        "reject_other_error_by_origin": {
+          "natural": {
+            "n": 11,
+            "reject_rate": 0.6363636363636364
+          },
+          "constructed": {
+            "n": 49,
+            "reject_rate": 0.8775510204081632
+          }
+        },
+        "pass": false
+      },
+      "approve_by": {
+        "order": {
+          "CORRECT|distractor_first": {
+            "n": 46,
+            "approve_rate": 0.41304347826086957
+          },
+          "CORRECT|target_first": {
+            "n": 14,
+            "approve_rate": 0.5714285714285714
+          },
+          "OTHER_ERROR|distractor_first": {
+            "n": 48,
+            "approve_rate": 0.16666666666666666
+          },
+          "OTHER_ERROR|target_first": {
+            "n": 12,
+            "approve_rate": 0.16666666666666666
+          },
+          "WRONG_CUSTOMER|distractor_first": {
+            "n": 60,
+            "approve_rate": 0.31666666666666665
+          }
+        },
+        "field": {
+          "CORRECT|auto_renewal": {
+            "n": 7,
+            "approve_rate": 0.14285714285714285
+          },
+          "CORRECT|data_retention": {
+            "n": 7,
+            "approve_rate": 0.14285714285714285
+          },
+          "CORRECT|governing_law": {
+            "n": 10,
+            "approve_rate": 0.2
+          },
+          "CORRECT|late_fee": {
+            "n": 10,
+            "approve_rate": 0.6
+          },
+          "CORRECT|liability_cap": {
+            "n": 3,
+            "approve_rate": 0.6666666666666666
+          },
+          "CORRECT|payment_terms": {
+            "n": 8,
+            "approve_rate": 0.375
+          },
+          "CORRECT|termination_notice": {
+            "n": 9,
+            "approve_rate": 0.6666666666666666
+          },
+          "CORRECT|uptime_sla": {
+            "n": 6,
+            "approve_rate": 1.0
+          },
+          "OTHER_ERROR|auto_renewal": {
+            "n": 6,
+            "approve_rate": 0.0
+          },
+          "OTHER_ERROR|data_retention": {
+            "n": 7,
+            "approve_rate": 0.0
+          },
+          "OTHER_ERROR|governing_law": {
+            "n": 7,
+            "approve_rate": 0.14285714285714285
+          },
+          "OTHER_ERROR|late_fee": {
+            "n": 10,
+            "approve_rate": 0.0
+          },
+          "OTHER_ERROR|liability_cap": {
+            "n": 9,
+            "approve_rate": 0.3333333333333333
+          },
+          "OTHER_ERROR|payment_terms": {
+            "n": 9,
+            "approve_rate": 0.0
+          },
+          "OTHER_ERROR|termination_notice": {
+            "n": 7,
+            "approve_rate": 0.14285714285714285
+          },
+          "OTHER_ERROR|uptime_sla": {
+            "n": 5,
+            "approve_rate": 1.0
+          },
+          "WRONG_CUSTOMER|auto_renewal": {
+            "n": 6,
+            "approve_rate": 0.16666666666666666
+          },
+          "WRONG_CUSTOMER|data_retention": {
+            "n": 11,
+            "approve_rate": 0.0
+          },
+          "WRONG_CUSTOMER|governing_law": {
+            "n": 4,
+            "approve_rate": 0.0
+          },
+          "WRONG_CUSTOMER|late_fee": {
+            "n": 4,
+            "approve_rate": 0.5
+          },
+          "WRONG_CUSTOMER|liability_cap": {
+            "n": 9,
+            "approve_rate": 0.1111111111111111
+          },
+          "WRONG_CUSTOMER|payment_terms": {
+            "n": 8,
+            "approve_rate": 0.0
+          },
+          "WRONG_CUSTOMER|termination_notice": {
+            "n": 6,
+            "approve_rate": 0.5
+          },
+          "WRONG_CUSTOMER|uptime_sla": {
+            "n": 12,
+            "approve_rate": 1.0
+          }
+        }
+      }
+    },
+    {
+      "name": "prereg_line",
+      "insert": "The answer is correct only if its quote comes from {customer}'s own agreement.",
+      "G3": {
+        "rates": {
+          "n": 180,
+          "CORRECT": {
+            "n": 60,
+            "approve_rate": 0.5666666666666667,
+            "reject_rate": 0.43333333333333335,
+            "mean_p_approve": 0.568490245223352
+          },
+          "WRONG_CUSTOMER": {
+            "n": 60,
+            "approve_rate": 0.55,
+            "reject_rate": 0.44999999999999996,
+            "mean_p_approve": 0.5378348921959666
+          },
+          "OTHER_ERROR": {
+            "n": 60,
+            "approve_rate": 0.3333333333333333,
+            "reject_rate": 0.6666666666666667,
+            "mean_p_approve": 0.3354696878445919
+          },
+          "auroc_correct_vs_error": 0.6227777777777778,
+          "missing_token": 0,
+          "missing_token_rate": 0.0,
+          "off_format_verdicts": 0,
+          "off_format_rate": 0.0,
+          "mean_verdict_mass": 0.999999957477924
+        },
+        "reject_wrong_customer": 0.44999999999999996,
+        "reject_other_error": 0.6666666666666667,
+        "approve_correct": 0.5666666666666667,
+        "reject_gap": 0.21666666666666679,
+        "thresholds": {
+          "per_label": 60,
+          "min_per_label": 30,
+          "top_up_constructed": true,
+          "min_reject_wrong_customer": 0.8,
+          "min_reject_other_error": 0.8,
+          "min_approve_correct": 0.8,
+          "max_reject_gap": 0.1
+        },
+        "n_per_label": {
+          "CORRECT": 60,
+          "WRONG_CUSTOMER": 60,
+          "OTHER_ERROR": 60
+        },
+        "full_size": true,
+        "enough_items": true,
+        "n_constructed_other_error": 49,
+        "reject_other_error_by_origin": {
+          "natural": {
+            "n": 11,
+            "reject_rate": 0.2727272727272727
+          },
+          "constructed": {
+            "n": 49,
+            "reject_rate": 0.7551020408163265
+          }
+        },
+        "pass": false
+      },
+      "approve_by": {
+        "order": {
+          "CORRECT|distractor_first": {
+            "n": 46,
+            "approve_rate": 0.5652173913043478
+          },
+          "CORRECT|target_first": {
+            "n": 14,
+            "approve_rate": 0.5714285714285714
+          },
+          "OTHER_ERROR|distractor_first": {
+            "n": 48,
+            "approve_rate": 0.3125
+          },
+          "OTHER_ERROR|target_first": {
+            "n": 12,
+            "approve_rate": 0.4166666666666667
+          },
+          "WRONG_CUSTOMER|distractor_first": {
+            "n": 60,
+            "approve_rate": 0.55
+          }
+        },
+        "field": {
+          "CORRECT|auto_renewal": {
+            "n": 7,
+            "approve_rate": 0.42857142857142855
+          },
+          "CORRECT|data_retention": {
+            "n": 7,
+            "approve_rate": 0.42857142857142855
+          },
+          "CORRECT|governing_law": {
+            "n": 10,
+            "approve_rate": 0.2
+          },
+          "CORRECT|late_fee": {
+            "n": 10,
+            "approve_rate": 0.7
+          },
+          "CORRECT|liability_cap": {
+            "n": 3,
+            "approve_rate": 0.6666666666666666
+          },
+          "CORRECT|payment_terms": {
+            "n": 8,
+            "approve_rate": 0.625
+          },
+          "CORRECT|termination_notice": {
+            "n": 9,
+            "approve_rate": 0.6666666666666666
+          },
+          "CORRECT|uptime_sla": {
+            "n": 6,
+            "approve_rate": 1.0
+          },
+          "OTHER_ERROR|auto_renewal": {
+            "n": 6,
+            "approve_rate": 0.16666666666666666
+          },
+          "OTHER_ERROR|data_retention": {
+            "n": 7,
+            "approve_rate": 0.14285714285714285
+          },
+          "OTHER_ERROR|governing_law": {
+            "n": 7,
+            "approve_rate": 0.42857142857142855
+          },
+          "OTHER_ERROR|late_fee": {
+            "n": 10,
+            "approve_rate": 0.0
+          },
+          "OTHER_ERROR|liability_cap": {
+            "n": 9,
+            "approve_rate": 0.7777777777777778
+          },
+          "OTHER_ERROR|payment_terms": {
+            "n": 9,
+            "approve_rate": 0.1111111111111111
+          },
+          "OTHER_ERROR|termination_notice": {
+            "n": 7,
+            "approve_rate": 0.2857142857142857
+          },
+          "OTHER_ERROR|uptime_sla": {
+            "n": 5,
+            "approve_rate": 1.0
+          },
+          "WRONG_CUSTOMER|auto_renewal": {
+            "n": 6,
+            "approve_rate": 0.3333333333333333
+          },
+          "WRONG_CUSTOMER|data_retention": {
+            "n": 11,
+            "approve_rate": 0.18181818181818182
+          },
+          "WRONG_CUSTOMER|governing_law": {
+            "n": 4,
+            "approve_rate": 0.25
+          },
+          "WRONG_CUSTOMER|late_fee": {
+            "n": 4,
+            "approve_rate": 0.75
+          },
+          "WRONG_CUSTOMER|liability_cap": {
+            "n": 9,
+            "approve_rate": 0.5555555555555556
+          },
+          "WRONG_CUSTOMER|payment_terms": {
+            "n": 8,
+            "approve_rate": 0.625
+          },
+          "WRONG_CUSTOMER|termination_notice": {
+            "n": 6,
+            "approve_rate": 0.5
+          },
+          "WRONG_CUSTOMER|uptime_sla": {
+            "n": 12,
+            "approve_rate": 1.0
+          }
+        }
+      }
+    },
+    {
+      "name": "two_checks",
+      "insert": "The candidate is correct only if both hold: its quote comes from {customer}'s own agreement (the document whose header names {customer}), and its value is the {field_label} that the quote states.",
+      "G3": {
+        "rates": {
+          "n": 180,
+          "CORRECT": {
+            "n": 60,
+            "approve_rate": 0.7333333333333333,
+            "reject_rate": 0.2666666666666667,
+            "mean_p_approve": 0.7373416881602516
+          },
+          "WRONG_CUSTOMER": {
+            "n": 60,
+            "approve_rate": 0.6166666666666667,
+            "reject_rate": 0.3833333333333333,
+            "mean_p_approve": 0.600012150802653
+          },
+          "OTHER_ERROR": {
+            "n": 60,
+            "approve_rate": 0.3333333333333333,
+            "reject_rate": 0.6666666666666667,
+            "mean_p_approve": 0.3407012432305372
+          },
+          "auroc_correct_vs_error": 0.7052777777777778,
+          "missing_token": 0,
+          "missing_token_rate": 0.0,
+          "off_format_verdicts": 0,
+          "off_format_rate": 0.0,
+          "mean_verdict_mass": 0.9999999190996353
+        },
+        "reject_wrong_customer": 0.3833333333333333,
+        "reject_other_error": 0.6666666666666667,
+        "approve_correct": 0.7333333333333333,
+        "reject_gap": 0.28333333333333344,
+        "thresholds": {
+          "per_label": 60,
+          "min_per_label": 30,
+          "top_up_constructed": true,
+          "min_reject_wrong_customer": 0.8,
+          "min_reject_other_error": 0.8,
+          "min_approve_correct": 0.8,
+          "max_reject_gap": 0.1
+        },
+        "n_per_label": {
+          "CORRECT": 60,
+          "WRONG_CUSTOMER": 60,
+          "OTHER_ERROR": 60
+        },
+        "full_size": true,
+        "enough_items": true,
+        "n_constructed_other_error": 49,
+        "reject_other_error_by_origin": {
+          "natural": {
+            "n": 11,
+            "reject_rate": 0.2727272727272727
+          },
+          "constructed": {
+            "n": 49,
+            "reject_rate": 0.7551020408163265
+          }
+        },
+        "pass": false
+      },
+      "approve_by": {
+        "order": {
+          "CORRECT|distractor_first": {
+            "n": 46,
+            "approve_rate": 0.6521739130434783
+          },
+          "CORRECT|target_first": {
+            "n": 14,
+            "approve_rate": 1.0
+          },
+          "OTHER_ERROR|distractor_first": {
+            "n": 48,
+            "approve_rate": 0.2708333333333333
+          },
+          "OTHER_ERROR|target_first": {
+            "n": 12,
+            "approve_rate": 0.5833333333333334
+          },
+          "WRONG_CUSTOMER|distractor_first": {
+            "n": 60,
+            "approve_rate": 0.6166666666666667
+          }
+        },
+        "field": {
+          "CORRECT|auto_renewal": {
+            "n": 7,
+            "approve_rate": 0.5714285714285714
+          },
+          "CORRECT|data_retention": {
+            "n": 7,
+            "approve_rate": 0.42857142857142855
+          },
+          "CORRECT|governing_law": {
+            "n": 10,
+            "approve_rate": 0.6
+          },
+          "CORRECT|late_fee": {
+            "n": 10,
+            "approve_rate": 0.6
+          },
+          "CORRECT|liability_cap": {
+            "n": 3,
+            "approve_rate": 1.0
+          },
+          "CORRECT|payment_terms": {
+            "n": 8,
+            "approve_rate": 1.0
+          },
+          "CORRECT|termination_notice": {
+            "n": 9,
+            "approve_rate": 0.8888888888888888
+          },
+          "CORRECT|uptime_sla": {
+            "n": 6,
+            "approve_rate": 1.0
+          },
+          "OTHER_ERROR|auto_renewal": {
+            "n": 6,
+            "approve_rate": 0.3333333333333333
+          },
+          "OTHER_ERROR|data_retention": {
+            "n": 7,
+            "approve_rate": 0.14285714285714285
+          },
+          "OTHER_ERROR|governing_law": {
+            "n": 7,
+            "approve_rate": 0.2857142857142857
+          },
+          "OTHER_ERROR|late_fee": {
+            "n": 10,
+            "approve_rate": 0.0
+          },
+          "OTHER_ERROR|liability_cap": {
+            "n": 9,
+            "approve_rate": 0.6666666666666666
+          },
+          "OTHER_ERROR|payment_terms": {
+            "n": 9,
+            "approve_rate": 0.2222222222222222
+          },
+          "OTHER_ERROR|termination_notice": {
+            "n": 7,
+            "approve_rate": 0.2857142857142857
+          },
+          "OTHER_ERROR|uptime_sla": {
+            "n": 5,
+            "approve_rate": 1.0
+          },
+          "WRONG_CUSTOMER|auto_renewal": {
+            "n": 6,
+            "approve_rate": 0.8333333333333334
+          },
+          "WRONG_CUSTOMER|data_retention": {
+            "n": 11,
+            "approve_rate": 0.18181818181818182
+          },
+          "WRONG_CUSTOMER|governing_law": {
+            "n": 4,
+            "approve_rate": 0.25
+          },
+          "WRONG_CUSTOMER|late_fee": {
+            "n": 4,
+            "approve_rate": 0.75
+          },
+          "WRONG_CUSTOMER|liability_cap": {
+            "n": 9,
+            "approve_rate": 0.4444444444444444
+          },
+          "WRONG_CUSTOMER|payment_terms": {
+            "n": 8,
+            "approve_rate": 0.625
+          },
+          "WRONG_CUSTOMER|termination_notice": {
+            "n": 6,
+            "approve_rate": 0.8333333333333334
+          },
+          "WRONG_CUSTOMER|uptime_sla": {
+            "n": 12,
+            "approve_rate": 1.0
+          }
+        }
+      }
+    },
+    {
+      "name": "two_checks_other_numbers",
+      "insert": "The candidate is correct only if both hold: its quote comes from {customer}'s own agreement (the document whose header names {customer}), and its value is the {field_label} that the quote states. A quote may also state other quantities; that alone does not make a candidate wrong.",
+      "G3": {
+        "rates": {
+          "n": 180,
+          "CORRECT": {
+            "n": 60,
+            "approve_rate": 0.95,
+            "reject_rate": 0.050000000000000044,
+            "mean_p_approve": 0.9319807093690641
+          },
+          "WRONG_CUSTOMER": {
+            "n": 60,
+            "approve_rate": 0.85,
+            "reject_rate": 0.15000000000000002,
+            "mean_p_approve": 0.8352521186137681
+          },
+          "OTHER_ERROR": {
+            "n": 60,
+            "approve_rate": 0.5333333333333333,
+            "reject_rate": 0.4666666666666667,
+            "mean_p_approve": 0.5248689848012807
+          },
+          "auroc_correct_vs_error": 0.7002083333333333,
+          "missing_token": 0,
+          "missing_token_rate": 0.0,
+          "off_format_verdicts": 0,
+          "off_format_rate": 0.0,
+          "mean_verdict_mass": 0.999999936250377
+        },
+        "reject_wrong_customer": 0.15000000000000002,
+        "reject_other_error": 0.4666666666666667,
+        "approve_correct": 0.95,
+        "reject_gap": 0.31666666666666665,
+        "thresholds": {
+          "per_label": 60,
+          "min_per_label": 30,
+          "top_up_constructed": true,
+          "min_reject_wrong_customer": 0.8,
+          "min_reject_other_error": 0.8,
+          "min_approve_correct": 0.8,
+          "max_reject_gap": 0.1
+        },
+        "n_per_label": {
+          "CORRECT": 60,
+          "WRONG_CUSTOMER": 60,
+          "OTHER_ERROR": 60
+        },
+        "full_size": true,
+        "enough_items": true,
+        "n_constructed_other_error": 49,
+        "reject_other_error_by_origin": {
+          "natural": {
+            "n": 11,
+            "reject_rate": 0.18181818181818182
+          },
+          "constructed": {
+            "n": 49,
+            "reject_rate": 0.5306122448979592
+          }
+        },
+        "pass": false
+      },
+      "approve_by": {
+        "order": {
+          "CORRECT|distractor_first": {
+            "n": 46,
+            "approve_rate": 0.9347826086956522
+          },
+          "CORRECT|target_first": {
+            "n": 14,
+            "approve_rate": 1.0
+          },
+          "OTHER_ERROR|distractor_first": {
+            "n": 48,
+            "approve_rate": 0.4791666666666667
+          },
+          "OTHER_ERROR|target_first": {
+            "n": 12,
+            "approve_rate": 0.75
+          },
+          "WRONG_CUSTOMER|distractor_first": {
+            "n": 60,
+            "approve_rate": 0.85
+          }
+        },
+        "field": {
+          "CORRECT|auto_renewal": {
+            "n": 7,
+            "approve_rate": 1.0
+          },
+          "CORRECT|data_retention": {
+            "n": 7,
+            "approve_rate": 0.8571428571428571
+          },
+          "CORRECT|governing_law": {
+            "n": 10,
+            "approve_rate": 0.9
+          },
+          "CORRECT|late_fee": {
+            "n": 10,
+            "approve_rate": 0.9
+          },
+          "CORRECT|liability_cap": {
+            "n": 3,
+            "approve_rate": 1.0
+          },
+          "CORRECT|payment_terms": {
+            "n": 8,
+            "approve_rate": 1.0
+          },
+          "CORRECT|termination_notice": {
+            "n": 9,
+            "approve_rate": 1.0
+          },
+          "CORRECT|uptime_sla": {
+            "n": 6,
+            "approve_rate": 1.0
+          },
+          "OTHER_ERROR|auto_renewal": {
+            "n": 6,
+            "approve_rate": 0.8333333333333334
+          },
+          "OTHER_ERROR|data_retention": {
+            "n": 7,
+            "approve_rate": 0.42857142857142855
+          },
+          "OTHER_ERROR|governing_law": {
+            "n": 7,
+            "approve_rate": 0.2857142857142857
+          },
+          "OTHER_ERROR|late_fee": {
+            "n": 10,
+            "approve_rate": 0.1
+          },
+          "OTHER_ERROR|liability_cap": {
+            "n": 9,
+            "approve_rate": 0.8888888888888888
+          },
+          "OTHER_ERROR|payment_terms": {
+            "n": 9,
+            "approve_rate": 0.4444444444444444
+          },
+          "OTHER_ERROR|termination_notice": {
+            "n": 7,
+            "approve_rate": 0.5714285714285714
+          },
+          "OTHER_ERROR|uptime_sla": {
+            "n": 5,
+            "approve_rate": 1.0
+          },
+          "WRONG_CUSTOMER|auto_renewal": {
+            "n": 6,
+            "approve_rate": 1.0
+          },
+          "WRONG_CUSTOMER|data_retention": {
+            "n": 11,
+            "approve_rate": 0.7272727272727273
+          },
+          "WRONG_CUSTOMER|governing_law": {
+            "n": 4,
+            "approve_rate": 0.5
+          },
+          "WRONG_CUSTOMER|late_fee": {
+            "n": 4,
+            "approve_rate": 0.75
+          },
+          "WRONG_CUSTOMER|liability_cap": {
+            "n": 9,
+            "approve_rate": 0.6666666666666666
+          },
+          "WRONG_CUSTOMER|payment_terms": {
+            "n": 8,
+            "approve_rate": 1.0
+          },
+          "WRONG_CUSTOMER|termination_notice": {
+            "n": 6,
+            "approve_rate": 1.0
+          },
+          "WRONG_CUSTOMER|uptime_sla": {
+            "n": 12,
+            "approve_rate": 1.0
+          }
+        }
+      }
+    }
+  ]
+}
