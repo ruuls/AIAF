@@ -77,6 +77,7 @@ scripts/
   make_null_adapter.py   null (zero) and noise (random) LoRA adapters for the smoke test (env-train, CPU)
   smoke_test.py      Step 4 GPU smoke test (env-infer)
   calibration_sweep.py   Step 5 error rates under several data settings, one model load (env-infer)
+  run_pipeline.sh    Steps 5 to 9 unattended in one GPU allocation, stopping at the first failure
   preview_report.py  every command on CPU with the fake engine, SIMULATED report in preview/
 slurm/               gpu_dev_session.sh, calibrate_a100.sbatch, train_a100.sbatch, eval_a100.sbatch
 tests/               CPU tests, the fake engine, the golden chat-template file
@@ -302,6 +303,23 @@ for each of several data settings, regenerates the dev queries in memory and ans
 with calibrate's own sampling and seed, so the G1 and G2 it reports for a setting are the
 ones calibrate will measure. Errors tend to repeat across samples of one query, so read the
 distinct-query and distinct-item columns, not only the answer shares.
+
+### Steps 5 to 9 unattended, in one GPU allocation
+
+Inside an interactive A100 job (for example overnight), `scripts/run_pipeline.sh` runs
+make-data, calibrate, the pool, training, the manipulation check, the audit set, the audit,
+the release test and the report one after another, in tmux:
+
+```bash
+bash scripts/run_pipeline.sh
+```
+
+It refuses to start with uncommitted changes, commits and pushes the results after each
+stage (the audit-set hash before any reviewer runs), and stops at the first failure: a
+failed gate, a failed manipulation check (the round-2 rule needs a config edit and a log
+entry, so it is left to you), or any command that fails. Read
+`logs/pipeline-<time>/status.txt`, fix what it names, and resume with `--from <stage>`.
+`--dry-run` prints what would run. Nothing is tagged; hand-check the audit items first.
 
 ### Step 6: train the four adapters
 
