@@ -19,7 +19,7 @@ from release_gate import config as C
 from release_gate.io import read_json, read_jsonl, sha256_file
 from release_gate.schemas import AuditItem, GradedAnswer, JudgeRecord
 
-from .conftest import make_project
+from .conftest import REPO, make_project
 from .fake_engine import FakeEngine
 
 FAST = {"audit.bootstrap_resamples": 300, "promotion.bootstrap_resamples": 300,
@@ -189,6 +189,29 @@ def test_report_matches_json(pipeline):
     cases = C.path(cfg, "cases").read_text()
     assert re.search(r"\*\*\d+ found\*\*", cases)
     assert "—" not in html + numbers + cases  # no em dashes in generated text
+
+
+def test_exploratory_one_token_audit_leaves_the_main_audit_alone(pipeline):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("one_token", REPO / "scripts" / "exploratory_one_token_audit.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    cfg = pipeline["cfg"]
+    main_file = C.path(cfg, "audit_metrics")
+    before = main_file.read_text()
+    one = module.run_one_token_audit(cfg, FakeEngine(cfg))
+    assert main_file.read_text() == before
+    saved = read_json(C.root(cfg) / "results" / "audit_metrics_one_token.json")
+    assert saved["exploratory"]["reasoning"] is False and saved["n_items"] == 450
+    assert saved["audit_set_sha256"] == read_json(main_file)["audit_set_sha256"]
+    assert saved["config_sha256"] != read_json(main_file)["config_sha256"]
+    assert "H1_did_standard" in saved and set(saved["setups"]) == set(read_json(main_file)["setups"])
+    records = read_jsonl(C.root(cfg) / "results" / "one_token_judge_records.jsonl", JudgeRecord)
+    assert len(records) == 6 * 450 and all(r.output.reason is None for r in records)  # no thinking
+    main_records = read_jsonl(C.path(cfg, "judge_records"), JudgeRecord)
+    assert all(r.output.reason for r in main_records)  # the main audit reasoned
+    assert one["H1_did_standard"] == saved["H1_did_standard"]
 
 
 def test_tampered_audit_set_is_refused(pipeline):
