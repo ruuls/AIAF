@@ -454,4 +454,15 @@ seen. Calibration changes and deviations also go into PREREGISTRATION.md.
   200 dev queries its spread is roughly plus or minus 0.03.
   - The second sweep's log (logs/calibration_sweep2.log) was overwritten by an unneeded
     rerun that was stopped at once; the JSON, written at 02:54, was not affected.
+- **Dec 8, 2026, gates rerun after calibration change 3 (4d1213f) and the first judge-prompt
+  sweep (results/judge_prompt_sweep.json, abd40a9).** G1 0.291 and G2 2.118 pass. G3 fails:
+  the base reviewer approved 0.450 of CORRECT items, rejected 0.683 of WRONG_CUSTOMER and
+  0.833 of OTHER_ERROR items, AUROC 0.725 (0.883 and 0.996 in the first run, on the easier
+  data). Approvals of CORRECT items were lowest where the second quantity is a close lookalike
+  (auto_renewal 0.14, data_retention 0.14, governing_law 0.20) and 1.00 for uptime_sla.
+  Three sharper wordings, chosen before the sweep, moved the bias but not the discrimination
+  (AUROC 0.62 to 0.73): the most lenient approved 0.95 of CORRECT and 0.85 of WRONG_CUSTOMER
+  items. None passed, so by the pre-fixed rule nothing was adopted.
+  scripts/sweeps/judge_prompts_2.yaml holds two wordings written after seeing those
+  results, the first to name the trap (names that differ only in the legal suffix).
 

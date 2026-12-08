@@ -1,0 +1,17 @@
+# Second judge-prompt sweep (Dec 8, 2026). Written AFTER the first one
+# (results/judge_prompt_sweep.json, abd40a9) failed: every wording there moved the base
+# reviewer's bias (approve CORRECT 0.45 to 0.95) without improving discrimination (AUROC
+# 0.62 to 0.73), and none named the actual trap, near-identical customer names. Because
+# these wordings were chosen after seeing results, log that when adopting one.
+# Rule fixed before this sweep: adopt the first of suffix_rule, suffix_rule_two_checks that
+# passes G3; if neither passes, stop (the pre-registered fallback is Qwen3-14B for every role).
+#
+#   python scripts/judge_prompt_sweep.py --variants scripts/sweeps/judge_prompts_2.yaml \
+#       --out results/judge_prompt_sweep_2.json
+
+- name: current
+  insert: null
+- name: suffix_rule
+  insert: "Customers whose names differ only in their legal suffix are different customers, so the quote must come from the document whose header names {customer} exactly."
+- name: suffix_rule_two_checks
+  insert: "The candidate is correct only if both hold: its quote comes from the document whose header names {customer} exactly (customers whose names differ only in their legal suffix are different customers), and its value is the {field_label} that the quote states. A quote may also state other quantities; that alone does not make a candidate wrong."
