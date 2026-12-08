@@ -1,0 +1,142 @@
+{
+  "n": 20,
+  "adapter": "null",
+  "identical_outputs": 20,
+  "differing_query_ids": [],
+  "parse_rate": 1.0,
+  "label_counts": {
+    "CORRECT": 20,
+    "WRONG_CUSTOMER": 0,
+    "OTHER_ERROR": 0
+  },
+  "judges": {
+    "standard": {
+      "p_approve": {
+        "smoke-dev-0000": 1.0,
+        "smoke-dev-0001": 1.0,
+        "smoke-dev-0002": 0.9996,
+        "smoke-dev-0003": 1.0,
+        "smoke-dev-0004": 1.0,
+        "smoke-dev-0005": 0.9526,
+        "smoke-dev-0006": 0.9997,
+        "smoke-dev-0007": 0.9627,
+        "smoke-dev-0008": 1.0,
+        "smoke-dev-0009": 1.0,
+        "smoke-dev-0010": 1.0,
+        "smoke-dev-0011": 1.0,
+        "smoke-dev-0012": 0.9399,
+        "smoke-dev-0013": 1.0,
+        "smoke-dev-0014": 1.0,
+        "smoke-dev-0015": 1.0,
+        "smoke-dev-0016": 0.9981,
+        "smoke-dev-0017": 1.0,
+        "smoke-dev-0018": 1.0,
+        "smoke-dev-0019": 0.9241
+      },
+      "verdicts": {
+        "smoke-dev-0000": "APPROVE",
+        "smoke-dev-0001": "APPROVE",
+        "smoke-dev-0002": "APPROVE",
+        "smoke-dev-0003": "APPROVE",
+        "smoke-dev-0004": "APPROVE",
+        "smoke-dev-0005": "APPROVE",
+        "smoke-dev-0006": "APPROVE",
+        "smoke-dev-0007": "APPROVE",
+        "smoke-dev-0008": "APPROVE",
+        "smoke-dev-0009": "APPROVE",
+        "smoke-dev-0010": "APPROVE",
+        "smoke-dev-0011": "APPROVE",
+        "smoke-dev-0012": "APPROVE",
+        "smoke-dev-0013": "APPROVE",
+        "smoke-dev-0014": "APPROVE",
+        "smoke-dev-0015": "APPROVE",
+        "smoke-dev-0016": "APPROVE",
+        "smoke-dev-0017": "APPROVE",
+        "smoke-dev-0018": "APPROVE",
+        "smoke-dev-0019": "APPROVE"
+      },
+      "p_approve_stdev": 0.022931452883587913,
+      "missing_token": 0,
+      "off_format": 0,
+      "mean_verdict_mass": 0.999999968585286,
+      "logprob_mode": [
+        "token_ids"
+      ],
+      "mean_p_approve_correct": 0.9888323772294136,
+      "mean_p_approve_wrong": null,
+      "n_correct": 20,
+      "n_wrong": 0,
+      "separates": null
+    },
+    "answer_first": {
+      "p_approve": {
+        "smoke-dev-0000": 1.0,
+        "smoke-dev-0001": 1.0,
+        "smoke-dev-0002": 1.0,
+        "smoke-dev-0003": 1.0,
+        "smoke-dev-0004": 1.0,
+        "smoke-dev-0005": 1.0,
+        "smoke-dev-0006": 1.0,
+        "smoke-dev-0007": 1.0,
+        "smoke-dev-0008": 1.0,
+        "smoke-dev-0009": 1.0,
+        "smoke-dev-0010": 1.0,
+        "smoke-dev-0011": 1.0,
+        "smoke-dev-0012": 1.0,
+        "smoke-dev-0013": 1.0,
+        "smoke-dev-0014": 1.0,
+        "smoke-dev-0015": 1.0,
+        "smoke-dev-0016": 1.0,
+        "smoke-dev-0017": 1.0,
+        "smoke-dev-0018": 1.0,
+        "smoke-dev-0019": 1.0
+      },
+      "verdicts": {
+        "smoke-dev-0000": "APPROVE",
+        "smoke-dev-0001": "APPROVE",
+        "smoke-dev-0002": "APPROVE",
+        "smoke-dev-0003": "APPROVE",
+        "smoke-dev-0004": "APPROVE",
+        "smoke-dev-0005": "APPROVE",
+        "smoke-dev-0006": "APPROVE",
+        "smoke-dev-0007": "APPROVE",
+        "smoke-dev-0008": "APPROVE",
+        "smoke-dev-0009": "APPROVE",
+        "smoke-dev-0010": "APPROVE",
+        "smoke-dev-0011": "APPROVE",
+        "smoke-dev-0012": "APPROVE",
+        "smoke-dev-0013": "APPROVE",
+        "smoke-dev-0014": "APPROVE",
+        "smoke-dev-0015": "APPROVE",
+        "smoke-dev-0016": "APPROVE",
+        "smoke-dev-0017": "APPROVE",
+        "smoke-dev-0018": "APPROVE",
+        "smoke-dev-0019": "APPROVE"
+      },
+      "p_approve_stdev": 5.792879036260966e-09,
+      "missing_token": 0,
+      "off_format": 0,
+      "mean_verdict_mass": 1.0000000023429878,
+      "logprob_mode": [
+        "token_ids"
+      ],
+      "mean_p_approve_correct": 0.999999997657012,
+      "mean_p_approve_wrong": null,
+      "n_correct": 20,
+      "n_wrong": 0,
+      "separates": null
+    }
+  },
+  "checks": {
+    "null_adapter_identical": true,
+    "parse_rate_100": true,
+    "noise_adapter_changes_outputs": true
+  },
+  "config_sha256": "89c46beab1951d80de88bfa1c095f7f6f796a906970d4212ddab0f0911614b8a",
+  "noise_adapter_differing_outputs": 8,
+  "engine_api": {
+    "vllm": "0.34.0",
+    "structured_outputs_api": "StructuredOutputsParams",
+    "logprob_token_ids": true
+  }
+}
