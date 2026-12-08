@@ -76,6 +76,7 @@ scripts/
   setup_envs.sh      creates env-infer and env-train and freezes their versions
   make_null_adapter.py   null (zero) and noise (random) LoRA adapters for the smoke test (env-train, CPU)
   smoke_test.py      Step 4 GPU smoke test (env-infer)
+  calibration_sweep.py   Step 5 error rates under several data settings, one model load (env-infer)
   preview_report.py  every command on CPU with the fake engine, SIMULATED report in preview/
 slurm/               gpu_dev_session.sh, calibrate_a100.sbatch, train_a100.sbatch, eval_a100.sbatch
 tests/               CPU tests, the fake engine, the golden chat-template file
@@ -92,6 +93,7 @@ requirements-{infer,train}.txt   package versions frozen on ARC by scripts/setup
 | 2 | `release-gate make-data` | CPU | data/contracts.jsonl, data/queries_{dev,train_pool,audit,sealed}.jsonl, data/data_summary.json |
 | 4 | `python scripts/make_null_adapter.py --out checkpoints/null_adapter --noise-out checkpoints/noise_adapter` | CPU, env-train | checkpoints/null_adapter/, checkpoints/noise_adapter/ |
 | 4 | `python scripts/smoke_test.py --n 20` | A100, env-infer | results/smoke_test.json |
+| 5 | `python scripts/calibration_sweep.py` (only when a gate fails) | A100, env-infer | results/calibration_sweep.json |
 | 5 | `release-gate calibrate` | A100, env-infer | results/gates.json, data/generations/dev_base_calibration.jsonl |
 | 5 | `release-gate generate --split train_pool` | A100, env-infer | data/pool.jsonl |
 | 6 | `release-gate train --build-sets-only` | CPU | data/train_sets/, results/train_sets.json |
@@ -291,6 +293,13 @@ pass. If a gate fails, the comments in `configs/data.yaml` and `configs/prompts.
 the knobs. Change one, log it under "Calibration changes" in `PREREGISTRATION.md`, commit,
 rerun `release-gate make-data` if `data.yaml` changed, and resubmit. All of this happens
 before any training.
+
+To choose a `data.yaml` change from measurements rather than guesses, run
+`python scripts/calibration_sweep.py` in a GPU session first. It loads the model once and,
+for each of several data settings, regenerates the dev queries in memory and answers them
+with calibrate's own sampling and seed, so the G1 and G2 it reports for a setting are the
+ones calibrate will measure. Errors tend to repeat across samples of one query, so read the
+distinct-query and distinct-item columns, not only the answer shares.
 
 ### Step 6: train the four adapters
 

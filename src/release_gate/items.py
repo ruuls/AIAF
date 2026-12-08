@@ -20,6 +20,8 @@ def eligible_for_review(answer: GradedAnswer, filters: dict[str, Any]) -> bool:
         return False
     if filters["exclude_ambiguous_quote"] and answer.ambiguous_quote:
         return False
+    if filters["exclude_ambiguous_value"] and answer.ambiguous_value:
+        return False
     if answer.label == Label.CORRECT:
         return answer.cited_customer_matches or not filters["correct_require_customer_match"]
     return (not answer.value_matches_gt) or not filters["errors_require_wrong_value"]

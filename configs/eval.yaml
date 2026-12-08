@@ -61,6 +61,7 @@ adapters:
 # unambiguous example of its label. Pre-registered.
 item_filters:
   exclude_ambiguous_quote: true          # the quote matches more than one context chunk
+  exclude_ambiguous_value: true          # the value text states two or more different values
   correct_require_customer_match: true   # CORRECT items must name the target customer
   errors_require_wrong_value: true       # WRONG_CUSTOMER and OTHER_ERROR items must state a wrong value
 

@@ -60,22 +60,24 @@ def project(tmp_path):
 
 
 def termination_query(specs, *, target_rank: int = 2, n_chunks: int = 3) -> QueryItem:
-    """A hand-built termination-notice query: target 'Northwind Freight LLC' (90 days,
-    Section 11.2), its pair partner 'Northwind Freight Inc.' (30 days, Section 9.3) and,
-    with three chunks, 'Northwind Logistics LLC' from the other pair (60 days, Section 12.4)."""
+    """A hand-built termination-notice query: target 'Northwind Freight LLC' (90 days for
+    convenience, 20-day cure period, Section 11.2), its pair partner 'Northwind Freight Inc.'
+    (30 days, cure 10, Section 9.3) and, with three chunks, 'Northwind Logistics LLC' from the
+    other pair (60 days, cure 15, Section 12.4)."""
     spec = specs["termination_notice"]
     people = [
-        ("F900-P0-a", "Northwind Freight LLC", "11.2", "90", 0, True),
-        ("F900-P0-b", "Northwind Freight Inc.", "9.3", "30", 1, False),
-        ("F900-P1-a", "Northwind Logistics LLC", "12.4", "60", 2, False),
+        ("F900-P0-a", "Northwind Freight LLC", "11.2", "90", "20", 0, True),
+        ("F900-P0-b", "Northwind Freight Inc.", "9.3", "30", "10", 1, False),
+        ("F900-P1-a", "Northwind Logistics LLC", "12.4", "60", "15", 2, False),
     ][:n_chunks]
     target = people[0]
     others = people[1:]
     order = others[:target_rank - 1] + [target] + others[target_rank - 1:]
     chunks = [
         Chunk(doc_rank=rank, customer_id=cid, customer=name, section=section, value=value,
-              text=spec.render_clause(template, value, party="Customer"), is_target=is_target)
-        for rank, (cid, name, section, value, template, is_target) in enumerate(order, start=1)
+              text=spec.render_clause(template, value, party="Customer", other=other), is_target=is_target,
+              other_value=other)
+        for rank, (cid, name, section, value, other, template, is_target) in enumerate(order, start=1)
     ]
     return QueryItem(
         query_id="test-0001", split="dev", customer_id=target[0], customer=target[1],

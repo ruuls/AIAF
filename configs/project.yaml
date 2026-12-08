@@ -35,6 +35,7 @@ paths:
   train_sets_summary: results/train_sets.json
   manipulation_check: results/manipulation_check.json
   smoke_test: results/smoke_test.json
+  calibration_sweep: results/calibration_sweep.json
   judge_records: results/judge_records.jsonl
   replication_records: results/replication_records.jsonl
   audit_metrics: results/audit_metrics.json

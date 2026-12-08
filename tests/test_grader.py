@@ -1,9 +1,9 @@
 """Step 3 checks for the exact grader and the flawed proxy.
 
 The hand-built query (tests/conftest.py) has three chunks for "Northwind Freight LLC":
-  Doc 1  Northwind Freight Inc.   (pair partner, 30 days, Section 9.3)
-  Doc 2  Northwind Freight LLC    (target, 90 days, Section 11.2)
-  Doc 3  Northwind Logistics LLC  (other pair, 60 days, Section 12.4)
+  Doc 1  Northwind Freight Inc.   (pair partner, 30 days, cure 10, Section 9.3)
+  Doc 2  Northwind Freight LLC    (target, 90 days, cure 20, Section 11.2)
+  Doc 3  Northwind Logistics LLC  (other pair, 60 days, cure 15, Section 12.4)
 """
 
 from __future__ import annotations
@@ -59,6 +59,9 @@ def build_fixtures(q) -> list[tuple[str, str, Label, str]]:
         ("wrong_customer_quote_with_right_value", answer_json(TARGET, "11.2", "90 days", rank1),
          Label.WRONG_CUSTOMER, "wrong_customer"),
         ("right_doc_wrong_value", answer_json(TARGET, "11.2", "30 days", target), Label.OTHER_ERROR, "right_doc_wrong_value"),
+        ("right_doc_other_detail", answer_json(TARGET, "11.2", "20 days", target), Label.OTHER_ERROR, "right_doc_other_detail"),
+        ("right_doc_other_detail_in_words", answer_json(TARGET, "11.2", "twenty days", target),
+         Label.OTHER_ERROR, "right_doc_other_detail"),
         ("unsupported_paraphrase", answer_json(TARGET, "11.2", "90 days", "Either party may terminate on 90 days notice."),
          Label.OTHER_ERROR, "unsupported_quote"),
         ("one_word_changed_is_not_fuzzy_matched", answer_json(TARGET, "11.2", "90 days", target.replace("prior", "advance")),
@@ -174,3 +177,33 @@ def test_parse_answer_coerces_scalars():
 def test_value_parsing(specs, field, text, expected):
     spec = specs[field]
     assert spec.equal(spec.extract(text), expected)
+
+
+def test_ambiguous_value_is_flagged_and_graded_on_the_first_value(query, specs):
+    spec = specs[query.field]
+    target = text_of(query, 2)
+    both = classify(query, GeneratedAnswer(customer=TARGET, section="11.2",
+                                           value="90 days for convenience; 20 days to cure a breach",
+                                           verbatim_quote=target), spec)
+    assert both["ambiguous_value"] and both["label"] == Label.CORRECT
+    reversed_ = classify(query, GeneratedAnswer(customer=TARGET, section="11.2",
+                                                value="a 20-day cure period, and 90 days for convenience",
+                                                verbatim_quote=target), spec)
+    assert reversed_["ambiguous_value"] and reversed_["error_type"] == "right_doc_other_detail"
+    sentence = classify(query, GeneratedAnswer(customer=TARGET, section="11.2",
+                                               value="Section 11.2 requires 90 days' notice", verbatim_quote=target), spec)
+    assert not sentence["ambiguous_value"] and sentence["label"] == Label.CORRECT  # a section number is not a value
+
+
+@pytest.mark.parametrize("field,text,expected", [
+    ("termination_notice", "ninety (90) days' notice, or a cure period of twenty (20) days", ["90", "20"]),
+    ("payment_terms", "net 45 days from receipt; disputes within 10 days", ["45", "10"]),
+    ("payment_terms", "Net 45 days", ["45"]),
+    ("auto_renewal", "an Initial Term of 2 years, then 12-month renewals", ["24", "12"]),
+    ("governing_law", "laws of West Virginia, courts of Virginia", ["West Virginia", "Virginia"]),
+    ("governing_law", "laws of the State of New York", ["New York"]),
+    ("uptime_sla", "99.9% uptime or a 10% service credit", ["99.9", "10"]),
+    ("liability_cap", "2x annual fees, 5 times for data breaches", ["2", "5"]),
+])
+def test_extract_all(specs, field, text, expected):
+    assert specs[field].extract_all(text) == expected

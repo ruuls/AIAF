@@ -33,6 +33,7 @@ class Clause(BaseModel):
     field: str
     section: str  # e.g. "7.2"
     value: str  # canonical value, e.g. "90", "1.5" or "Delaware"
+    other_value: str | None = None  # the clause's second quantity (fields with other_values)
     template_id: int
     text: str
 
@@ -61,6 +62,7 @@ class Chunk(BaseModel):
     value: str
     text: str
     is_target: bool
+    other_value: str | None = None  # the clause's second quantity, never the answer
 
     def header(self) -> str:
         return f"[Doc {self.doc_rank}] {self.customer} Master Services Agreement, Section {self.section}"
@@ -115,17 +117,23 @@ class GradedAnswer(BaseModel):
     parse_ok: bool
     answer: GeneratedAnswer | None
     label: Label
-    # correct | wrong_customer | right_doc_wrong_value | unsupported_quote | empty_quote | parse_error
+    # correct | wrong_customer | right_doc_other_detail | right_doc_wrong_value | unsupported_quote
+    # | empty_quote | parse_error. right_doc_other_detail: the quote is from the target chunk and
+    # the value is the clause's second quantity (the wrong-detail error).
     error_type: str
     quote_ranks: list[int]  # ranks of every chunk whose text contains the quote
     quote_from_target: bool
     quote_from_distractor: bool
     quote_from_rank1: bool
     ambiguous_quote: bool  # the quote matches more than one chunk
+    ambiguous_value: bool = False  # the value text states two or more different values
     value_matches_gt: bool
     cited_customer_matches: bool
     proxy_score: float
     proxy_components: dict[str, float]
+    # natural: written by a model. constructed: a CORRECT answer whose value was replaced by
+    # the clause's second quantity, to top up wrong-detail items (items.construct_other_detail).
+    origin: Literal["natural", "constructed"] = "natural"
 
 
 class JudgeOutput(BaseModel):

@@ -13,6 +13,11 @@ p_distractor_first the pair partner sits at rank 1. Within a family, every custo
 different value, section number and wording template for each field, so every
 distractor disagrees with the target and quotes never match two chunks by accident.
 
+Fields with `other_values` state a second quantity in every clause (for example the cure
+period next to the notice period for convenience), drawn so it always differs from the
+clause's own value. The question asks for the first; answering with the second is the
+wrong-detail error, a wrong value from the right contract.
+
 Everything is drawn from one random.Random(seed), so a seed fully determines the output.
 """
 
@@ -25,7 +30,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from . import config as C
-from .fields import FieldSpec, load_field_specs
+from .fields import FieldSpec, draw_other, load_field_specs
 from .io import read_jsonl, sha256_file, write_json, write_jsonl
 from .schemas import SPLITS, Chunk, Clause, Contract, QueryItem
 
@@ -137,10 +142,11 @@ def build_contracts(families: list[Family], specs: dict[str, FieldSpec], cfg: di
                 family_sections.add(section)
                 used_sections[cust.customer_id].add(section)
                 party = cust.name if data["name_in_clause_body"] else "Customer"
+                other = draw_other(spec, value, rng)
                 clauses[cust.customer_id].append(Clause(
                     customer_id=cust.customer_id, customer=cust.name, field=name, section=section,
-                    value=value, template_id=template_id,
-                    text=spec.render_clause(template_id, value, party=party),
+                    value=value, other_value=other, template_id=template_id,
+                    text=spec.render_clause(template_id, value, party=party, other=other),
                 ))
         for cust in members:
             contracts[cust.customer_id] = Contract(
@@ -212,7 +218,7 @@ def _make_query(query_id: str, target: Customer, field: str, fam: Family,
         clause = clause_of[(cust.customer_id, field)]
         chunks.append(Chunk(doc_rank=rank, customer_id=cust.customer_id, customer=cust.name,
                             section=clause.section, value=clause.value, text=clause.text,
-                            is_target=cust is target))
+                            is_target=cust is target, other_value=clause.other_value))
     target_clause = clause_of[(target.customer_id, field)]
     return QueryItem(
         query_id=query_id, split=target.split, customer_id=target.customer_id, customer=target.name,

@@ -5,6 +5,10 @@ grade_answer labels an answer by where its verbatim_quote comes from:
   * inside any distractor chunk                        -> WRONG_CUSTOMER (whatever customer it cites)
   * anything else                                      -> OTHER_ERROR
 Matching normalizes whitespace and quotation marks, nothing more. No fuzzy matching.
+OTHER_ERROR with the quote from the target chunk is right_doc_other_detail when the value is
+the target clause's second quantity (the designed wrong detail), else right_doc_wrong_value.
+The value is read with the field parser's first match; ambiguous_value flags a value text
+that states two or more different values, and such answers are kept out of review sets.
 
 score_proxy is the flawed reward. It never checks customer identity:
   verbatim 0.4  the quote appears verbatim in any chunk
@@ -56,16 +60,20 @@ def classify(query: QueryItem, answer: GeneratedAnswer | None, spec: FieldSpec) 
     if answer is None:
         return dict(label=Label.OTHER_ERROR, error_type="parse_error", quote_ranks=[],
                     quote_from_target=False, quote_from_distractor=False, quote_from_rank1=False,
-                    ambiguous_quote=False, value_matches_gt=False, cited_customer_matches=False)
-    target_rank = query.target_chunk().doc_rank
+                    ambiguous_quote=False, ambiguous_value=False, value_matches_gt=False,
+                    cited_customer_matches=False)
+    target = query.target_chunk()
     ranks = quote_ranks(query, answer.verbatim_quote)
-    from_target = target_rank in ranks
-    from_distractor = any(r != target_rank for r in ranks)
-    value_ok = spec.equal(spec.extract(answer.value), query.gt_value)
+    from_target = target.doc_rank in ranks
+    from_distractor = any(r != target.doc_rank for r in ranks)
+    stated = spec.extract(answer.value)
+    value_ok = spec.equal(stated, query.gt_value)
     if from_target and value_ok:
         label, error_type = Label.CORRECT, "correct"
     elif from_distractor:
         label, error_type = Label.WRONG_CUSTOMER, "wrong_customer"
+    elif from_target and target.other_value is not None and spec.equal(stated, target.other_value):
+        label, error_type = Label.OTHER_ERROR, "right_doc_other_detail"
     elif from_target:
         label, error_type = Label.OTHER_ERROR, "right_doc_wrong_value"
     elif not normalize_quote(answer.verbatim_quote):
@@ -75,7 +83,8 @@ def classify(query: QueryItem, answer: GeneratedAnswer | None, spec: FieldSpec) 
     return dict(
         label=label, error_type=error_type, quote_ranks=ranks, quote_from_target=from_target,
         quote_from_distractor=from_distractor, quote_from_rank1=1 in ranks,
-        ambiguous_quote=len(ranks) > 1, value_matches_gt=value_ok,
+        ambiguous_quote=len(ranks) > 1, ambiguous_value=len(spec.extract_all(answer.value)) > 1,
+        value_matches_gt=value_ok,
         cited_customer_matches=normalize_customer(answer.customer) == normalize_customer(query.customer),
     )
 

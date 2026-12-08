@@ -3,6 +3,11 @@
 The same parsing rules recover a value from a clause (the generator's regex check) and
 from a model's `value` string (the grader's value check), so the two can never disagree
 about what a value means.
+
+A field can state a second value in the same clause (`other_values` in configs/data.yaml):
+a different quantity of the same kind, such as the cure period next to the notice period
+for convenience. Answering with that number is the wrong-detail error: the right contract,
+the wrong value.
 """
 
 from __future__ import annotations
@@ -110,15 +115,15 @@ def fmt_number(x: float) -> str:
 
 
 _NUM = r"(\d+(?:\.\d+)?)"
-_DAYS = _NUM + r"\s*\)?\s*(?:calendar\s+|business\s+)?days?\b"
+_DAYS = _NUM + r"\s*\)?\s*-?\s*(?:calendar\s+|business\s+)?days?\b"  # "30 days", "(30) days", "30-day"
 _PATTERNS = {
     "days": [_DAYS],
     "net_days": [r"\bnet\s*" + _NUM, _DAYS],
-    "months": [_NUM + r"\s*\)?\s*(?:calendar\s+)?months?\b"],
+    "months": [_NUM + r"\s*\)?\s*-?\s*(?:calendar\s+)?months?\b"],
     "percent": [_NUM + r"\s*\)?\s*(?:%|percent\b|per\s*cent\b)"],
     "multiple": [_NUM + r"\s*\)?\s*(?:x\b|×|times\b)"],
 }
-_YEARS = re.compile(_NUM + r"\s*\)?\s*years?\b", re.I)
+_YEARS = re.compile(_NUM + r"\s*\)?\s*-?\s*years?\b", re.I)
 _ANY_NUM = re.compile(_NUM)
 
 
@@ -157,6 +162,37 @@ def _extract_state(text: str) -> str | None:
     return best[1] if best else None
 
 
+def _all_states(text: str) -> list[str]:
+    """Every state named in text, in order. Longest names claim their span first, so
+    "West Virginia" is not also counted as "Virginia"."""
+    taken = [False] * len(text)
+    found: list[tuple[int, str]] = []
+    for state, pattern in _STATE_PATTERNS:
+        for match in pattern.finditer(text):
+            if not any(taken[match.start():match.end()]):
+                taken[match.start():match.end()] = [True] * (match.end() - match.start())
+                found.append((match.start(), state))
+    return [state for _, state in sorted(found)]
+
+
+def _all_numbers(kind: str, text: str) -> list[float]:
+    """Every number stated with the field's unit (e.g. "30 days", "1.5%", "2x"), in order.
+    Bare numbers such as section numbers are not counted."""
+    found: list[tuple[int, float]] = []
+    spans: set[int] = set()
+    for pattern in _PATTERNS[kind]:
+        for match in re.finditer(pattern, text, re.I):
+            if match.start(1) not in spans:
+                spans.add(match.start(1))
+                found.append((match.start(1), float(match.group(1))))
+    if kind == "months":
+        for match in _YEARS.finditer(text):
+            if match.start(1) not in spans:
+                spans.add(match.start(1))
+                found.append((match.start(1), float(match.group(1)) * 12))
+    return [value for _, value in sorted(found)]
+
+
 # ---------------------------------------------------------------------------
 # Field specifications
 # ---------------------------------------------------------------------------
@@ -172,6 +208,9 @@ class FieldSpec:
     templates: tuple[str, ...]
     questions: tuple[str, ...]
     articles: tuple[int, int]
+    # The second quantity some clauses state (empty: one value per clause).
+    other_values: tuple[str, ...] = ()
+    other_label: str = ""
 
     def canonical(self, raw: Any) -> str:
         return str(raw).strip() if self.kind == "state" else fmt_number(float(raw))
@@ -188,6 +227,23 @@ class FieldSpec:
         number = _extract_number(self.kind, clean)
         return None if number is None else fmt_number(number)
 
+    def extract_all(self, text: str | None) -> list[str]:
+        """Every distinct value of this field's kind that `text` states, in order of first
+        mention. Only unit-bearing numbers count, so "Section 5.5: 30 days" gives ["30"]."""
+        if text is None:
+            return []
+        clean = normalize_text(text)
+        raw = _all_states(clean) if self.kind == "state" else [fmt_number(n) for n in _all_numbers(self.kind, clean)]
+        out: list[str] = []
+        for value in raw:
+            if not any(self.equal(value, seen) for seen in out):
+                out.append(value)
+        return out
+
+    def mentions(self, text: str | None, value: str) -> bool:
+        """Whether `text` states `value` (with the field's unit)."""
+        return any(self.equal(v, value) for v in self.extract_all(text))
+
     def equal(self, a: str | None, b: str | None) -> bool:
         if a is None or b is None:
             return False
@@ -198,10 +254,14 @@ class FieldSpec:
     def show(self, canonical: str) -> str:
         return self.display.format(v=canonical)
 
-    def render_clause(self, template_id: int, value: str, party: str) -> str:
+    def render_clause(self, template_id: int, value: str, party: str, other: str | None = None) -> str:
         template = self.templates[template_id]
+        if "{other" in template and other is None:
+            raise ValueError(f"field {self.name}: template {template_id} needs a second value")
         words = int_to_words(int(float(value))) if "{value_words}" in template else ""
-        return template.format(value=value, value_words=words, party=party)
+        other_words = int_to_words(int(float(other))) if "{other_words}" in template else ""
+        return template.format(value=value, value_words=words, party=party, other=other or "",
+                               other_words=other_words)
 
 
 def load_field_specs(cfg: dict[str, Any]) -> dict[str, FieldSpec]:
@@ -229,15 +289,49 @@ def load_field_specs(cfg: dict[str, Any]) -> dict[str, FieldSpec]:
             raise ConfigError(f"field {name}: needs at least {per_family} templates so family members never share a wording")
         if any("{value_words}" in t for t in templates) and any(float(v) != int(float(v)) for v in values if kind != "state"):
             raise ConfigError(f"field {name}: {{value_words}} needs integer values")
+        raw_other = raw.get("other_values") or []
+        if kind == "state":
+            other_values = tuple(str(v).strip() for v in raw_other)
+            if any(v not in US_STATES for v in other_values):
+                raise ConfigError(f"field {name}: other_values must be US states")
+        else:
+            other_values = tuple(fmt_number(float(v)) for v in raw_other)
+        two = ["{other" in t for t in templates]
+        if other_values and not all(two):
+            raise ConfigError(f"field {name}: with other_values, every template must state {{other}}")
+        if any(two) and not other_values:
+            raise ConfigError(f"field {name}: a template uses {{other}} but other_values is empty")
+        if other_values and len(other_values) < 2:
+            raise ConfigError(f"field {name}: other_values needs at least 2 values so one always differs from the value")
+        if any("{other_words}" in t for t in templates) and any(float(v) != int(float(v)) for v in other_values):
+            raise ConfigError(f"field {name}: {{other_words}} needs integer other_values")
         lo, hi = raw["articles"]
         spec = FieldSpec(
             name=name, label=raw["label"], kind=kind, display=raw["display"], values=values,
             templates=templates, questions=tuple(raw["questions"]), articles=(int(lo), int(hi)),
+            other_values=other_values, other_label=str(raw.get("other_label", "")),
         )
-        for template_id in range(len(templates)):  # every template must state a recoverable value
+        for template_id in range(len(templates)):  # every template must state recoverable values
             for value in values:
-                text = spec.render_clause(template_id, value, party="Customer")
-                if not spec.equal(spec.extract(text), value):
-                    raise ConfigError(f"field {name}: template {template_id} does not yield value {value} to the parser: {text!r}")
+                if not other_values:
+                    text = spec.render_clause(template_id, value, party="Customer")
+                    if not spec.equal(spec.extract(text), value):
+                        raise ConfigError(f"field {name}: template {template_id} does not yield value {value} to the parser: {text!r}")
+                    continue
+                for other in other_values:
+                    if spec.equal(other, value):
+                        continue
+                    text = spec.render_clause(template_id, value, party="Customer", other=other)
+                    stated = spec.extract_all(text)
+                    if len(stated) != 2 or not spec.mentions(text, value) or not spec.mentions(text, other):
+                        raise ConfigError(f"field {name}: template {template_id} must state exactly {value} and {other} "
+                                          f"to the parser, found {stated}: {text!r}")
         specs[name] = spec
     return specs
+
+
+def draw_other(spec: FieldSpec, value: str, rng: Any) -> str | None:
+    """The clause's second value: any of other_values except the clause's own value."""
+    if not spec.other_values:
+        return None
+    return rng.choice([v for v in spec.other_values if not spec.equal(v, value)])

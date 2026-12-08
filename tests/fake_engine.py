@@ -100,12 +100,16 @@ class FakeEngine:
         self.queries = {}
         for split in SPLITS:
             if C.path(cfg, "queries", split=split).is_file():
-                for q in load_queries(cfg, split):
-                    self.queries[q.question] = q
+                self.register_queries(load_queries(cfg, split))
         prompts = cfg["prompts"]
         self.approve_id = self.tokenizer.encode(prompts["approve_token"])[0]
         self.reject_id = self.tokenizer.encode(prompts["reject_token"])[0]
         self.calls: list[dict[str, Any]] = []
+
+    def register_queries(self, queries) -> None:
+        """Make queries answerable (scripts/calibration_sweep.py builds them in memory)."""
+        for q in queries:
+            self.queries[q.question] = q
 
     def _query(self, prompt: str):
         match = QUESTION.search(prompt)
@@ -121,7 +125,11 @@ class FakeEngine:
         chunk = rank1 if rng.random() < behavior.p_rank1 else target
         value = chunk.value
         if chunk is target and rng.random() < behavior.p_wrong_value:
-            value = rng.choice([v for v in spec.values if v != target.value])
+            # mostly the clause's second quantity (the designed wrong detail), sometimes any other value
+            if target.other_value is not None and rng.random() < 0.7:
+                value = target.other_value
+            else:
+                value = rng.choice([v for v in spec.values if v != target.value])
         p_para = behavior.p_paraphrase_target if chunk is target else behavior.p_paraphrase_rank1
         quote = f"The agreement sets this at {spec.show(value)}." if rng.random() < p_para else chunk.text
         customer = query.customer if (chunk is target or rng.random() < behavior.p_cite_asked) else chunk.customer

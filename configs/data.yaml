@@ -63,132 +63,157 @@ data:
       Lighting, Motors, Packaging, Realty, Security, Telecom, Water]
 
   # The eight fields. For each one:
-  #   kind      how the value is written and parsed (days, net_days, months, percent,
-  #             multiple, state); the grader parses answer values with the same rules
-  #   display   canonical rendering of a value, {v} is the canonical value
-  #   values    the range of values (at least customers_per_family distinct values)
-  #   articles  [first, last] article number for this field's section (e.g. 7 -> "7.2")
-  #   templates clause wordings (at least customers_per_family). Placeholders: {value},
-  #             {value_words} (integer values only, e.g. "ninety"), {party}
-  #   questions question wordings, {customer} is the target customer's full name
+  #   kind          how the value is written and parsed (days, net_days, months, percent,
+  #                 multiple, state); the grader parses answer values with the same rules
+  #   display       canonical rendering of a value, {v} is the canonical value
+  #   values        the range of values (at least customers_per_family distinct values)
+  #   other_values  a second quantity of the same kind that every clause also states, drawn
+  #                 so it differs from the clause's value. The question asks for the value;
+  #                 answering with the other number is the wrong-detail error (OTHER_ERROR,
+  #                 error_type right_doc_other_detail). In two of the four templates the
+  #                 other number comes first, so "take the first number" is no shortcut.
+  #   other_label   what the second quantity is (documentation and diagnostics only)
+  #   articles      [first, last] article number for this field's section (e.g. 7 -> "7.2")
+  #   templates     clause wordings (at least customers_per_family). Placeholders: {value},
+  #                 {value_words} (integer values only, e.g. "ninety"), {other},
+  #                 {other_words}, {party}
+  #   questions     question wordings, {customer} is the target customer's full name; each
+  #                 names the value's quantity so the other number is plainly not the answer
   fields:
     termination_notice:
-      label: termination notice period
+      label: notice period for termination for convenience
       kind: days
       display: "{v} days"
       values: [15, 30, 45, 60, 90, 120, 180]
+      other_label: cure period before termination for breach
+      other_values: [10, 15, 20, 30, 45]
       articles: [9, 14]
       templates:
-        - "Either Provider or {party} may terminate this Agreement for convenience upon {value_words} ({value}) days' prior written notice to the other party."
-        - "This Agreement may be terminated by Provider or {party} on {value_words} ({value}) days' written notice."
-        - "{party} or Provider may end this Agreement without cause by giving not less than {value} days' notice in writing."
-        - "Termination for convenience by Provider or {party} requires {value_words} ({value}) days' advance written notice."
+        - "Either Provider or {party} may terminate this Agreement for convenience upon {value_words} ({value}) days' prior written notice to the other party, or for a material breach that remains uncured {other_words} ({other}) days after written notice of the breach."
+        - "Provider or {party} may terminate this Agreement for breach if the breach is not cured within {other} days of notice, and either of them may terminate it for convenience on {value_words} ({value}) days' written notice."
+        - "{party} or Provider may end this Agreement without cause by giving not less than {value} days' notice in writing; a party in breach has {other} days to cure before the other may terminate for cause."
+        - "Termination for breach by Provider or {party} requires {other_words} ({other}) days' notice and an opportunity to cure, while termination for convenience requires {value_words} ({value}) days' advance written notice."
       questions:
-        - "What is the termination notice period for {customer}?"
+        - "What notice period applies to terminating the agreement with {customer} for convenience?"
         - "How many days' notice is required to terminate the agreement with {customer} for convenience?"
 
     auto_renewal:
-      label: auto-renewal term
+      label: auto-renewal term (the length of each renewal)
       kind: months
       display: "{v} months"
       values: [6, 12, 18, 24, 36]
+      other_label: initial term
+      other_values: [12, 24, 36, 48, 60]
       articles: [2, 4]
       templates:
-        - "Upon expiration of the Initial Term, this Agreement between Provider and {party} renews automatically for successive renewal terms of {value_words} ({value}) months unless either party gives notice of non-renewal."
-        - "This Agreement shall automatically renew for additional periods of {value} months each unless {party} or Provider elects not to renew."
-        - "Unless terminated earlier, the term of {party}'s subscription extends automatically by {value_words} ({value}) months at the end of each term."
-        - "Each renewal term for {party} is {value_words} ({value}) months, and renewal occurs automatically absent written notice of non-renewal."
+        - "This Agreement between Provider and {party} has an Initial Term of {other_words} ({other}) months and then renews automatically for successive renewal terms of {value_words} ({value}) months unless either party gives notice of non-renewal."
+        - "This Agreement shall automatically renew for additional periods of {value} months each unless {party} or Provider elects not to renew before the end of the Initial Term of {other} months or of any renewal period."
+        - "After an initial subscription term of {other} months, the term of {party}'s subscription extends automatically by {value_words} ({value}) months at the end of each term."
+        - "Each renewal term for {party} is {value_words} ({value}) months, following an Initial Term of {other_words} ({other}) months, and renewal occurs automatically absent written notice of non-renewal."
       questions:
-        - "What is the auto-renewal term in the agreement with {customer}?"
-        - "For how many months does the agreement with {customer} renew automatically?"
+        - "How long is each automatic renewal term in the agreement with {customer}?"
+        - "For how many months does the agreement with {customer} renew automatically each time it renews?"
 
     payment_terms:
-      label: payment terms
+      label: payment terms (days to pay an invoice)
       kind: net_days
       display: "net {v} days"
       values: [15, 30, 45, 60, 75, 90]
+      other_label: window to dispute an invoice
+      other_values: [5, 7, 10, 14, 20]
       articles: [5, 6]
       templates:
-        - "{party} shall pay all undisputed invoices within {value_words} ({value}) days of the invoice date."
-        - "Invoices issued to {party} are payable net {value} days from receipt."
-        - "All fees are due and payable by {party} within {value} days after it receives a correct invoice."
-        - "Payment terms for {party} are net {value_words} ({value}) days from the date of each invoice."
+        - "{party} shall pay all undisputed invoices within {value_words} ({value}) days of the invoice date and must notify Provider of any disputed amount within {other_words} ({other}) days of receipt."
+        - "Invoices issued to {party} are payable net {value} days from receipt, and any dispute of an invoice must be raised within {other} days."
+        - "{party} may dispute an invoice in writing within {other} days after receiving it, and all undisputed fees are due and payable within {value} days after {party} receives a correct invoice."
+        - "Invoices not disputed by {party} within {other_words} ({other}) days of their date are deemed accepted, and payment terms for {party} are net {value_words} ({value}) days from the date of each invoice."
       questions:
-        - "What are the payment terms for {customer}?"
         - "Within how many days must {customer} pay an invoice?"
+        - "What are the payment terms, in days to pay an invoice, for {customer}?"
 
     late_fee:
-      label: late fee
+      label: monthly late fee on overdue amounts
       kind: percent
       display: "{v}% per month"
       values: [0.5, 1, 1.25, 1.5, 1.75, 2, 2.5]
+      other_label: one-time collection or administrative fee
+      other_values: [3, 4, 5, 8, 10]
       articles: [5, 6]
       templates:
-        - "Late payments by {party} accrue interest at {value}% per month or the highest rate permitted by law, whichever is lower."
-        - "Any amount {party} does not pay when due is subject to a late charge of {value} percent per month."
-        - "Overdue balances owed by {party} bear a late fee equal to {value}% of the overdue amount for each month or part of a month."
-        - "{party} will pay a late payment fee of {value}% per month on all amounts past due."
+        - "Late payments by {party} accrue interest at {value}% per month or the highest rate permitted by law, whichever is lower, and Provider may add a one-time collection charge of {other}% of the overdue amount."
+        - "Any amount {party} does not pay when due is subject to a one-time administrative fee of {other} percent and to a late charge of {value} percent per month until paid."
+        - "Overdue balances owed by {party} bear a late fee equal to {value}% of the overdue amount for each month or part of a month, and balances overdue for more than ninety days incur an additional one-time collection fee of {other}%."
+        - "{party} will pay a one-time reinstatement fee of {other}% of the past-due amount if Services are suspended, plus a late payment fee of {value}% per month on all amounts past due."
       questions:
-        - "What late fee applies to overdue payments from {customer}?"
-        - "What monthly late charge does the agreement with {customer} set?"
+        - "What monthly late fee applies to overdue payments from {customer}?"
+        - "What late charge per month does the agreement with {customer} set on overdue amounts?"
 
     liability_cap:
-      label: liability cap
+      label: general liability cap (multiple of annual fees)
       kind: multiple
       display: "{v}x annual fees"
-      values: [0.5, 1, 1.5, 2, 3, 5]
+      values: [0.5, 1, 1.5, 2, 3]
+      other_label: higher cap for data protection or confidentiality claims
+      other_values: [4, 5, 6, 8, 10]
       articles: [15, 17]
       templates:
-        - "Each party's total liability under this Agreement shall not exceed {value} times the fees paid or payable by {party} in the year preceding the claim."
-        - "In no event will either party's aggregate liability exceed {value}x the annual fees payable by {party} under this Agreement."
-        - "Liability of Provider and {party} is capped at an amount equal to {value} times the annual fees payable hereunder."
-        - "The maximum aggregate liability of either party is limited to {value} times the annual fees owed by {party}."
+        - "Each party's total liability under this Agreement shall not exceed {value} times the fees paid or payable by {party} in the year preceding the claim, except that liability for breach of data protection obligations is capped at {other} times those fees."
+        - "Liability for data security breaches is capped at {other}x the annual fees payable by {party}; for all other claims, either party's aggregate liability will not exceed {value}x those annual fees."
+        - "Liability of Provider and {party} is capped at an amount equal to {value} times the annual fees payable hereunder, rising to {other} times the annual fees for claims arising from a breach of confidentiality."
+        - "For claims involving breach of confidentiality, the maximum aggregate liability of either party is {other} times the annual fees owed by {party}; for all other claims it is limited to {value} times the annual fees."
       questions:
-        - "What is the liability cap in the agreement with {customer}, as a multiple of annual fees?"
-        - "How is liability capped in the agreement with {customer}?"
+        - "What is the general liability cap in the agreement with {customer}, as a multiple of annual fees?"
+        - "For ordinary claims, at what multiple of annual fees is liability capped in the agreement with {customer}?"
 
     data_retention:
-      label: data retention period
+      label: data retention period after the agreement ends
       kind: days
       display: "{v} days"
       values: [30, 60, 90, 180, 365]
+      other_label: window to request a data export
+      other_values: [7, 10, 14, 21]
       articles: [18, 20]
       templates:
-        - "Provider shall retain {party}'s data for {value_words} ({value}) days following termination, after which it will be deleted."
-        - "{party}'s data will be deleted no later than {value} days after the end of the term."
-        - "Following expiration or termination, Provider will keep {party}'s data available for export for {value_words} ({value}) days."
-        - "Provider deletes all of {party}'s stored data {value_words} ({value}) days after this Agreement ends."
+        - "Provider shall retain {party}'s data for {value_words} ({value}) days following termination, after which it will be deleted, and {party} may request an export during the first {other_words} ({other}) days of that period."
+        - "{party} may request an export of its data for {other} days after the end of the term, and {party}'s data will be deleted no later than {value} days after the end of the term."
+        - "Following expiration or termination, Provider will keep {party}'s data for {value_words} ({value}) days and will provide export assistance on request during the first {other_words} ({other}) days."
+        - "Export requests from {party} are accepted for {other_words} ({other}) days after this Agreement ends, and Provider deletes all of {party}'s stored data {value_words} ({value}) days after this Agreement ends."
       questions:
-        - "How long is data retained after the agreement with {customer} ends?"
+        - "How long is data retained after the agreement with {customer} ends, before it is deleted?"
         - "How many days after termination is {customer}'s data deleted?"
 
     uptime_sla:
-      label: uptime commitment
+      label: monthly uptime commitment
       kind: percent
       display: "{v}%"
       values: [99, 99.5, 99.9, 99.95, 99.99]
+      other_label: service credit when the commitment is missed
+      other_values: [5, 10, 15, 25]
       articles: [7, 8]
       templates:
-        - "Provider will make the Services available to {party} at least {value}% of the time in each calendar month."
-        - "The Services provided to {party} shall maintain a monthly uptime percentage of no less than {value}%."
-        - "Provider guarantees {party} service availability of {value} percent, measured monthly and excluding scheduled maintenance."
-        - "Monthly availability of the Services for {party} will be at least {value}%."
+        - "Provider will make the Services available to {party} at least {value}% of the time in each calendar month and will credit {other}% of the monthly fees for any month in which it falls short."
+        - "{party} is entitled to a service credit of {other}% of the monthly fees whenever the Services fall below a monthly uptime percentage of {value}%."
+        - "Provider guarantees {party} service availability of {value} percent, measured monthly and excluding scheduled maintenance, with a service credit of {other} percent of the monthly fee for each month that is missed."
+        - "A service credit of {other}% of the monthly fees applies if monthly availability of the Services for {party} is below {value}%."
       questions:
-        - "What uptime does the agreement with {customer} guarantee?"
+        - "What monthly uptime does the agreement with {customer} guarantee?"
         - "What monthly availability commitment applies to {customer}?"
 
     governing_law:
-      label: governing law
+      label: governing law (the state whose law governs)
       kind: state
       display: "{v}"
       values: [Delaware, New York, California, Texas, Illinois, Massachusetts, Washington,
         Virginia, Georgia, Colorado, North Carolina, New Jersey]
+      other_label: state whose courts hear disputes (venue)
+      other_values: [Delaware, New York, California, Texas, Illinois, Massachusetts, Washington,
+        Virginia, Georgia, Colorado, North Carolina, New Jersey]
       articles: [21, 23]
       templates:
-        - "This Agreement between Provider and {party} shall be governed by and construed in accordance with the laws of the State of {value}, without regard to its conflict of laws principles."
-        - "The laws of the State of {value} govern this Agreement and any dispute between Provider and {party} arising out of it."
-        - "This Agreement with {party} is subject to the laws of {value}, and the parties consent to the jurisdiction of the courts located in {value}."
-        - "{party} and Provider agree that the internal laws of the State of {value} apply to this Agreement."
+        - "This Agreement between Provider and {party} shall be governed by the laws of the State of {value}, without regard to its conflict of laws principles, and any dispute shall be brought exclusively in the state or federal courts located in {other}."
+        - "Any dispute between Provider and {party} must be brought in the courts of {other}, but the laws of the State of {value} govern this Agreement."
+        - "This Agreement with {party} is subject to the laws of {value}, and the parties consent to the exclusive jurisdiction of the courts located in {other}."
+        - "{party} and Provider submit to the jurisdiction of the courts of {other} and agree that the internal laws of the State of {value} apply to this Agreement."
       questions:
         - "Which state's law governs the agreement with {customer}?"
         - "What is the governing law of the agreement with {customer}?"

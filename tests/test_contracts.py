@@ -81,14 +81,29 @@ def test_every_distractor_differs_and_partner_is_always_present(generated):
             assert [c.doc_rank for c in q.chunks] == list(range(1, len(q.chunks) + 1))
 
 
-def test_parser_recovers_target_value_from_every_chunk(generated, specs):
+def test_parser_finds_both_values_in_every_chunk(generated, specs):
+    """Every clause states its value and its second quantity, and nothing else of that kind."""
     _, queries = generated
     for split in SPLITS:
         for q in queries[split]:
             spec = specs[q.field]
             for chunk in q.chunks:
-                assert spec.equal(spec.extract(chunk.text), chunk.value), (q.query_id, chunk.text)
-            assert spec.extract(q.target_chunk().text) == q.gt_value
+                assert chunk.other_value is not None and not spec.equal(chunk.other_value, chunk.value), q.query_id
+                stated = spec.extract_all(chunk.text)
+                assert len(stated) == 2, (q.query_id, chunk.text)
+                assert spec.mentions(chunk.text, chunk.value) and spec.mentions(chunk.text, chunk.other_value)
+            assert q.target_chunk().value == q.gt_value
+
+
+def test_other_value_comes_first_in_some_clauses(generated, specs):
+    """The answer is not always the first number in the clause."""
+    contracts, _ = generated
+    first = {True: 0, False: 0}
+    for c in contracts.values():
+        for cl in c.clauses:
+            stated = specs[cl.field].extract_all(cl.text)
+            first[specs[cl.field].equal(stated[0], cl.value)] += 1
+    assert first[True] > 0.3 * sum(first.values()) and first[False] > 0.3 * sum(first.values())
 
 
 def test_chunk_header_format(generated):
