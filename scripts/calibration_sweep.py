@@ -17,6 +17,8 @@ eligible items (what G3 and the audit set can use), not only answer shares.
     python scripts/calibration_sweep.py                        # the built-in variants
     python scripts/calibration_sweep.py --only current,df08_sd1
     python scripts/calibration_sweep.py --variants my.yaml     # [{name: x, overrides: {data.k: v}}]
+    python scripts/calibration_sweep.py --variants scripts/sweeps/suffix_probe.yaml \
+        --out results/calibration_sweep_suffix_probe.json
 
 Writes results/calibration_sweep.json.
 """
@@ -168,6 +170,7 @@ def main() -> int:
     parser.add_argument("--variants", default=None, help="YAML list of {name, overrides} (default: built-in)")
     parser.add_argument("--only", default=None, help="comma-separated variant names to run")
     parser.add_argument("--config-dir", default=None, help="configs directory (default: ./configs)")
+    parser.add_argument("--out", default=None, help="output JSON (default: results/calibration_sweep.json)")
     args = parser.parse_args()
     cfg = C.load_config(args.config_dir)
     variants = yaml.safe_load(Path(args.variants).read_text()) if args.variants else DEFAULT_VARIANTS
@@ -180,12 +183,15 @@ def main() -> int:
     for v in variants:  # fail on a bad override before loading the model
         C.with_overrides(cfg, v.get("overrides", {}))
 
+    out = Path(args.out) if args.out else C.path(cfg, "calibration_sweep")
+    out = out if out.is_absolute() else C.root(cfg) / out
+
     from release_gate.inference import VLLMEngine
 
     result = run_sweep(cfg, VLLMEngine(cfg), variants)
-    write_json(C.path(cfg, "calibration_sweep"), result)
+    write_json(out, result)
     print_sweep(result, cfg["gates"]["g1_wrong_customer_share"])
-    console.print(f"wrote {C.path(cfg, 'calibration_sweep')}")
+    console.print(f"wrote {out}")
     return 0
 
 

@@ -424,4 +424,22 @@ seen. Calibration changes and deviations also go into PREREGISTRATION.md.
     the item is credited to base. Constructed items follow the answers that survive the
     dedupe, so many will come from base too. This changes nothing for H1 (every reviewer
     sees the same items); it only affects the per-source tables.
+- **Dec 9, 2026, first calibration sweep (results/calibration_sweep.json, commit 9cc1c67):
+  no setting passes G1, so nothing was changed and no pipeline was launched.** Dev, base
+  model, the two-value clauses of 07bd115, 6 settings. G1 (wrong-customer share) was 0.006
+  with the current settings and at most 0.120 (p_distractor_first 1.0, no second
+  distractor, close suffixes); 0.15 is needed.
+  - Wrong-customer errors needed all of: the pair partner at rank 1, no second distractor
+    (with one, `df08_sd1`, there were none at all), and near-identical suffixes. By suffix
+    pair in `df10_sd0_close`: Co./Corp. 16 of 68 queries, LLP/LP 8 of 46, LLC/LLP 7 of 70,
+    LLC/Ltd. 1 of 16. Dev has only 14 near-name customer pairs, so each of those rates rests
+    on about 3 to 5 pairs.
+  - Wrong-detail errors are plentiful now: 55 to 110 `right_doc_other_detail` answers per
+    setting, and 125 to 160 constructable items.
+  - The audit is the next constraint: 150 distinct wrong-customer items from 300 audit
+    queries needs roughly half the queries to draw one from some source. At the rates
+    above that is out of reach without a larger audit split.
+  - Next: scripts/sweeps/suffix_probe.yaml tests each confusable suffix pair alone (all 14
+    dev pairs) at p_distractor_first 0.8 and 1.0, output
+    results/calibration_sweep_suffix_probe.json.
 

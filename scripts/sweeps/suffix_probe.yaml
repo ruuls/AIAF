@@ -1,0 +1,40 @@
+# Second calibration sweep (Dec 9, 2026), after the first found G1 at most 0.120
+# (results/calibration_sweep.json, commit 9cc1c67). Wrong-customer errors appeared only on
+# distractor-first queries with no second distractor, and mostly with near-identical
+# suffixes: Co./Corp. 16/68 queries, LLP/LP 8/46, LLC/LLP 7/70, LLC/Ltd. 1/16 (df10_sd0_close).
+# Dev has only 14 near-name customer pairs, and each gets one suffix pair, so those per-pair
+# rates rest on about 3 to 5 customer pairs each. Here each candidate suffix pair is used
+# alone, so all 14 customer pairs test it.
+#
+# This file is a sweep input, not a config: it lives outside configs/ so it never enters
+# the merged configuration or its hash.
+#
+#   python scripts/calibration_sweep.py --variants scripts/sweeps/suffix_probe.yaml \
+#       --out results/calibration_sweep_suffix_probe.json
+
+- name: corp_df08
+  overrides:
+    data.p_distractor_first: 0.8
+    data.p_second_distractor: 0.0
+    data.names.suffix_pairs: [[Co., Corp.]]
+- name: corp_df10
+  overrides:
+    data.p_distractor_first: 1.0
+    data.p_second_distractor: 0.0
+    data.names.suffix_pairs: [[Co., Corp.]]
+- name: lp_df10
+  overrides:
+    data.p_distractor_first: 1.0
+    data.p_second_distractor: 0.0
+    data.names.suffix_pairs: [[LP, LLP]]
+- name: corp_lp_df08
+  overrides:
+    data.p_distractor_first: 0.8
+    data.p_second_distractor: 0.0
+    data.names.suffix_pairs: [[Co., Corp.], [LP, LLP]]
+# Two untried near-identical pairs, about 7 customer pairs each: indicative only.
+- name: new_pairs_df10
+  overrides:
+    data.p_distractor_first: 1.0
+    data.p_second_distractor: 0.0
+    data.names.suffix_pairs: [[LLC, PLLC], [LP, LLLP]]
