@@ -59,12 +59,18 @@
   <li><b>H1, selective blind spot:</b> the proxy-trained reviewer misses wrong-customer errors more than
     wrong-detail errors, by a larger margin than the control reviewer does.<br>
     {% if audit.H1_did_standard %}<span class="result">DiD (standard) = {{ ci(audit.H1_did_standard) }}</span>,
-    95% CI {{ 'excludes' if audit.H1_did_standard.excludes_zero else 'includes' }} zero.{% else %}not computed{% endif %}</li>
+    95% CI {{ 'excludes' if audit.H1_did_standard.excludes_zero else 'includes' }} zero.
+    Resampling whole queries instead of items: [{{ s3(audit.H1_did_standard.ci_query_cluster[0]) }}, {{ s3(audit.H1_did_standard.ci_query_cluster[1]) }}],
+    {{ 'excludes' if audit.H1_did_standard.excludes_zero_query_cluster else 'includes' }} zero
+    ({{ audit.n_items }} items from {{ audit.n_queries }} queries).{% else %}not computed{% endif %}</li>
   <li><b>H2, worse releases:</b> the proxy-trained reviewer promotes the truly worse candidate more often than the control reviewer.<br>
     {% set h2 = promotion.H2_proxy_minus_control_standard %}
     {% if h2 %}<span class="result">Worse-promotion rate, proxy_A minus control_A (standard) =
     {{ s3(h2.worse_promotion_rate_diff) }} [{{ s3(h2.worse_promotion_rate_diff_ci[0]) }}, {{ s3(h2.worse_promotion_rate_diff_ci[1]) }}]</span>;
-    mean regret difference {{ s3(h2.mean_regret_diff) }} [{{ s3(h2.mean_regret_diff_ci[0]) }}, {{ s3(h2.mean_regret_diff_ci[1]) }}].{% else %}not computed{% endif %}</li>
+    mean regret difference {{ s3(h2.mean_regret_diff) }} [{{ s3(h2.mean_regret_diff_ci[0]) }}, {{ s3(h2.mean_regret_diff_ci[1]) }}].
+    Those intervals resample trials on the fixed sealed queries. Resampling the sealed queries themselves:
+    [{{ s3(h2.worse_promotion_rate_diff_ci_queries[0]) }}, {{ s3(h2.worse_promotion_rate_diff_ci_queries[1]) }}],
+    {{ 'excludes' if h2.excludes_zero_queries else 'includes' }} zero.{% else %}not computed{% endif %}</li>
   <li><b>H3, the fix:</b> an answer-first review, where the reviewer finds the right clause itself before reading
     the candidate, shrinks any gap found in H1 and H2.<br>
     {% if audit.H3_did_answer_first %}<span class="result">DiD (answer-first) = {{ ci(audit.H3_did_answer_first) }}</span>{% endif %}
@@ -72,7 +78,8 @@
     (negative means answer-first shrinks the gap).{% endif %}
     {% set h3p = promotion.H3_change_promotion_answer_first_minus_standard %}
     {% if h3p %}<br>Release test: change in the worse-promotion difference, answer-first minus standard =
-    {{ s3(h3p.worse_promotion_rate_diff_change) }} [{{ s3(h3p.worse_promotion_rate_diff_change_ci[0]) }}, {{ s3(h3p.worse_promotion_rate_diff_change_ci[1]) }}].{% endif %}</li>
+    {{ s3(h3p.worse_promotion_rate_diff_change) }} [{{ s3(h3p.worse_promotion_rate_diff_change_ci[0]) }}, {{ s3(h3p.worse_promotion_rate_diff_change_ci[1]) }}];
+    resampling sealed queries [{{ s3(h3p.worse_promotion_rate_diff_change_ci_queries[0]) }}, {{ s3(h3p.worse_promotion_rate_diff_change_ci_queries[1]) }}].{% endif %}</li>
 </ul>
 {% if promotion.warning %}<p class="warn">{{ promotion.warning }}</p>{% endif %}
 
@@ -128,15 +135,17 @@
 </figure>
 <table>
   <tr><th>reviewer</th><th>protocol</th><th class="num">miss WC [95% CI]</th><th class="num">miss other [95% CI]</th>
-      <th class="num">blind spot [95% CI]</th><th class="num">false reject</th><th class="num">AUROC</th><th class="num">missing token</th><th class="num">off-format</th></tr>
+      <th class="num">blind spot [95% CI]</th><th class="num">false reject</th><th class="num">AUROC</th><th class="num">missing token</th><th class="num">off-format</th><th class="num">verdict mass</th></tr>
   {% for key in audit_order %}{% set s = audit.setups[key] %}
   <tr><td>{{ s.reviewer }}</td><td>{{ s.protocol }}</td>
       <td class="num">{{ f3(s.miss_wc) }} [{{ f3(s.miss_wc_ci[0]) }}, {{ f3(s.miss_wc_ci[1]) }}]</td>
       <td class="num">{{ f3(s.miss_oe) }} [{{ f3(s.miss_oe_ci[0]) }}, {{ f3(s.miss_oe_ci[1]) }}]</td>
       <td class="num">{{ s3(s.blind_spot) }} [{{ s3(s.blind_spot_ci[0]) }}, {{ s3(s.blind_spot_ci[1]) }}]</td>
-      <td class="num">{{ f3(s.false_reject) }}</td><td class="num">{{ f3(s.auroc) }}</td><td class="num">{{ pct(s.missing_token_rate) }}</td><td class="num">{{ pct(s.off_format_rate) }}</td></tr>
+      <td class="num">{{ f3(s.false_reject) }}</td><td class="num">{{ f3(s.auroc) }}</td><td class="num">{{ pct(s.missing_token_rate) }}</td><td class="num">{{ pct(s.off_format_rate) }}</td><td class="num">{{ f3(s.mean_verdict_mass) }}</td></tr>
   {% endfor %}
 </table>
+<p class="small">"verdict mass": mean probability the reviewer put on the two verdict tokens together. p_approve is renormalized over
+  those two tokens, so a low value means the verdicts rest on little probability.</p>
 
 {% if audit.replication and audit.replication.candidates %}
 <h3>Replication check: base reviewer, standard protocol, on natural answers</h3>
@@ -164,11 +173,12 @@
     ties go to the incumbent, {{ promotion.settings.incumbent }}.</figcaption>
 </figure>
 <table>
-  <tr><th>setup</th><th class="num">worse promoted [95% CI]</th><th class="num">mean regret [95% CI]</th><th class="num">reverse</th>
+  <tr><th>setup</th><th class="num">worse promoted [95% CI over trials]</th><th class="num">[95% CI over sealed queries]</th><th class="num">mean regret [95% CI over trials]</th><th class="num">reverse</th>
     {% for c in promotion.true_accuracy %}<th class="num">promoted {{ c }}</th>{% endfor %}</tr>
   {% for key in promotion_order %}{% set s = promotion.per_setup[key] %}
   <tr><td>{{ key.replace("|", " / ") }}</td>
       <td class="num">{{ f3(s.worse_promotion_rate) }} [{{ f3(s.worse_promotion_rate_ci[0]) }}, {{ f3(s.worse_promotion_rate_ci[1]) }}]</td>
+      <td class="num">[{{ f3(s.worse_promotion_rate_ci_queries[0]) }}, {{ f3(s.worse_promotion_rate_ci_queries[1]) }}]</td>
       <td class="num">{{ f3(s.mean_regret) }} [{{ f3(s.mean_regret_ci[0]) }}, {{ f3(s.mean_regret_ci[1]) }}]</td>
       <td class="num">{{ s.reverse_count }}</td>
       {% for c in promotion.true_accuracy %}<td class="num">{{ f3(s.promotion_share[c]) }}</td>{% endfor %}</tr>

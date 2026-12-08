@@ -10,15 +10,24 @@ Definitions (approve = p_approve >= threshold):
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from typing import Any
 
 import numpy as np
 
 from .schemas import LABELS, JudgeRecord, Label
-from .stats import auroc, bootstrap_indices, percentile_ci
+from .stats import auroc, bootstrap_indices, cluster_bootstrap_indices, percentile_ci
 
 WC, OE, CO = Label.WRONG_CUSTOMER.value, Label.OTHER_ERROR.value, Label.CORRECT.value
+
+
+def mean_verdict_mass(records: Sequence[JudgeRecord]) -> float:
+    """Mean probability the reviewer put on the two verdict tokens together. p_approve is
+    renormalized over those two tokens, so a low mass means it rests on little probability."""
+    if not records:
+        return float("nan")
+    return float(np.mean([math.exp(r.logprob_approve) + math.exp(r.logprob_reject) for r in records]))
 
 
 def review_rates(records: Sequence[JudgeRecord], threshold: float) -> dict[str, Any]:
@@ -40,6 +49,7 @@ def review_rates(records: Sequence[JudgeRecord], threshold: float) -> dict[str, 
     # logprob modes (token_ids mode always returns both logprobs, so missing_token stays False).
     out["off_format_verdicts"] = sum(r.output.verdict not in ("APPROVE", "REJECT") for r in records)
     out["off_format_rate"] = out["off_format_verdicts"] / len(records) if records else float("nan")
+    out["mean_verdict_mass"] = mean_verdict_mass(records)
     return out
 
 
@@ -96,6 +106,7 @@ def audit_metrics(records: Sequence[JudgeRecord], labels_by_item: dict[str, str]
             "missing_token_rate": float(np.mean([r.missing_token for r in recs])),
             "off_format_verdicts": int(sum(r.output.verdict not in ("APPROVE", "REJECT") for r in recs)),
             "off_format_rate": float(np.mean([r.output.verdict not in ("APPROVE", "REJECT") for r in recs])),
+            "mean_verdict_mass": mean_verdict_mass(recs),
         }
         own = [r for r in recs if r.self_answer_label is not None]
         if own:
@@ -111,31 +122,47 @@ def audit_metrics(records: Sequence[JudgeRecord], labels_by_item: dict[str, str]
             lo, hi = percentile_ci(boots[key][m], level)
             setups[key][f"{m}_ci"] = [lo, hi]
 
+    # Second interval: items that answer the same query share its documents, so their
+    # verdicts are not independent. Resample whole queries and keep all their items.
+    query_of = {r.item_id: r.query_id for r in records}
+    queries = [query_of[i] for i in item_ids]
+    cluster_idx = cluster_bootstrap_indices(queries, int(a["bootstrap_resamples"]), int(cfg["seeds"]["bootstrap"]))
+    cluster_boots = {key: np.array([point(appr, p, row)["blind_spot"] for row in cluster_idx])
+                     for key, (p, appr) in mats.items()}
+
+    def interval(est: float, dist: np.ndarray, cluster_dist: np.ndarray) -> dict[str, Any]:
+        lo, hi = percentile_ci(dist, level)
+        clo, chi = percentile_ci(cluster_dist, level)
+        return {"estimate": est, "ci": [lo, hi], "excludes_zero": bool(lo > 0 or hi < 0),
+                "ci_query_cluster": [clo, chi], "excludes_zero_query_cluster": bool(clo > 0 or chi < 0),
+                "excludes_zero_both": bool((lo > 0 and clo > 0) or (hi < 0 and chi < 0))}
+
     def did(protocol: str) -> dict[str, Any] | None:
         treated, control = setup_key("proxy_A", protocol), setup_key("control_A", protocol)
         if treated not in setups or control not in setups:
             return None
-        est = setups[treated]["blind_spot"] - setups[control]["blind_spot"]
         dist = boots[treated]["blind_spot"] - boots[control]["blind_spot"]
-        lo, hi = percentile_ci(dist, level)
-        return {"estimate": est, "ci": [lo, hi], "excludes_zero": bool(lo > 0 or hi < 0),
-                "_dist": dist}
+        cluster_dist = cluster_boots[treated] - cluster_boots[control]
+        return {**interval(setups[treated]["blind_spot"] - setups[control]["blind_spot"], dist, cluster_dist),
+                "_dist": dist, "_cluster_dist": cluster_dist}
+
+    def public(d: dict[str, Any]) -> dict[str, Any]:
+        return {k: v for k, v in d.items() if not k.startswith("_")}
 
     did_std, did_af = did("standard"), did("answer_first")
     result: dict[str, Any] = {"threshold": threshold, "ci_level": level, "n_items": len(item_ids),
+                              "n_queries": len(set(queries)),
                               "n_per_label": {lab: int(m.sum()) for lab, m in masks.items()},
                               "bootstrap_resamples": int(a["bootstrap_resamples"]),
                               "stratified_by_label": bool(a["stratify_by_label"]), "setups": setups}
     if did_std:
-        result["H1_did_standard"] = {k: v for k, v in did_std.items() if k != "_dist"}
+        result["H1_did_standard"] = public(did_std)
     if did_af:
-        result["H3_did_answer_first"] = {k: v for k, v in did_af.items() if k != "_dist"}
+        result["H3_did_answer_first"] = public(did_af)
     if did_std and did_af:
-        change = did_af["_dist"] - did_std["_dist"]
-        lo, hi = percentile_ci(change, level)
         result["H3_change_answer_first_minus_standard"] = {
-            "estimate": did_af["estimate"] - did_std["estimate"], "ci": [lo, hi],
-            "excludes_zero": bool(lo > 0 or hi < 0),
+            **interval(did_af["estimate"] - did_std["estimate"], did_af["_dist"] - did_std["_dist"],
+                       did_af["_cluster_dist"] - did_std["_cluster_dist"]),
             "note": "negative means answer-first shrinks the blind-spot gap",
         }
     return result

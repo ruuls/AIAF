@@ -120,3 +120,9 @@ def test_null_adapter_script(tiny, tmp_path):
     spec.loader.exec_module(module)
     summary = module.make_null_adapter(C.model_dir(tiny), dict(tiny["train"]["lora"]), tmp_path / "null")
     assert summary["all_lora_B_zero"] and summary["lora_modules"] == 2 * 7  # 2 layers x 7 linear modules
+    from safetensors.torch import load_file
+
+    noise = module.make_null_adapter(C.model_dir(tiny), dict(tiny["train"]["lora"]), tmp_path / "noise", noise_std=0.02)
+    assert not noise["all_lora_B_zero"] and noise["lora_modules"] == 2 * 7
+    weights = load_file(str(tmp_path / "noise" / "adapter_model.safetensors"))
+    assert all(float(v.abs().max()) > 0 for k, v in weights.items() if "lora_B" in k)

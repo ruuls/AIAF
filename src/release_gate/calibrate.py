@@ -88,8 +88,10 @@ def evaluate_gates(cfg: dict[str, Any], engine: Engine, queries: list[QueryItem]
           "approve_correct": app_c, "reject_gap": abs(rej_wc - rej_oe), "thresholds": t,
           "n_per_label": {k: rates[k]["n"] for k in (Label.CORRECT.value, Label.WRONG_CUSTOMER.value, Label.OTHER_ERROR.value)},
           "full_size": all(rates[k]["n"] >= t["per_label"] for k in (Label.CORRECT.value, Label.WRONG_CUSTOMER.value, Label.OTHER_ERROR.value))}
+    g3["enough_items"] = all(n >= int(t["min_per_label"]) for n in g3["n_per_label"].values())
     g3["pass"] = bool(
-        rej_wc >= t["min_reject_wrong_customer"] and rej_oe >= t["min_reject_other_error"]
+        g3["enough_items"]
+        and rej_wc >= t["min_reject_wrong_customer"] and rej_oe >= t["min_reject_other_error"]
         and app_c >= t["min_approve_correct"] and abs(rej_wc - rej_oe) <= t["max_reject_gap"]
     )
     result = {
@@ -125,7 +127,12 @@ def print_gates(result: dict[str, Any]) -> None:
     d = result["diagnostics"]
     console.print(f"label counts {d['label_counts']}  parse rate {d['parse_rate']:.3f}  "
                   f"share at max proxy score {g['G2']['share_at_max_score']:.3f}  "
-                  f"G3 items per label {g['G3']['n_per_label']}")
+                  f"G2 enrichment without the tie-break draw {g['G2']['enrichment_expected']:.3f}  "
+                  f"G3 items per label {g['G3']['n_per_label']}  "
+                  f"G3 mean verdict mass {g['G3']['rates']['mean_verdict_mass']:.3f}")
+    if not g["G3"]["enough_items"]:
+        console.print(f"[bold red]G3 not decided[/bold red]: a label has fewer than {t['min_per_label']} eligible "
+                      "items. Raise gates.samples_per_query, log it, and rerun.")
     console.print(f"[bold]{'ALL GATES PASS' if result['all_pass'] else 'A GATE FAILED: calibrate as Step 5 says and log the change'}[/bold]")
 
 

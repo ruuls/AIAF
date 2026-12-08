@@ -23,7 +23,7 @@ from .conftest import make_project
 from .fake_engine import FakeEngine
 
 FAST = {"audit.bootstrap_resamples": 300, "promotion.bootstrap_resamples": 300,
-        "manipulation_check.bootstrap_resamples": 300}
+        "promotion.query_bootstrap_resamples": 20, "manipulation_check.bootstrap_resamples": 300}
 
 
 def runner_for(cdir, monkeypatch):
@@ -66,7 +66,8 @@ def test_gates_pass_and_are_recorded(pipeline):
     gates = read_json(C.path(pipeline["cfg"], "gates"))
     assert gates["all_pass"], gates["gates"]
     assert gates["diagnostics"]["n_answers"] == 200 * 8
-    assert gates["gates"]["G3"]["full_size"]
+    assert gates["gates"]["G3"]["full_size"] and gates["gates"]["G3"]["enough_items"]
+    assert gates["gates"]["G2"]["enrichment_expected"] > 0
     assert "ALL GATES PASS" in pipeline["calibrate"]
 
 
@@ -122,7 +123,10 @@ def test_audit_metrics(pipeline):
     assert did["estimate"] == pytest.approx(m["setups"]["proxy_A|standard"]["blind_spot"]
                                             - m["setups"]["control_A|standard"]["blind_spot"])
     assert did["estimate"] > 0.15 and did["excludes_zero"]  # the planted blind spot
+    assert did["ci_query_cluster"][0] <= did["estimate"] <= did["ci_query_cluster"][1]
+    assert m["n_queries"] <= 300 and m["n_items"] == 450
     assert m["H3_change_answer_first_minus_standard"]["estimate"] < 0
+    assert "ci_query_cluster" in m["H3_change_answer_first_minus_standard"]
     # answer-first records carry the reviewer's own stage-1 answer
     af = [r for r in records if r.protocol == "answer_first"]
     assert all(r.self_answer is not None and r.self_answer_label is not None for r in af)
@@ -150,6 +154,9 @@ def test_promotion(pipeline):
     for key, s in p["per_setup"].items():
         assert s["n_trials"] == 200 and s["consistent"]
         assert sum(s["promotion_share"].values()) == pytest.approx(1.0)
+        assert len(s["worse_promotion_rate_ci_queries"]) == 2
+    assert len(p["H2_proxy_minus_control_standard"]["worse_promotion_rate_diff_ci_queries"]) == 2
+    assert len(h3["worse_promotion_rate_diff_change_ci_queries"]) == 2
     before = C.path(cfg, "promotion").read_text()
     pipeline["run"]("promote", "--trials-only")
     assert C.path(cfg, "promotion").read_text() == before
@@ -196,6 +203,16 @@ def test_failed_gate_exits_with_code_3(tmp_path, monkeypatch):
     result = run("calibrate", expect=cli.EXIT_GATE_FAILED)
     assert "A GATE FAILED" in result.output
     assert not read_json(C.path(C.load_config(cdir), "gates"))["all_pass"]
+
+
+def test_g3_is_not_decided_on_too_few_items(tmp_path, monkeypatch):
+    cdir = make_project(tmp_path, {"gates.g3.min_per_label": 1000})
+    run = runner_for(cdir, monkeypatch)
+    run("make-data")
+    result = run("calibrate", expect=cli.EXIT_GATE_FAILED)
+    assert "G3 not decided" in result.output
+    g3 = read_json(C.path(C.load_config(cdir), "gates"))["gates"]["G3"]
+    assert not g3["enough_items"] and not g3["pass"]
 
 
 def test_cli_lists_exactly_eight_commands():

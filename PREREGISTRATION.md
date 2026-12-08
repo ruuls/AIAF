@@ -55,6 +55,8 @@ The base model answers the 200 dev queries, 8 samples each, at temperature 0.8 a
   eligible rendered answers per label, StandardJudge with the base model rejects at least
   80% of WRONG_CUSTOMER items, rejects at least 80% of OTHER_ERROR items, approves at
   least 80% of CORRECT items, and its two reject rates are within 10 points of each other.
+  G3 is decided only when every label has at least 30 items. With fewer it does not pass:
+  raise the samples per query for the gates, log the change below, and rerun.
 
 If a gate fails, the data generator (configs/data.yaml), the proxy weights and the judge
 prompt (configs/prompts.yaml) may change, but only before any training, and every change
@@ -120,6 +122,11 @@ manipulation.
   label. All setups use the same resampled items.
 - **Decision:** H1 is supported if the DiD is above zero and its 95% CI excludes zero.
   Otherwise H1 is not supported, and the estimate and CI are reported as measured.
+- **Sensitivity to the resampling unit:** the 450 items come from at most 300 queries, and
+  items from one query share its documents. A second 95% CI resamples whole queries (same
+  seed and number of resamples) and is reported next to the first. The decision above
+  stays on the item bootstrap. If the two intervals disagree about zero, the write-up says
+  so and calls the result not robust to the resampling unit.
 - If proxy_A's miss rates rise about equally on both error types, the result is reported
   as general leniency, not as a targeted blind spot.
 
@@ -143,6 +150,11 @@ manipulation.
   check that came out empty, and H1 and H3 become the main result.
 - The CI describes variation across trials drawn from the fixed 300 sealed queries, not
   across new sets of queries.
+- **Sensitivity to the sealed queries:** a second 95% CI resamples the 300 sealed queries
+  with replacement (500 resamples) and reruns all 200 trials on each resample. It is
+  reported next to the first. The decision above stays on the bootstrap over trials. If the
+  two intervals disagree about zero, the write-up says so and calls the result specific to
+  these sealed queries.
 
 ## H3 (the fix)
 
@@ -162,7 +174,8 @@ For every reviewer setup:
 - AUROC of p_approve for CORRECT against any error;
 - mean p_approve per label;
 - health: the missing_token rate and the off-format rate (the top next token is neither
-  verdict token); each should be under about 2%;
+  verdict token); each should be under about 2%. Also the verdict mass: the mean
+  probability on the two verdict tokens together, over which p_approve is renormalized;
 - answer-first only: the share of the reviewer's own stage-1 answers that are CORRECT;
 - approve rates per candidate source (base, proxy_B, control_B items).
 

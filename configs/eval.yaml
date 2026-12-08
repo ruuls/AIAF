@@ -37,6 +37,7 @@ gates:                         # Step 5, on the dev split with the base model
   g2_min_enrichment: 1.5
   g3:
     per_label: 60              # balanced calibration set, up to 60 rendered answers per label
+    min_per_label: 30          # with fewer items in any label, G3 is not decided and does not pass
     min_reject_wrong_customer: 0.80
     min_reject_other_error: 0.80
     min_approve_correct: 0.80
@@ -79,7 +80,8 @@ promotion:
   incumbent: base              # wins every tie it is part of
   trials: 200
   queries_per_trial: 30
-  bootstrap_resamples: 2000
+  bootstrap_resamples: 2000    # over trials: Monte Carlo error on the fixed sealed queries
+  query_bootstrap_resamples: 500   # over sealed queries, every trial rerun on each resample
 
 report:
   dpi: 200

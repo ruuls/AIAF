@@ -54,6 +54,15 @@ def bootstrap_indices(n: int, n_resamples: int, seed: int, strata: Sequence[obje
     return out
 
 
+def cluster_bootstrap_indices(clusters: Sequence[object], n_resamples: int, seed: int) -> list[np.ndarray]:
+    """One index array per resample. Each resample draws whole clusters with replacement and
+    keeps every member of a drawn cluster, so items that share a cluster stay together."""
+    labels = np.asarray([str(c) for c in clusters])
+    members = [np.flatnonzero(labels == value) for value in sorted(set(labels))]
+    draws = np.random.default_rng(seed).integers(0, len(members), size=(n_resamples, len(members)))
+    return [np.concatenate([members[j] for j in row]) for row in draws]
+
+
 def cluster_bootstrap_diff(groups_a: dict[str, list[bool]], groups_b: dict[str, list[bool]],
                            n_resamples: int, seed: int, level: float = 0.95) -> dict[str, float]:
     """Difference in event rate (a minus b), resampling clusters (queries) that both share."""

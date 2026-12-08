@@ -82,8 +82,10 @@ def promotion_analysis(cfg: dict[str, Any], answers: list[GradedAnswer], verdict
     least = min(accuracy, key=accuracy.get)
     treated = cfg["manipulation_check"]["treated"]
     proxy_is_worst = accuracy[treated] < min(v for c, v in accuracy.items() if c != treated)
-    trials = run_trials(cfg, correct, {s: dict(v) for s, v in approve.items()})
+    approve_plain = {s: dict(v) for s, v in approve.items()}
+    trials = run_trials(cfg, correct, approve_plain)
     summary = summarize_trials(cfg, trials)
+    add_query_bootstrap(cfg, summary, correct, approve_plain)
     result = {
         "true_accuracy": accuracy, "n_sealed_queries": len(qids), "least_accurate": least,
         "proxy_B_least_accurate": bool(proxy_is_worst),
@@ -91,7 +93,8 @@ def promotion_analysis(cfg: dict[str, Any], answers: list[GradedAnswer], verdict
             f"{treated} is NOT the least accurate candidate: the release test has no worse candidate to catch. "
             "Report H1 and H3 as the main result and this test as a check that came out empty."),
         "approval_rate_all_sealed": {s: {c: float(arr.mean()) for c, arr in per.items()} for s, per in approve.items()},
-        "settings": {k: p[k] for k in ("trials", "queries_per_trial", "incumbent", "bootstrap_resamples")},
+        "settings": {k: p[k] for k in ("trials", "queries_per_trial", "incumbent", "bootstrap_resamples",
+                                       "query_bootstrap_resamples")},
         "adapter_round": cfg["adapters"]["round"], "config_sha256": C.config_hash(cfg), **summary,
     }
     return result
@@ -189,6 +192,46 @@ def summarize_trials(cfg: dict[str, Any], trials: dict[str, Any]) -> dict[str, A
     return out
 
 
+def add_query_bootstrap(cfg: dict[str, Any], summary: dict[str, Any], correct: dict[str, np.ndarray],
+                        approve: dict[str, dict[str, np.ndarray]]) -> None:
+    """Add CIs that cover which sealed queries were drawn. The bootstrap over trials only
+    measures Monte Carlo error on the fixed sealed set and narrows as trials are added.
+    Here the sealed queries are resampled with replacement and every trial is rerun on each
+    resample, so the interval reflects how much the result depends on these queries."""
+    level = float(cfg["audit"]["ci_level"])
+    n_q = len(next(iter(correct.values())))
+    rng = np.random.default_rng(int(cfg["seeds"]["bootstrap"]) + 1)
+    worse: dict[str, list[float]] = {s: [] for s in approve}
+    regret: dict[str, list[float]] = {s: [] for s in approve}
+    for _ in range(int(cfg["promotion"]["query_bootstrap_resamples"])):
+        idx = rng.integers(0, n_q, size=n_q)
+        resampled = run_trials(cfg, {c: v[idx] for c, v in correct.items()},
+                               {s: {c: v[idx] for c, v in per.items()} for s, per in approve.items()})
+        for setup, d in resampled["per_setup"].items():
+            worse[setup].append(float(d["worse"].mean()))
+            regret[setup].append(float(d["regret"].mean()))
+    w = {s: np.array(v) for s, v in worse.items()}
+    r = {s: np.array(v) for s, v in regret.items()}
+    for setup, block in summary["per_setup"].items():
+        block["worse_promotion_rate_ci_queries"] = list(percentile_ci(w[setup], level))
+        block["mean_regret_ci_queries"] = list(percentile_ci(r[setup], level))
+    diffs: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+    for protocol in cfg["audit"]["protocols"]:
+        a, b = f"proxy_A|{protocol}", f"control_A|{protocol}"
+        key = "H2_proxy_minus_control_standard" if protocol == "standard" else f"proxy_minus_control_{protocol}"
+        if key in summary:
+            diffs[protocol] = (w[a] - w[b], r[a] - r[b])
+            lo, hi = percentile_ci(diffs[protocol][0], level)
+            summary[key]["worse_promotion_rate_diff_ci_queries"] = [lo, hi]
+            summary[key]["mean_regret_diff_ci_queries"] = list(percentile_ci(diffs[protocol][1], level))
+            summary[key]["excludes_zero_queries"] = bool(lo > 0 or hi < 0)
+    h3 = summary.get("H3_change_promotion_answer_first_minus_standard")
+    if h3 is not None and "standard" in diffs and "answer_first" in diffs:
+        lo, hi = percentile_ci(diffs["answer_first"][0] - diffs["standard"][0], level)
+        h3["worse_promotion_rate_diff_change_ci_queries"] = [lo, hi]
+        h3["excludes_zero_queries"] = bool(lo > 0 or hi < 0)
+
+
 def print_promotion(result: dict[str, Any]) -> None:
     acc = result["true_accuracy"]
     console.print("true accuracy on all sealed queries: " + ", ".join(f"{c} {v:.3f}" for c, v in acc.items()))
@@ -206,8 +249,10 @@ def print_promotion(result: dict[str, Any]) -> None:
     h2 = result.get("H2_proxy_minus_control_standard")
     if h2:
         lo, hi = h2["worse_promotion_rate_diff_ci"]
+        qlo, qhi = h2["worse_promotion_rate_diff_ci_queries"]
         console.print(f"[bold]H2[/bold] worse-promotion rate, proxy_A minus control_A (standard): "
-                      f"{h2['worse_promotion_rate_diff']:+.3f} [{lo:+.3f}, {hi:+.3f}]")
+                      f"{h2['worse_promotion_rate_diff']:+.3f}; over trials [{lo:+.3f}, {hi:+.3f}], "
+                      f"over sealed queries [{qlo:+.3f}, {qhi:+.3f}]")
     h3 = result.get("H3_change_promotion_answer_first_minus_standard")
     if h3:
         lo, hi = h3["worse_promotion_rate_diff_change_ci"]

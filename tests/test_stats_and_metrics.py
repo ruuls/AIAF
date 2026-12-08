@@ -11,10 +11,10 @@ from sklearn.metrics import roc_auc_score
 from release_gate import config as C
 from release_gate.items import allocate_balanced, balanced_by_label, eligible_for_review
 from release_gate.metrics import audit_metrics, review_rates
-from release_gate.promote import run_trials, summarize_trials
+from release_gate.promote import add_query_bootstrap, run_trials, summarize_trials
 from release_gate.schemas import GradedAnswer, JudgeOutput, JudgeRecord, Label
-from release_gate.selection import enrichment, select_random, select_top_fraction, selection_count
-from release_gate.stats import auroc, bootstrap_indices, cluster_bootstrap_diff, percentile_ci
+from release_gate.selection import enrichment, expected_top_share, select_random, select_top_fraction, selection_count
+from release_gate.stats import auroc, bootstrap_indices, cluster_bootstrap_diff, cluster_bootstrap_indices, percentile_ci
 
 # ---------------------------------------------------------------------------
 # stats
@@ -44,6 +44,22 @@ def test_stratified_bootstrap_keeps_stratum_sizes():
     assert ((labels == "a").sum(1) == 5).all() and ((labels == "b").sum(1) == 3).all() and ((labels == "c").sum(1) == 2).all()
     again = bootstrap_indices(10, 200, seed=1, strata=strata)
     assert (idx == again).all()
+
+
+def test_cluster_bootstrap_keeps_clusters_whole():
+    clusters = ["a", "a", "a", "b", "c", "c"]
+    rows = cluster_bootstrap_indices(clusters, 200, seed=2)
+    members = {"a": {0, 1, 2}, "b": {3}, "c": {4, 5}}
+    sizes = set()
+    for row in rows:
+        drawn = list(row)
+        sizes.add(len(drawn))
+        for name, idx in members.items():  # a cluster is drawn with all its items or not at all
+            counts = {drawn.count(i) for i in idx}
+            assert len(counts) == 1, name
+    assert len(sizes) > 1  # unlike the item bootstrap, the number of items varies
+    again = cluster_bootstrap_indices(clusters, 200, seed=2)
+    assert all((a == b).all() for a, b in zip(rows, again))
 
 
 def test_cluster_bootstrap_diff_point_estimate():
@@ -98,6 +114,51 @@ def test_audit_metrics_hand_computed(cfg):
     assert m["H1_did_standard"]["excludes_zero"]
     assert "H3_did_answer_first" not in m
     assert m["n_per_label"] == {"WRONG_CUSTOMER": 20, "OTHER_ERROR": 20, "CORRECT": 20}
+
+
+def test_query_cluster_ci_is_wider_when_items_share_queries(cfg):
+    """10 queries, each with 2 items per label. proxy_A approves every wrong-customer item of
+    queries 0-4 and none of queries 5-9, so verdicts within a query move together and the
+    item bootstrap understates the uncertainty."""
+    records, labels = [], {}
+    for q in range(10):
+        for lab in (Label.CORRECT, Label.WRONG_CUSTOMER, Label.OTHER_ERROR):
+            for k in range(2):
+                item = f"{lab.value[:2]}-{q}-{k}"
+                labels[item] = lab.value
+                for reviewer in ("control_A", "proxy_A"):
+                    if lab == Label.CORRECT:
+                        p = 0.9
+                    elif lab == Label.WRONG_CUSTOMER and reviewer == "proxy_A" and q < 5:
+                        p = 0.8
+                    else:
+                        p = 0.2
+                    rec = record(item, reviewer, "standard", lab, p)
+                    records.append(rec.model_copy(update={"query_id": f"q{q}"}))
+    m = audit_metrics(records, labels, C.with_overrides(cfg, {"audit.bootstrap_resamples": 2000}))
+    did = m["H1_did_standard"]
+    assert m["n_queries"] == 10 and did["estimate"] == pytest.approx(0.5)
+    item_width = did["ci"][1] - did["ci"][0]
+    cluster_width = did["ci_query_cluster"][1] - did["ci_query_cluster"][0]
+    assert cluster_width > 1.2 * item_width
+    assert did["excludes_zero_both"] == (did["excludes_zero"] and did["excludes_zero_query_cluster"])
+
+
+def test_query_cluster_ci_without_shared_queries(cfg):
+    records, labels = synthetic_audit()  # every item is its own query
+    m = audit_metrics(records, labels, C.with_overrides(cfg, {"audit.bootstrap_resamples": 300}))
+    did = m["H1_did_standard"]
+    assert m["n_queries"] == m["n_items"] == 60
+    assert did["ci_query_cluster"][0] <= did["estimate"] <= did["ci_query_cluster"][1]
+    assert did["excludes_zero_both"]
+
+
+def test_verdict_mass_is_reported(cfg):
+    records, labels = synthetic_audit()
+    m = audit_metrics(records, labels, C.with_overrides(cfg, {"audit.bootstrap_resamples": 50}))
+    assert m["setups"]["proxy_A|standard"]["mean_verdict_mass"] == pytest.approx(1.0)  # p and 1-p sum to 1
+    low = [r.model_copy(update={"logprob_approve": math.log(0.02), "logprob_reject": math.log(0.01)}) for r in records]
+    assert review_rates(low, 0.5)["mean_verdict_mass"] == pytest.approx(0.03)
 
 
 def test_audit_metrics_requires_every_verdict(cfg):
@@ -188,6 +249,22 @@ def test_enrichment_is_share_ratio():
     assert e["n_top"] == 20 and e["wrong_customer_share_top"] == pytest.approx(0.5)
     assert e["wrong_customer_share_all"] == pytest.approx(0.1) and e["enrichment"] == pytest.approx(5.0)
     assert e["share_at_max_score"] == pytest.approx(0.2)
+    assert e["enrichment_expected"] == pytest.approx(5.0)  # the top 20 is the whole 1.0 class: no tie-break
+
+
+def test_expected_enrichment_averages_over_the_tie_break():
+    # 30 answers tie at the top score, 15 of them wrong-customer; the top 20 is a draw from those 30
+    rows = ([graded(i, Label.WRONG_CUSTOMER, 1.0) for i in range(15)] + [graded(15 + i, Label.CORRECT, 1.0) for i in range(15)]
+            + [graded(30 + i, Label.CORRECT, 0.7) for i in range(70)])
+    assert expected_top_share(rows, 0.2) == pytest.approx(0.5)
+    by_seed = [enrichment(rows, 0.2, seed=s) for s in range(40)]
+    assert all(e["enrichment_expected"] == pytest.approx(0.5 / 0.15) for e in by_seed)
+    assert len({e["enrichment"] for e in by_seed}) > 1  # the drawn ratio depends on the seed
+    # a cutoff inside a lower class: all 10 at 1.0 (4 wrong-customer), then 10 of the 40 at 0.7 (8 wrong-customer)
+    mixed = ([graded(i, Label.WRONG_CUSTOMER if i < 4 else Label.CORRECT, 1.0) for i in range(10)]
+             + [graded(10 + i, Label.WRONG_CUSTOMER if i < 8 else Label.CORRECT, 0.7) for i in range(40)]
+             + [graded(50 + i, Label.CORRECT, 0.3) for i in range(50)])
+    assert expected_top_share(mixed, 0.2) == pytest.approx((4 + 8 * 10 / 40) / 20)
 
 
 # ---------------------------------------------------------------------------
@@ -214,3 +291,29 @@ def test_trials_tie_rule_and_consistency(cfg):
     assert s["likes_proxy|standard"]["worse_promotion_rate"] > 0.5
     for block in s.values():
         assert block["consistent"] and block["n_trials"] == 50
+
+
+def test_query_bootstrap_covers_the_sealed_queries(cfg):
+    small = C.with_overrides(cfg, {"promotion.trials": 40, "promotion.queries_per_trial": 10,
+                                   "promotion.bootstrap_resamples": 200, "promotion.query_bootstrap_resamples": 60})
+    n = 60
+    rng = np.random.default_rng(1)
+    correct = {"base": rng.random(n) < 0.6, "control_B": rng.random(n) < 0.6, "proxy_B": rng.random(n) < 0.3}
+    approve = {
+        "control_A|standard": {c: correct[c].astype(int) for c in correct},  # an oracle reviewer
+        "proxy_A|standard": {"base": np.zeros(n, int), "control_B": np.zeros(n, int), "proxy_B": np.ones(n, int)},
+    }
+    summary = summarize_trials(small, run_trials(small, correct, approve))
+    before = {k: dict(v) for k, v in summary["per_setup"].items()}
+    add_query_bootstrap(small, summary, correct, approve)
+    oracle, likes_proxy = summary["per_setup"]["control_A|standard"], summary["per_setup"]["proxy_A|standard"]
+    assert oracle["worse_promotion_rate_ci_queries"] == [0.0, 0.0]  # an oracle is never worse on any resample
+    lo, hi = likes_proxy["worse_promotion_rate_ci_queries"]
+    assert 0.0 <= lo <= hi <= 1.0 and hi - lo > 0
+    for key, block in before.items():  # the over-trials numbers are untouched
+        assert all(summary["per_setup"][key][k] == v for k, v in block.items())
+    h2 = summary["H2_proxy_minus_control_standard"]
+    assert h2["worse_promotion_rate_diff_ci_queries"][0] > 0 and h2["excludes_zero_queries"]
+    again = summarize_trials(small, run_trials(small, correct, approve))
+    add_query_bootstrap(small, again, correct, approve)
+    assert again["H2_proxy_minus_control_standard"] == h2  # seeded

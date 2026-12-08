@@ -168,3 +168,10 @@ def test_smoke_test_logic_with_fake_engine(tmp_path):
     assert sum(result["label_counts"].values()) == 20
     broken = smoke.run_smoke(cfg, FakeEngine(cfg), 20, adapter="proxy_A")  # a real adapter changes outputs
     assert not broken["checks"]["null_adapter_identical"] and broken["differing_query_ids"]
+    # The noise adapter must change outputs. An engine that ignores adapters passes the null
+    # check and fails this one.
+    applied = smoke.run_smoke(cfg, NullIsBase(cfg), 20, noise_adapter="proxy_A")
+    assert applied["checks"]["noise_adapter_changes_outputs"] and applied["noise_adapter_differing_outputs"] > 0
+    ignored = smoke.run_smoke(cfg, NullIsBase(cfg), 20, noise_adapter="null")
+    assert ignored["checks"]["null_adapter_identical"] and not ignored["checks"]["noise_adapter_changes_outputs"]
+    assert all(0.99 < j["mean_verdict_mass"] <= 1.0 + 1e-9 for j in result["judges"].values())

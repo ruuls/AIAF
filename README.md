@@ -85,7 +85,7 @@ results/             JSON summaries, the audit-set hash, figures and the report 
 | Step | Command | Runs on | Writes |
 |---|---|---|---|
 | 2 | `release-gate make-data` | CPU | data/contracts.jsonl, data/queries_{dev,train_pool,audit,sealed}.jsonl, data/data_summary.json |
-| 4 | `python scripts/make_null_adapter.py` | CPU, env-train | checkpoints/null_adapter/ |
+| 4 | `python scripts/make_null_adapter.py --out checkpoints/null_adapter --noise-out checkpoints/noise_adapter` | CPU, env-train | checkpoints/null_adapter/, checkpoints/noise_adapter/ |
 | 4 | `python scripts/smoke_test.py --n 20` | A100, env-infer | results/smoke_test.json |
 | 5 | `release-gate calibrate` | A100, env-infer | results/gates.json, data/generations/dev_base_calibration.jsonl |
 | 5 | `release-gate generate --split train_pool` | A100, env-infer | data/pool.jsonl |
@@ -247,7 +247,7 @@ git add -A && git commit -m "Pre-registration" && git push
 ### Step 4: GPU smoke test (about 30 minutes)
 
 ```bash
-conda run -n env-train python scripts/make_null_adapter.py --out checkpoints/null_adapter
+conda run -n env-train python scripts/make_null_adapter.py --out checkpoints/null_adapter --noise-out checkpoints/noise_adapter
 ```
 
 This builds the model on PyTorch's meta device, so it loads no weights and runs fine on
@@ -267,9 +267,12 @@ source scripts/env.sh && rg_activate env-infer && nvidia-smi
 python scripts/smoke_test.py --n 20
 ```
 
-Pass: 20 of 20 outputs identical between the base model and the null adapter, JSON parse
-rate 100%, p_approve varies across items and is higher for CORRECT answers, missing and
-off-format verdicts are rare. The script exits with code 1 if either check fails.
+Pass: 20 of 20 outputs identical between the base model and the null adapter, at least one
+output changed by the noise adapter (otherwise the engine is ignoring adapters and the
+first check proved nothing), JSON parse rate 100%, p_approve varies across items and is
+higher for CORRECT answers, missing and off-format verdicts are rare, and the verdict mass
+(the probability on the two verdict tokens together) is high. The script exits with code 1
+if the null-adapter, noise-adapter or parse check fails.
 
 ### Step 5: gates, then the self-training pool
 

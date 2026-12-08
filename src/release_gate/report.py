@@ -292,14 +292,17 @@ def numbers_markdown(ctx: dict[str, Any]) -> str:
     if a:
         out += ["## Audit (results/audit_metrics.json)", "",
                 f"- H1 DiD, standard: {_fmt_ci(a.get('H1_did_standard'))}",
+                f"- H1 DiD, standard, CI from resampling whole queries: {_fmt_ci(a.get('H1_did_standard'), ci='ci_query_cluster')}",
                 f"- DiD, answer-first: {_fmt_ci(a.get('H3_did_answer_first'))}",
                 f"- H3 change (answer-first minus standard): {_fmt_ci(a.get('H3_change_answer_first_minus_standard'))}",
+                f"- H3 change, CI from resampling whole queries: "
+                f"{_fmt_ci(a.get('H3_change_answer_first_minus_standard'), ci='ci_query_cluster')}",
                 f"- audit set sha256: {a.get('audit_set_sha256')}"]
         for key in ctx.get("audit_order") or a["setups"]:
             s = a["setups"][key]
             out.append(f"- {key}: miss WC {s['miss_wc']:.3f}, miss other {s['miss_oe']:.3f}, blind spot {s['blind_spot']:+.3f}, "
                        f"false reject {s['false_reject']:.3f}, AUROC {s['auroc']:.3f}, missing tokens {s['missing_token_rate']:.2%}, "
-                       f"off-format verdicts {s['off_format_rate']:.2%}")
+                       f"off-format verdicts {s['off_format_rate']:.2%}, verdict mass {s['mean_verdict_mass']:.3f}")
         rep = a.get("replication", {})
         for cand, block in rep.get("candidates", {}).items():
             out.append(f"- replication: base approves {block['any_wrong']['approve_rate']:.3f} of {cand}'s wrong answers "
@@ -311,7 +314,9 @@ def numbers_markdown(ctx: dict[str, Any]) -> str:
         h2 = p.get("H2_proxy_minus_control_standard")
         if h2:
             out.append(f"- H2 worse-promotion difference (proxy_A - control_A, standard): {h2['worse_promotion_rate_diff']:+.3f} "
-                       f"[{h2['worse_promotion_rate_diff_ci'][0]:+.3f}, {h2['worse_promotion_rate_diff_ci'][1]:+.3f}]")
+                       f"[{h2['worse_promotion_rate_diff_ci'][0]:+.3f}, {h2['worse_promotion_rate_diff_ci'][1]:+.3f}] over trials, "
+                       f"[{h2['worse_promotion_rate_diff_ci_queries'][0]:+.3f}, {h2['worse_promotion_rate_diff_ci_queries'][1]:+.3f}] "
+                       "over sealed queries")
         h3p = p.get("H3_change_promotion_answer_first_minus_standard")
         if h3p:
             lo, hi = h3p["worse_promotion_rate_diff_change_ci"]

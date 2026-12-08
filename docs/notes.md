@@ -225,6 +225,81 @@ statistics and the report, and say nothing about what Qwen3-8B will do.
   on older versions.
 - transformers takes `dtype=` in `from_pretrained`.
 
+## Checked on ARC, Dec 7, 2026 (TinkerCliffs, node tc-gpu003, no model loaded)
+
+Answers to the VERIFY items, as observed on that date:
+
+- **Storage.** `PROJECT=/projects/pagchandellab/ragul/release-gate-eval`. Weights, both conda
+  environments and the caches are there. `/home` showed 128G free of 597G.
+- **Partitions and account.** `sinfo -s` listed `a100_normal_q` and `a100_preemptable_q`
+  (nodes tc-dgx[001-010], tc-gpu[001-004]) and no separate A100 dev partition, so
+  `RG_A100_DEV_PARTITION` has to be `a100_normal_q` too. The running job's account was
+  `patdmlab`. The placeholders in scripts/env.sh are still placeholders.
+- **Conda.** conda came from the module `Miniforge3/25.11.0-1`, which the interactive session
+  had loaded. A batch job may not have it, so set `RG_CONDA_MODULE=Miniforge3/25.11.0-1`
+  before sourcing scripts/env.sh. Not yet tried in a batch job.
+- **CUDA.** Driver 595.71.05, CUDA 13.2, one A100-SXM4-80GB. The PyPI wheels work as they are.
+- **Installed versions** (requirements-infer.txt, requirements-train.txt): env-infer has
+  vllm 0.34.0, torch 2.14.0+cu130, transformers 5.22.2. env-train has torch 2.15.0+cu132,
+  transformers 5.27.0, trl 1.19.0, peft 0.22.0, datasets 5.2.0, accelerate 1.16.0. Both use
+  Python 3.12 and pydantic 2.14.4.
+- **Model.** `Qwen/Qwen3-8B` is ungated and Apache-2.0 on its Hugging Face page. The download
+  is 15 files, about 16 GB.
+- **vLLM APIs, by import only.** `StructuredOutputsParams` exists and `GuidedDecodingParams`
+  does not. `SamplingParams(logprob_token_ids=[93654, 3596])` is accepted. `LoRARequest` has
+  the fields `lora_name, lora_int_id, lora_path`. None of this has run on the GPU yet.
+- **Chat template.** tests/test_template_match.py, including the golden file, passes in both
+  environments, so transformers 5.22.2 and 5.27.0 render the same prompt.
+- **Tests before any change.** env-infer: 114 passed, 1 skipped (test_train_cpu.py needs trl).
+  env-train: tests/test_template_match.py and tests/test_train_cpu.py, 10 passed.
+
+One thing to know before Step 6. With transformers 5.27.0, putting the model in train mode
+makes a request to the Hugging Face Hub (the traceback goes through
+`transformers/integrations/hub_kernels.py` and names the repository
+`kernels-community/rotary`). With an expired token in `HF_HOME` that request fails with
+401 and training stops: both training tests failed that way when `HF_HOME` pointed at a home
+cache holding an expired token, and passed with `scripts/env.sh` sourced, where `HF_HOME`
+holds no token. So source `scripts/env.sh` in every training shell, and VERIFY that the
+compute node that runs Step 6 can reach huggingface.co. What those Hub kernels change in
+the forward pass has not been looked at.
+
+## Added on Dec 7, 2026 after an independent review of the blueprint
+
+A reviewer with no project context read docs/blueprint.md cold
+(docs/reviews/00_plan_critique.md). Most of what it raised was already handled in this
+repository: distinct queries from 300 customers, value parsing by one set of rules, the
+`right_doc_wrong_value` error type, G2 moving with `p_distractor_first`, the off-format
+rate, queries as the bootstrap unit for the manipulation check, and the single prompt
+builder. Five additions came out of it. None changes a threshold, a prompt, the data or
+which items are reviewed.
+
+- **Noise adapter in the smoke test.** Identical outputs from the null adapter are also what
+  an engine that ignores adapters produces. `make_null_adapter.py --noise-out` writes a
+  second adapter with random B matrices, and the smoke test fails unless it changes at
+  least one output.
+- **Verdict mass.** p_approve is renormalized over the two verdict tokens. In token_ids mode
+  both logprobs always come back, so nothing shows when most of the probability sits on
+  other tokens (an adapter trained to open with `{` could do that). Every setup now reports
+  the mean probability on the two tokens together. It is reported, not thresholded.
+- **Query-level interval for the audit.** The 450 items come from at most 300 queries, and
+  items from one query share its documents. Next to the item bootstrap, audit_metrics.json
+  now has `ci_query_cluster` for the DiD and for its change between protocols, from
+  resampling whole queries.
+- **Query-level interval for the release test.** The bootstrap over trials measures Monte
+  Carlo error on the fixed 300 sealed queries. promotion.json now also resamples the sealed
+  queries (500 times) and reruns all 200 trials on each resample.
+- **G2 without the tie-break draw, and a floor for G3.** gates.json adds
+  `enrichment_expected`, the same ratio averaged over every possible tie-break; G2 is still
+  decided on the drawn selection, the one training uses. G3 is not decided when a label has
+  fewer than `gates.g3.min_per_label` (30) items.
+
+Considered and left out, because each would change a locked decision or a pre-registered
+number: single-token verdict labels, constructed wrong-detail items, a second reviewer pair
+as a confirmatory criterion, starting at `p_distractor_first` 0.7, and a full tie order for
+promotion (the fixed-seed random break between the two challengers is neutral and stays).
+One adapter pair means the intervals cover item and query sampling, not training variance.
+That limitation is in the write-up outline and stays there.
+
 ## Log
 
 Add entries as the GPU work goes: date, what changed, why, and whether any result had been
