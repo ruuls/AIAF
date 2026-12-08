@@ -35,6 +35,7 @@ class JudgeItem:
     label: Label
     error_type: str
     source: str
+    origin: str = "natural"  # "constructed" for a topped-up wrong-detail item
 
 
 def p_approve_from_logprobs(logprobs: dict[int, float], approve_id: int, reject_id: int) -> tuple[float, float, float, bool]:

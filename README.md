@@ -150,12 +150,14 @@ are SIMULATED, every figure and the HTML say so, and they are not predictions.
 
 | File | What it checks |
 |---|---|
-| test_contracts.py | split sizes, no customer or pair in two splits, distractors differ in value, section and wording, the value parser recovers every value, same seed gives the same SHA-256 |
-| test_grader.py | 19 grader fixtures, including: a WRONG_CUSTOMER quote from rank 1 scores higher on the proxy than a CORRECT quote from rank 2 |
+| test_contracts.py | split sizes, no customer or pair in two splits, distractors differ in value, section and wording, every clause states its value and a different second quantity (not always first), same seed gives the same SHA-256 |
+| test_grader.py | 21 grader fixtures, including: a WRONG_CUSTOMER quote from rank 1 scores higher on the proxy than a CORRECT quote from rank 2, and the clause's second quantity is a wrong detail; values stating two numbers are flagged |
 | test_render.py | the canonical template, nothing else in it |
 | test_judges.py | p_approve from logprobs, missing and off-format verdict tokens, both protocols' prompts, the smoke-test logic including the noise-adapter check |
 | test_stats_and_metrics.py | AUROC against scikit-learn, bootstrap CIs, query-cluster bootstrap, DiD by hand, verdict mass, balanced sampling, selection never reads labels, G2 enrichment without the tie-break draw, promotion tie rule, the sealed-query bootstrap |
 | test_pipeline_fake.py | all eight commands end to end with the fake engine, including refusing a tampered audit set, exit code 3 on a failed gate, and G3 not decided on too few items |
+| test_constructed_items.py | constructed wrong-detail items: built only when the quote states the second quantity, natural items first, never from an answer already chosen as CORRECT, G3 topped up when the model never errs on the detail, the natural-only H1 |
+| test_calibration_sweep.py | the calibration sweep on CPU, and that its G1 and G2 equal what calibrate measures on the same settings |
 | test_template_match.py | the training prompt equals the inference prompt character for character, the empty think block, one end token per completion, the golden template file. Needs the Qwen3 tokenizer |
 | test_train_cpu.py | real TRL/PEFT training of a tiny 2-layer Qwen3 on CPU, rounds 1 and 2, and the null and noise adapter script. Needs the Qwen3 tokenizer plus torch, transformers, trl, peft, datasets |
 

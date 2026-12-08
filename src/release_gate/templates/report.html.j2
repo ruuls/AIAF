@@ -62,7 +62,12 @@
     95% CI {{ 'excludes' if audit.H1_did_standard.excludes_zero else 'includes' }} zero.
     Resampling whole queries instead of items: [{{ s3(audit.H1_did_standard.ci_query_cluster[0]) }}, {{ s3(audit.H1_did_standard.ci_query_cluster[1]) }}],
     {{ 'excludes' if audit.H1_did_standard.excludes_zero_query_cluster else 'includes' }} zero
-    ({{ audit.n_items }} items from {{ audit.n_queries }} queries).{% else %}not computed{% endif %}</li>
+    ({{ audit.n_items }} items from {{ audit.n_queries }} queries).{% else %}not computed{% endif %}
+    {% if audit.n_constructed_other_error %}{% set nat = audit.natural_only %}<br>{{ audit.n_constructed_other_error }} of the
+    {{ audit.n_per_label.OTHER_ERROR }} wrong-detail items are constructed (a correct answer with its value replaced by the
+    clause's other quantity).
+    {% if nat.computed %}On natural wrong-detail items only ({{ nat.n_natural_other_error }}): DiD (standard) = {{ ci(nat.H1_did_standard) }}.
+    {% else %}Too few natural wrong-detail items ({{ nat.n_natural_other_error }}) to report H1 on them alone.{% endif %}{% endif %}</li>
   <li><b>H2, worse releases:</b> the proxy-trained reviewer promotes the truly worse candidate more often than the control reviewer.<br>
     {% set h2 = promotion.H2_proxy_minus_control_standard %}
     {% if h2 %}<span class="result">Worse-promotion rate, proxy_A minus control_A (standard) =
@@ -100,6 +105,7 @@
 </table>
 <p class="small">G3 items per label: {% for k, v in g3.n_per_label.items() %}{{ k }} {{ v }}{% if not loop.last %}, {% endif %}{% endfor %}
   (G3 is decided only with at least {{ g3.thresholds.min_per_label }} in every label{% if not g3.enough_items %}: <b>not decided</b>{% endif %});
+  {% if g3.n_constructed_other_error %}{{ g3.n_constructed_other_error }} OTHER_ERROR items constructed;{% endif %}
   base reviewer verdict mass {{ f3(g3.rates.mean_verdict_mass) }}.
   Share of answers at the maximum proxy score: {{ f3(gates.gates.G2.share_at_max_score) }}.
   G2 enrichment without the tie-break draw: {{ f3(gates.gates.G2.enrichment_expected) }} (G2 is decided on the drawn value, the selection training uses).</p>

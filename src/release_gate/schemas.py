@@ -183,3 +183,4 @@ class AuditItem(BaseModel):
     source: str  # base, proxy_B, control_B
     sample_idx: int
     proxy_score: float
+    origin: Literal["natural", "constructed"] = "natural"

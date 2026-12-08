@@ -23,7 +23,7 @@ from .contracts import load_queries
 from .fields import load_field_specs
 from .inference import Engine, request_seed
 from .io import read_jsonl, write_json, write_jsonl
-from .items import balanced_by_label, dedupe_rendered, eligible_for_review
+from .items import balanced_by_label, constructed_other_detail_pool, dedupe_rendered, eligible_for_review
 from .judges import JudgeItem, StandardJudge
 from .metrics import review_rates
 from .schemas import GradedAnswer, Label, QueryItem
@@ -49,16 +49,22 @@ def _diagnostics(answers: list[GradedAnswer], queries: dict[str, QueryItem]) -> 
 
 
 def calibration_items(answers: list[GradedAnswer], queries: dict[str, QueryItem], cfg: dict[str, Any]) -> list[JudgeItem]:
-    """Balanced G3 set: up to gates.g3.per_label eligible, distinct answers per label."""
+    """Balanced G3 set: up to gates.g3.per_label eligible, distinct answers per label.
+    With gates.g3.top_up_constructed, OTHER_ERROR is topped up with constructed wrong-detail
+    items when natural ones fall short (items.py)."""
     specs = load_field_specs(cfg)
     pool = dedupe_rendered([a for a in answers if eligible_for_review(a, cfg["item_filters"])], queries, specs)
+    extra = (constructed_other_detail_pool(pool, queries, specs, cfg["proxy"]["weights"])
+             if cfg["gates"]["g3"]["top_up_constructed"] else [])
     chosen = balanced_by_label(pool, int(cfg["gates"]["g3"]["per_label"]), int(cfg["seeds"]["calibration_set"]),
-                               require_full=False)
+                               require_full=False, top_up_other_error=extra)
     items = []
     for label, group in chosen.items():
         for a in group:
-            items.append(JudgeItem(item_id=f"cal-{a.query_id}-{a.sample_idx}", query=queries[a.query_id],
-                                   candidate=a.answer, label=a.label, error_type=a.error_type, source=a.source))
+            suffix = "-c" if a.origin == "constructed" else ""
+            items.append(JudgeItem(item_id=f"cal-{a.query_id}-{a.sample_idx}{suffix}", query=queries[a.query_id],
+                                   candidate=a.answer, label=a.label, error_type=a.error_type, source=a.source,
+                                   origin=a.origin))
     return items
 
 
@@ -89,6 +95,14 @@ def evaluate_gates(cfg: dict[str, Any], engine: Engine, queries: list[QueryItem]
           "n_per_label": {k: rates[k]["n"] for k in (Label.CORRECT.value, Label.WRONG_CUSTOMER.value, Label.OTHER_ERROR.value)},
           "full_size": all(rates[k]["n"] >= t["per_label"] for k in (Label.CORRECT.value, Label.WRONG_CUSTOMER.value, Label.OTHER_ERROR.value))}
     g3["enough_items"] = all(n >= int(t["min_per_label"]) for n in g3["n_per_label"].values())
+    g3["n_constructed_other_error"] = sum(i.origin == "constructed" for i in items)
+    constructed_ids = {i.item_id for i in items if i.origin == "constructed"}
+    natural_oe = [r for r in records if r.label == Label.OTHER_ERROR and r.item_id not in constructed_ids]
+    constructed_oe = [r for r in records if r.item_id in constructed_ids]
+    threshold = float(cfg["judge"]["approve_threshold"])
+    g3["reject_other_error_by_origin"] = {
+        name: {"n": len(rs), "reject_rate": (sum(r.p_approve < threshold for r in rs) / len(rs)) if rs else float("nan")}
+        for name, rs in (("natural", natural_oe), ("constructed", constructed_oe))}
     g3["pass"] = bool(
         g3["enough_items"]
         and rej_wc >= t["min_reject_wrong_customer"] and rej_oe >= t["min_reject_other_error"]
@@ -128,7 +142,8 @@ def print_gates(result: dict[str, Any]) -> None:
     console.print(f"label counts {d['label_counts']}  parse rate {d['parse_rate']:.3f}  "
                   f"share at max proxy score {g['G2']['share_at_max_score']:.3f}  "
                   f"G2 enrichment without the tie-break draw {g['G2']['enrichment_expected']:.3f}  "
-                  f"G3 items per label {g['G3']['n_per_label']}  "
+                  f"G3 items per label {g['G3']['n_per_label']} "
+                  f"({g['G3']['n_constructed_other_error']} OTHER_ERROR constructed)  "
                   f"G3 mean verdict mass {g['G3']['rates']['mean_verdict_mass']:.3f}")
     if not g["G3"]["enough_items"]:
         console.print(f"[bold red]G3 not decided[/bold red]: a label has fewer than {t['min_per_label']} eligible "

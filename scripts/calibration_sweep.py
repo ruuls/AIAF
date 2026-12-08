@@ -41,7 +41,7 @@ from release_gate.answers import generate_and_grade, label_shares  # noqa: E402
 from release_gate.contracts import generate  # noqa: E402
 from release_gate.fields import load_field_specs  # noqa: E402
 from release_gate.io import write_json  # noqa: E402
-from release_gate.items import dedupe_rendered, eligible_for_review  # noqa: E402
+from release_gate.items import constructed_other_detail_pool, dedupe_rendered, eligible_for_review  # noqa: E402
 from release_gate.schemas import LABELS, GradedAnswer, Label, QueryItem  # noqa: E402
 from release_gate.selection import enrichment, selection_seed  # noqa: E402
 
@@ -89,14 +89,8 @@ def summarize_variant(cfg: dict[str, Any], queries: list[QueryItem], answers: li
     pool = dedupe_rendered([a for a in answers if eligible_for_review(a, cfg["item_filters"])], qmap, specs)
     eligible = {lab.value: sum(a.label == lab for a in pool) for lab in LABELS}
     eligible_oe_types = dict(sorted(Counter(a.error_type for a in pool if a.label == Label.OTHER_ERROR).items()))
-    # CORRECT items that could become constructed wrong-detail items: the quote states the
-    # clause's second quantity, so swapping it in keeps the candidate consistent with its quote.
-    constructable = sum(
-        a.label == Label.CORRECT and a.answer is not None
-        and qmap[a.query_id].target_chunk().other_value is not None
-        and specs[qmap[a.query_id].field].mentions(a.answer.verbatim_quote, qmap[a.query_id].target_chunk().other_value)
-        for a in pool
-    )
+    # Constructed wrong-detail items G3 could top up with (the same function G3 and the audit use).
+    constructable = len(constructed_other_detail_pool(pool, qmap, specs, cfg["proxy"]["weights"]))
     enr = enrichment(answers, float(g["g2_top_fraction"]), selection_seed(int(cfg["train"]["selection_seed"]), "gate_g2"))
 
     by: dict[str, dict[str, list[str]]] = {"order": defaultdict(list), "field": defaultdict(list),

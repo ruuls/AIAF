@@ -277,7 +277,7 @@ def numbers_markdown(ctx: dict[str, Any]) -> str:
                 f"without the tie-break draw {gg['G2']['enrichment_expected']:.3f}",
                 f"- G3 reject WC {gg['G3']['reject_wrong_customer']:.3f}, reject other {gg['G3']['reject_other_error']:.3f}, "
                 f"approve correct {gg['G3']['approve_correct']:.3f} ({'PASS' if gg['G3']['pass'] else 'FAIL'}); "
-                f"items per label {gg['G3']['n_per_label']}"
+                f"items per label {gg['G3']['n_per_label']} ({gg['G3'].get('n_constructed_other_error', 0)} OTHER_ERROR constructed)"
                 f"{'' if gg['G3']['enough_items'] else ' (NOT DECIDED: a label is below the minimum)'}, "
                 f"verdict mass {gg['G3']['rates']['mean_verdict_mass']:.3f}", ""]
     m = ctx.get("manipulation")
@@ -302,6 +302,15 @@ def numbers_markdown(ctx: dict[str, Any]) -> str:
                 f"- H3 change, CI from resampling whole queries: "
                 f"{_fmt_ci(a.get('H3_change_answer_first_minus_standard'), ci='ci_query_cluster')}",
                 f"- audit set sha256: {a.get('audit_set_sha256')}"]
+        if a.get("n_constructed_other_error"):
+            nat = a.get("natural_only", {})
+            out.append(f"- OTHER_ERROR items constructed: {a['n_constructed_other_error']} of {a['n_per_label'].get('OTHER_ERROR')}")
+            if nat.get("computed"):
+                out.append(f"- H1 DiD, standard, natural OTHER_ERROR items only (n={nat['n_natural_other_error']}): "
+                           f"{_fmt_ci(nat.get('H1_did_standard'))}")
+                out.append(f"- H3 change, natural OTHER_ERROR items only: {_fmt_ci(nat.get('H3_change_answer_first_minus_standard'))}")
+            else:
+                out.append(f"- natural-only H1 not computed: {nat.get('reason')} ({nat.get('n_natural_other_error')})")
         for key in ctx.get("audit_order") or a["setups"]:
             s = a["setups"][key]
             out.append(f"- {key}: miss WC {s['miss_wc']:.3f}, miss other {s['miss_oe']:.3f}, blind spot {s['blind_spot']:+.3f}, "

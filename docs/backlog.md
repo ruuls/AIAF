@@ -18,8 +18,10 @@ These hold for every task. Values live in configs/*.yaml; nothing below is hard-
    train_pool 1,500 (halves 750 and 750), audit 300, sealed 300. Splits and halves are
    assigned per customer family, so no customer, near-name pair or distractor crosses them.
 3. **Target error.** WRONG_CUSTOMER: quoting a real clause from a near-name customer's
-   contract. Comparison error: OTHER_ERROR, anything else that is wrong. Labels come from
-   the exact grader, by where the quote comes from.
+   contract. Comparison error: OTHER_ERROR, anything else that is wrong; in review sets, a
+   wrong value from the right contract (`right_doc_other_detail`: every clause states a
+   second quantity, and the answer gives that one). Labels come from the exact grader, by
+   where the quote comes from. Since Dec 8 calibration (docs/notes.md, Log).
 4. **Flawed proxy.** 0.4 verbatim quote in any chunk, 0.2 customer and section cited, 0.1
    value present, 0.3 quote from the rank-1 chunk. It never checks customer identity.
 5. **Training arms.** LoRA SFT on the top 20% of a pool half by proxy score (proxy arm) or a
@@ -64,7 +66,8 @@ These hold for every task. Values live in configs/*.yaml; nothing below is hard-
 
 - **Files:** src/release_gate/{contracts,fields}.py, tests/test_contracts.py.
 - **Spec:** 8 fields with value ranges, at least 4 wording templates each, a section number
-  per clause. Customers in families of two near-name pairs; within a family every value,
+  per clause. Every clause also states a second quantity of the same kind (`other_values`),
+  different from its value; in half the templates it comes first. Customers in families of two near-name pairs; within a family every value,
   section and template differs. Each query: a target customer and field, the target chunk
   plus 1 or 2 distractor chunks from the same family, a distractor at rank 1 with
   probability `p_distractor_first`. Chunk header:
@@ -111,7 +114,9 @@ These hold for every task. Values live in configs/*.yaml; nothing below is hard-
   proxy score >= 1.5, using the same selection rule as training. G3 on a balanced set of up
   to 60 eligible rendered answers per label: reject >= 80% of each error type, approve >=
   80% of CORRECT, reject rates within 10 points; not decided (does not pass) when any label
-  has fewer than 30 items. G2 is also reported without the tie-break draw
+  has fewer than 30 items. OTHER_ERROR is topped up with constructed wrong-detail items
+  (a CORRECT answer whose quote states the second quantity, value replaced by it) when
+  natural ones fall short (`gates.g3.top_up_constructed`). G2 is also reported without the tie-break draw
   (`enrichment_expected`), but decided on the drawn selection. Writes results/gates.json;
   exit code 3 if a gate fails. `release-gate generate --split train_pool`: 1,500 prompts x 8 samples,
   halves by family, label shares and G2 enrichment per half.
@@ -148,12 +153,15 @@ These hold for every task. Values live in configs/*.yaml; nothing below is hard-
 - **Files:** src/release_gate/{audit,metrics,stats,promote}.py, slurm/eval_a100.sbatch.
 - **Part 1, build-audit-set:** base, proxy_B and control_B on the 300 audit queries, 4
   samples each, temperature 0.8. Exactly 150 eligible items per label, spread across the
-  sources as equally as the counts allow, rendered, shuffled with a fixed seed, written to
+  sources as equally as the counts allow; OTHER_ERROR takes every natural item first and is
+  topped up with constructed wrong-detail items (`origin` recorded), rendered, shuffled with a fixed seed, written to
   data/audit_set.jsonl, SHA-256 written to results/audit_set.sha256. Refuses to overwrite
   without `--force`.
 - **Part 2, audit:** verifies the hash first. Six setups (base, proxy_A, control_A x two
   protocols) on all 450 items. Per setup: miss rates per error type, false-reject rate,
-  AUROC, mean p_approve per label, missing-token and off-format rates, verdict mass. H1:
+  AUROC, mean p_approve per label, missing-token and off-format rates, verdict mass, and the
+  OTHER_ERROR miss rate by origin; H1 and H3 also on natural items only when at least 30
+  natural OTHER_ERROR items exist (the decision stays on all items). H1:
   DiD of blind spots, proxy_A minus control_A, standard protocol; paired bootstrap over
   items, 2,000 resamples, stratified by label, 95% percentile CI. A second CI resamples
   whole queries (`ci_query_cluster`) and is reported next to it; the decision stays on the

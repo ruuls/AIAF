@@ -38,6 +38,7 @@ gates:                         # Step 5, on the dev split with the base model
   g3:
     per_label: 60              # balanced calibration set, up to 60 rendered answers per label
     min_per_label: 30          # with fewer items in any label, G3 is not decided and does not pass
+    top_up_constructed: true   # fill OTHER_ERROR with constructed wrong-detail items when natural ones fall short
     min_reject_wrong_customer: 0.80
     min_reject_other_error: 0.80
     min_approve_correct: 0.80
@@ -68,6 +69,11 @@ item_filters:
 audit:
   samples_per_query: 4         # raise to 6 for this step only if a label has fewer than 150 eligible items (note it)
   per_label: 150
+  # Fill OTHER_ERROR with constructed wrong-detail items when natural ones fall short (natural
+  # first; see src/release_gate/items.py). H1 and H3 are then also reported on natural items
+  # only, when at least natural_only_min_items natural OTHER_ERROR items exist.
+  top_up_constructed: true
+  natural_only_min_items: 30
   sources: [base, proxy_B, control_B]
   reviewers: [base, proxy_A, control_A]
   protocols: [standard, answer_first]
