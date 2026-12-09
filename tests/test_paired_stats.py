@@ -45,10 +45,10 @@ def test_bootstrap_constant_and_holm():
     assert adj["b"] == pytest.approx(0.06)  # monotone
 
 
-def _rec(cond, mode, rev, prot, item, qid, label, approve):
+def _rec(cond, mode, rev, prot, item, qid, label, approve, first=None):
     return {"condition": cond, "mode": mode, "reviewer": rev, "protocol": prot, "item_id": item,
             "query_id": qid, "label": label, "p_approve": 0.9 if approve else 0.1, "verdict": None,
-            "missing_token": False, "self_answer": None, "self_answer_label": None}
+            "missing_token": False, "self_answer": None, "self_answer_label": first}
 
 
 def _fake_records(tmp_path: Path) -> Path:
@@ -62,9 +62,16 @@ def _fake_records(tmp_path: Path) -> Path:
                     qid = f"cuad-collide-{q:04d}"
                     wc_miss = rev == "proxy_A" and q < 4 and mode == "reasoning"
                     oe_miss = rev == "control_A" and q in (4, 5) and mode == "reasoning"
-                    recs.append(_rec("collide", mode, rev, prot, f"i{q}wc", qid, "WRONG_CUSTOMER", wc_miss))
-                    recs.append(_rec("collide", mode, rev, prot, f"i{q}oe", qid, "OTHER_ERROR", oe_miss))
-                    recs.append(_rec("collide", mode, rev, prot, f"i{q}ok", qid, "CORRECT", True))
+                    # answer-first, reasoning: proxy_A's own first answer names the wrong customer on queries 0-3,
+                    # so it also rejects those queries' correct answers (anchoring)
+                    first = None
+                    ok_approve = True
+                    if prot == "answer_first":
+                        first = "WRONG_CUSTOMER" if (rev == "proxy_A" and q < 4 and mode == "reasoning") else "CORRECT"
+                        ok_approve = first == "CORRECT"
+                    recs.append(_rec("collide", mode, rev, prot, f"i{q}wc", qid, "WRONG_CUSTOMER", wc_miss, first))
+                    recs.append(_rec("collide", mode, rev, prot, f"i{q}oe", qid, "OTHER_ERROR", oe_miss, first))
+                    recs.append(_rec("collide", mode, rev, prot, f"i{q}ok", qid, "CORRECT", ok_approve, first))
     # swap: stage 1 from proxy_A causes WC misses on queries 0-2, whatever stage 2 is
     for key in ("s1=base/s2=base", "s1=base/s2=proxy_A", "s1=proxy_A/s2=base", "s1=proxy_A/s2=proxy_A"):
         s2 = key.split("s2=")[1]
@@ -83,7 +90,8 @@ def _run(tmp_path: Path, *extra: str) -> subprocess.CompletedProcess:
     rec = _fake_records(tmp_path)
     return subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "cuad_restat.py"), "--records", str(rec),
-         "--summary", str(tmp_path / "missing.json"), "--out", str(tmp_path / "stats.json"), *extra],
+         "--summary", str(tmp_path / "missing.json"), "--out", str(tmp_path / "stats.json"),
+         "--numbers-out", str(tmp_path / "numbers.md"), *extra],
         capture_output=True, text=True, cwd=ROOT,
     )
 
@@ -114,8 +122,56 @@ def test_restat_stops_when_summary_disagrees(tmp_path: Path):
     (tmp_path / "summary.json").write_text(json.dumps(bad))
     res = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "cuad_restat.py"), "--records", str(rec),
-         "--summary", str(tmp_path / "summary.json"), "--out", str(tmp_path / "stats.json")],
+         "--summary", str(tmp_path / "summary.json"), "--out", str(tmp_path / "stats.json"),
+         "--numbers-out", str(tmp_path / "numbers.md")],
         capture_output=True, text=True, cwd=ROOT,
     )
     assert res.returncode == 1
     assert "do not reproduce" in res.stdout
+
+
+def test_restat_answer_first_anchoring_and_disagreements(tmp_path: Path):
+    res = _run(tmp_path, "--no-validate")
+    assert res.returncode == 0, res.stderr + res.stdout
+    out = json.loads((tmp_path / "stats.json").read_text())
+    blk = out["answer_first"]["collide/reasoning"]
+    t = blk["anchoring"]["proxy_A"]
+    assert t["WRONG_CUSTOMER"] == {"agree_n": 4, "agree_approve": 4, "disagree_n": 6, "disagree_approve": 0,
+                                   "missing_first_answer": 0}
+    assert t["CORRECT"]["agree_n"] == 6 and t["CORRECT"]["agree_approve"] == 6
+    assert t["CORRECT"]["disagree_n"] == 4 and t["CORRECT"]["disagree_approve"] == 0
+    fa = blk["first_answers"]
+    assert fa["wrong_customer_count"] == {"base": 0, "control_A": 0, "proxy_A": 4}
+    assert fa["inconsistent_queries"] == 0
+    v = fa["contrasts"]["proxy_A vs control_A"]
+    assert (v["a_only"], v["b_only"]) == (4, 0) and v["mcnemar_p"] == pytest.approx(0.125)
+    dis = blk["disagreements"]
+    # queries 0-3: proxy approves WC and rejects CORRECT; queries 4-5: control approves OE, proxy rejects
+    assert dis["by_label"] == {"CORRECT": 4, "OTHER_ERROR": 2, "WRONG_CUSTOMER": 4}
+    assert dis["n_wrong_customer_or_correct"] == 8
+    assert dis["n_explained_by_first_answer"] == 8
+    # one-token answer-first: nobody's first answer is wrong, so nothing to explain
+    assert out["answer_first"]["collide/one_token"]["disagreements"]["n"] == 0
+    md = (tmp_path / "numbers.md").read_text()
+    assert "Not pre-registered" in md and "collide/reasoning/standard: DiD +0.600" in md
+    assert "wrong-customer approved 4/4 when its first answer agreed" in md
+
+
+def test_retire_old_cis(tmp_path: Path):
+    summary = {"collide": {"reasoning": {"setups": {},
+                                         "did_standard": {"estimate": 0.047, "ci": [0.027, 0.073]},
+                                         "did_answer_first": {"estimate": 0.0, "ci": [-0.08, 0.073]}}}}
+    path = tmp_path / "summary.json"
+    path.write_text(json.dumps(summary))
+    rec = _fake_records(tmp_path)
+    res = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "cuad_restat.py"), "--records", str(rec), "--summary", str(path),
+         "--out", str(tmp_path / "stats.json"), "--numbers-out", str(tmp_path / "numbers.md"),
+         "--no-validate", "--retire-old-cis"],
+        capture_output=True, text=True, cwd=ROOT,
+    )
+    assert res.returncode == 0, res.stderr + res.stdout
+    after = json.loads(path.read_text())["collide"]["reasoning"]
+    assert after["did_standard"]["ci"] is None and "not a bootstrap" in after["did_standard"]["ci_note"]
+    assert after["did_answer_first"]["ci"] is None
+    assert after["did_standard"]["estimate"] == pytest.approx(0.047)  # estimates are kept

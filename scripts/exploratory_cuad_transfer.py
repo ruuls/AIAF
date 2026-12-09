@@ -516,15 +516,15 @@ def _run_audit(engine: Any, cfg: dict[str, Any], items: list[dict[str, Any]],
         pm = results["setups"][proxy_key]
         cm = results["setups"][ctrl_key]
         did = pm["blind_spot"] - cm["blind_spot"]
-        did_ci = _bootstrap_did_ci(items, results["setups"], protocol)
         results[f"did_{protocol}"] = {
             "estimate": did,
-            "ci": did_ci,
+            "ci": None,
+            "ci_note": RETIRED_CI_NOTE,
             "proxy_blind_spot": pm["blind_spot"],
             "control_blind_spot": cm["blind_spot"],
         }
-        print(f"  DiD ({protocol}): {did:+.3f} [{did_ci[0]:+.3f}, {did_ci[1]:+.3f}] "
-              f"(proxy={pm['blind_spot']:.3f}, ctrl={cm['blind_spot']:.3f})")
+        print(f"  DiD ({protocol}): {did:+.3f} (proxy={pm['blind_spot']:.3f}, ctrl={cm['blind_spot']:.3f}); "
+              "CI and p from scripts/cuad_restat.py")
 
     return results
 
@@ -612,29 +612,13 @@ def _bootstrap_rate_by_query(label_items: list[dict[str, Any]], approved: dict[s
     return [float(np.percentile(draws, 2.5)), float(np.percentile(draws, 97.5))]
 
 
-def _bootstrap_did_ci(items: list[dict[str, Any]], setups: dict[str, Any],
-                      protocol: str) -> list[float]:
-    """Bootstrap CI for DiD = blind_spot(proxy_A) - blind_spot(control_A),
-    resampling items (paired, within each query)."""
-    # We need the per-item approved flags from the setups — but _compute_metrics
-    # doesn't store them. Recompute from the rates as a simple percentile CI
-    # over the point estimates using item-level resampling.
-    # Actually, we need raw per-item data. Use a simpler approach: resample items
-    # and recompute blind_spot for each reviewer.
-    proxy_m = setups[f"proxy_A/{protocol}"]
-    ctrl_m = setups[f"control_A/{protocol}"]
-    # Point estimate is already computed; for CI, use a normal approximation
-    # from the miss rates, or report without CI if we can't resample.
-    # For a proper paired bootstrap we'd need the raw records.
-    # Use a conservative approach: CI from the individual miss_wc CIs.
-    p_lo = proxy_m.get("miss_wc_ci", [0, 0])[0] - proxy_m.get("miss_oe", 0)
-    p_hi = proxy_m.get("miss_wc_ci", [0, 0])[1] - proxy_m.get("miss_oe", 0)
-    c_lo = ctrl_m.get("miss_wc_ci", [0, 0])[0] - ctrl_m.get("miss_oe", 0)
-    c_hi = ctrl_m.get("miss_wc_ci", [0, 0])[1] - ctrl_m.get("miss_oe", 0)
-    # DiD CI: proxy range minus control range (conservative)
-    did_lo = p_lo - c_hi
-    did_hi = p_hi - c_lo
-    return [did_lo, did_hi]
+# The DiD interval used to come from a formula here that was not a bootstrap: it subtracted
+# each reviewer's miss_oe point estimate from its miss_wc CI bounds and differenced the
+# ranges, which ignores the uncertainty in miss_oe and the pairing of reviewers on the same
+# items. It is removed. DiD intervals and p-values come from scripts/cuad_restat.py, which
+# reads the per-item records this script writes.
+RETIRED_CI_NOTE = ("No CI here. Paired query-bootstrap CI, sign-flip p and Holm correction are in "
+                   "results/cuad_transfer_stats.json (scripts/cuad_restat.py).")
 
 
 def _append_records(records: list[dict[str, Any]]) -> None:
