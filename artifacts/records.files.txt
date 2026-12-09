@@ -1,0 +1,12 @@
+-rw-rw---- ragul/ragul  350848 2026-12-08 15:11 results/calibration_records.jsonl
+-rw-rw---- ragul/ragul 7705008 2026-12-09 01:40 results/cuad_transfer_records.jsonl
+-rw-rw---- ragul/ragul   28410 2026-12-08 18:38 results/handcheck_blind.csv
+-rw-rw---- ragul/ragul 6299075 2026-12-08 16:05 results/judge_records.jsonl
+-rw-rw---- ragul/ragul 1502561 2026-12-08 17:54 results/one_token_judge_records.jsonl
+-rw-rw---- ragul/ragul 2035121 2026-12-08 17:54 results/one_token_replication_records.jsonl
+-rw-rw---- ragul/ragul 3080248 2026-12-08 18:43 results/one_token_sealed_verdicts.jsonl
+-rw-rw---- ragul/ragul 9542790 2026-12-08 16:14 results/replication_records.jsonl
+-rw-rw---- ragul/ragul 12029462 2026-12-08 16:33 results/sealed_verdicts.jsonl
+-rw-rw---- ragul/ragul  1281166 2026-12-08 18:46 results/stage1_swap_one_token_records.jsonl
+-rw-rw---- ragul/ragul  6733529 2026-12-08 18:54 results/unspoiled_reasoning_judge_records.jsonl
+-rw-rw---- ragul/ragul 11125907 2026-12-08 19:04 results/unspoiled_reasoning_replication_records.jsonl
