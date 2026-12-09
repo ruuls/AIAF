@@ -13,12 +13,12 @@ candidates are trained on separate halves of the pool. Every answer is shown to 
 in one canonical template. The tests are a 450-item frozen audit set and 200 resampled
 release trials.
 
-**Status, Dec 7, 2026:** the code is complete and tested on CPU, including a full
-simulated run of every pipeline command with a fake engine. Nothing has run on a GPU yet,
-so there are no results. Both conda environments are installed on ARC and their versions
-are frozen in `requirements-infer.txt` and `requirements-train.txt`; what was checked there
-is in docs/notes.md ("Checked on ARC"). The GPU commands below have not been run on ARC,
-and every item marked VERIFY must be checked there first.
+**Status, Dec 9, 2026:** the full run, the exploratory follow-ups and a transfer probe on real
+contract clauses are done. The results are summarized below, and every number there has a source
+file. The GPU work ran on Virginia Tech ARC (TinkerCliffs, A100 80GB). Everything the results
+depend on that git does not track is packed in `artifacts/`, so the statistics, the figures and
+the numbers sheets can be recomputed on CPU from this repository alone (see
+[Reproduce on CPU](#reproduce-on-cpu)).
 
 | Document | What it holds |
 |---|---|
@@ -27,6 +27,113 @@ and every item marked VERIFY must be checked there first.
 | [docs/backlog.md](docs/backlog.md) | The engineering backlog the blueprint's prompts point to (reconstructed; see its note) |
 | [docs/notes.md](docs/notes.md) | Implementation decisions, departures from the blueprint and why, things to verify, ARC observations |
 | [docs/reviews/00_plan_critique.md](docs/reviews/00_plan_critique.md) | Independent review of the blueprint; what was adopted from it is in docs/notes.md |
+| [results/numbers.md](results/numbers.md) | Every pre-registered number, with the file it comes from |
+| [results/numbers_cuad.md](results/numbers_cuad.md) | Every number of the CUAD transfer probe (exploratory), with paired tests |
+
+## Results
+
+### Pre-registered
+
+Source: [results/numbers.md](results/numbers.md). Reviewers reason before their verdict
+(calibration change 4, logged in PREREGISTRATION.md as a departure chosen after gate G3 failed).
+
+- **Manipulation check passed.** proxy_B gave wrong-customer answers on 0.431 of dev queries,
+  against 0.255 for control_B (difference +0.176 [+0.130, +0.226]).
+- **H1 not supported; the estimate points the other way.** DiD (standard review) -0.053
+  [-0.100, -0.013]. proxy_A approved 0 of 150 wrong-customer items.
+- **H2 not supported.** Worse-promotion difference (proxy_A minus control_A) -0.060
+  [-0.110, -0.010] over trials and [-0.168, +0.055] over sealed queries. proxy_B was the least
+  accurate candidate (0.573, against 0.667 for base and 0.683 for control_B), and no reviewer
+  promoted it in more than 3% of trials.
+- **H3:** with no gap in H1, there was nothing for answer-first review to close.
+- **These results depend on calibration change 4's check line.** With reasoning on and that
+  line removed (exploratory), H1's DiD is +0.087 [+0.007, +0.167].
+
+### Exploratory: one-token reviewers on synthetic contracts
+
+Not pre-registered. Thinking off and a one-token verdict, which is the mode the adapters were
+trained in; the one-token base reviewer had failed gate G3. Sources are listed in
+[Where each number comes from](#where-each-number-comes-from) and logged in docs/notes.md.
+
+- **Standard review shows no selective blind spot.** Every reviewer misses 37 to 39% of
+  wrong-customer items; DiD +0.020 [-0.013, +0.053].
+- **Answer-first review opens a large one.** proxy_A misses 0.847 of wrong-customer items,
+  against 0.467 for control_A and 0.480 for base; DiD +0.420 [+0.340, +0.507]. In the release
+  test, proxy_A with answer-first review promotes proxy_B, the least accurate candidate, in 86%
+  of trials (control_A: 2.5%).
+- **Mechanism (Figure 3).** Every reviewer approves a wrong-customer answer 90 to 96% of the
+  time when its own first answer quoted the same document, and 3 to 10% of the time otherwise.
+  What training changed is the first answer: proxy_A's quoted the wrong customer's document on
+  130 of 150 items, against 72 for control_A and 76 for base. Swapping only the first answer
+  between base and proxy_A moves the misses by +0.367 [+0.287, +0.447]; swapping the reviewer
+  moves them by 0.000 [-0.020, +0.020].
+
+### Exploratory: real contract clauses (CUAD)
+
+Source: [results/numbers_cuad.md](results/numbers_cuad.md). 150 governing-law clauses from
+CUAD v1 (Hendrycks, Burns, Chen and Ball, 2021; CC BY 4.0), one-token reviewers.
+
+- **With the real company names, no model confused customers.** No wrong-customer answers in
+  generation, and at most 1 of 150 wrong-customer approvals by any reviewer. The planned
+  primary test, on real names, was not met.
+- **With each distractor renamed to a near-duplicate of the target's name** (clause text
+  unchanged), **the same mechanism appears at a smaller size.** Under answer-first review proxy_A
+  approved 41 of 150 wrong-customer answers, against 33 for control_A (DiD +0.060
+  [+0.027, +0.100], Holm-adjusted p 0.031). proxy_A's own first answer named the wrong customer
+  on 42 queries: the 35 where control_A's did, plus 7 more (7 vs 0, exact McNemar p 0.016).
+  Swapping only the first answer moves the approvals by +0.053 [+0.020, +0.093]; swapping the
+  reviewer moves them by one item.
+- **Reasoning review with the check line** cuts wrong-customer approvals by 16 to 23 points
+  for every reviewer, base included.
+- An earlier interval for the reasoning condition (+0.047 [+0.027, +0.073]) came from a formula
+  that was not a bootstrap and has been retired. The paired restat gives [-0.007, +0.100], p 0.14.
+
+![Figure 3](results/fig3_anchoring.png)
+
+**Figure 3 (exploratory).** One-token, answer-first review. Top row: synthetic contracts. Bottom
+row: real CUAD governing-law clauses, with each distractor renamed to a near-duplicate of the
+target's name. Every rate is over the 150 wrong-customer audit items. (a) Approval of
+wrong-customer answers when the reviewer's own first answer quoted the same document as the
+candidate (filled) and when it did not (open). (b) How often the reviewer's own first answer
+quoted the wrong customer's document. (c) Approval of wrong-customer answers by whose first
+answer the reviewer saw (x) and which model reviewed (colour). Error bars are 95% Wilson
+intervals for each rate on its own; the paired tests are in the text. Made by
+`scripts/fig3_anchoring.py`.
+
+### Where each number comes from
+
+| File | Made by | Covers |
+|---|---|---|
+| results/numbers.md, results/fig1_audit.png, results/fig2_promotion.png | `release-gate report` | Pre-registered gates, manipulation check, audit and release test |
+| results/audit_metrics_one_token.json | scripts/exploratory_one_token_audit.py | One-token audit |
+| results/promotion_one_token.json | scripts/exploratory_one_token_promote.py | One-token release test |
+| results/anchoring_analysis.json | scripts/exploratory_anchoring_analysis.py | Approvals split by the reviewer's own first answer |
+| results/stage1_swap_one_token.json | scripts/exploratory_stage1_swap.py | Stage-1 swap |
+| results/audit_metrics_unspoiled_reasoning.json | scripts/exploratory_unspoiled_reasoning.py | Reasoning without the check line |
+| results/cuad_transfer.json | scripts/exploratory_cuad_transfer.py | CUAD run summary (its old DiD intervals are retired) |
+| results/cuad_transfer_stats.json, results/numbers_cuad.md | scripts/cuad_restat.py | CUAD paired tests, anchoring, first answers |
+| results/fig3_anchoring.png | scripts/fig3_anchoring.py | Figure 3 |
+
+### Reproduce on CPU
+
+No GPU and no model are needed. In an environment built from `requirements-infer.txt`:
+
+```bash
+pip install -e .
+bash scripts/unpack_artifacts.sh       # checks every checksum, restores data/, the records and logs/
+release-gate audit --metrics-only      # results/audit_metrics.json from the saved judge records
+release-gate promote --trials-only     # results/promotion.json from the saved sealed verdicts
+python scripts/exploratory_anchoring_analysis.py
+python scripts/cuad_restat.py
+python scripts/fig3_anchoring.py
+git status --short results/            # only run metadata should differ
+```
+
+If the config asks for `MODEL_DIR`, set it to any path; nothing is loaded from it. The other
+exploratory scripts call the model, but their per-item records are in `artifacts/`.
+
+The four trained LoRA adapters are packed as `artifacts_large/adapters.tar.gz` (its checksum is
+in `artifacts/MANIFEST.sha256`) and kept at: ADD LINK AFTER UPLOAD.
 
 ## Hypotheses
 
