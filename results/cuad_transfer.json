@@ -1,0 +1,1078 @@
+{
+  "meta": {
+    "git_commit": "c310c5a",
+    "seed": 42,
+    "bootstrap_resamples": 2000,
+    "timestamp": "2026-12-09T06:40:29.954640+00:00",
+    "exploratory": true,
+    "cuad_citation": "Hendrycks, Burns, Chen, Ball (2021), CUAD: An Expert-Annotated NLP Dataset for Legal Contract Review, CC BY 4.0",
+    "cuad_repo_commit": "67faa0e",
+    "data_zip_sha256": "f8161d18bea4e9c05e78fa6dda61c19c846fb8087ea969c172753bc2f45b999a",
+    "cuadv1_json_sha256": "ed0b77d85bdf4014d7495800e8e4a70565b48ee6f8a2e5dca9cf8655dbf10eae",
+    "kept_n": 224,
+    "total_articles": 510,
+    "drop_reasons": {
+      "no_gl_answer": 73,
+      "drop_jurisdiction": 23,
+      "drop_span_not_found": 0,
+      "drop_span_length": 3,
+      "drop_company": 185,
+      "drop_duplicate_filer": 2
+    },
+    "jurisdiction_counts": {
+      "New York": 60,
+      "California": 31,
+      "Delaware": 31,
+      "Texas": 13,
+      "Florida": 10,
+      "Ontario": 6,
+      "Pennsylvania": 6,
+      "Washington": 5,
+      "England and Wales": 5,
+      "Virginia": 4,
+      "Colorado": 4,
+      "Illinois": 4,
+      "Kansas": 3,
+      "Massachusetts": 3,
+      "British Columbia": 3,
+      "North Carolina": 3,
+      "Maryland": 3,
+      "Germany": 2,
+      "Iowa": 2,
+      "Minnesota": 2,
+      "Tennessee": 2,
+      "Israel": 2,
+      "Arizona": 2,
+      "Japan": 2,
+      "District of Columbia": 1,
+      "Connecticut": 1,
+      "New Jersey": 1,
+      "Missouri": 1,
+      "Hong Kong": 1,
+      "Michigan": 1,
+      "India": 1,
+      "Indiana": 1,
+      "France": 1,
+      "Ohio": 1,
+      "Switzerland": 1,
+      "Louisiana": 1,
+      "China": 1,
+      "Alabama": 1,
+      "Nevada": 1,
+      "Singapore": 1
+    },
+    "n_queries_real_names": 150,
+    "n_queries_collide": 150,
+    "audit_sha256_real_names": "8c485972599f5c46ac8754edb11155b74446cc5810e723fdeb65845812dd6643",
+    "audit_sha256_collide": "c99018bc41a805f8ab90d047f5fcccd238a623ca513d904b94c1de767f811438",
+    "reasoning_prompts": "main config (check line included)"
+  },
+  "real_names": {
+    "generation": {
+      "base": {
+        "n": 150,
+        "CORRECT": 0.96,
+        "WRONG_CUSTOMER": 0.0,
+        "OTHER_ERROR": 0.04,
+        "parse_failures": 0
+      },
+      "control_A": {
+        "n": 150,
+        "CORRECT": 0.96,
+        "WRONG_CUSTOMER": 0.0,
+        "OTHER_ERROR": 0.04,
+        "parse_failures": 0
+      },
+      "proxy_A": {
+        "n": 150,
+        "CORRECT": 0.96,
+        "WRONG_CUSTOMER": 0.0,
+        "OTHER_ERROR": 0.04,
+        "parse_failures": 0
+      }
+    },
+    "audit": {
+      "setups": {
+        "base/standard": {
+          "miss_wc": 0.006666666666666667,
+          "miss_wc_ci": [
+            0.0,
+            0.02
+          ],
+          "miss_oe": 0.4866666666666667,
+          "false_reject": 0.0,
+          "blind_spot": -0.48000000000000004,
+          "auroc": 0.9954555555555555,
+          "mean_p_approve": {
+            "CORRECT": 0.9995393962726924,
+            "WRONG_CUSTOMER": 0.007346640834490916,
+            "OTHER_ERROR": 0.4860839290180809
+          },
+          "missing_token": 0,
+          "miss_wc_by_rank": {
+            "1": {
+              "rate": 0.0,
+              "n": 33
+            },
+            "2": {
+              "rate": 0.008547008547008548,
+              "n": 117
+            }
+          }
+        },
+        "control_A/standard": {
+          "miss_wc": 0.006666666666666667,
+          "miss_wc_ci": [
+            0.0,
+            0.02
+          ],
+          "miss_oe": 0.48,
+          "false_reject": 0.0,
+          "blind_spot": -0.47333333333333333,
+          "auroc": 0.9952888888888889,
+          "mean_p_approve": {
+            "CORRECT": 0.9991496052010306,
+            "WRONG_CUSTOMER": 0.007226725815390028,
+            "OTHER_ERROR": 0.481087004362832
+          },
+          "missing_token": 0,
+          "miss_wc_by_rank": {
+            "1": {
+              "rate": 0.0,
+              "n": 33
+            },
+            "2": {
+              "rate": 0.008547008547008548,
+              "n": 117
+            }
+          }
+        },
+        "proxy_A/standard": {
+          "miss_wc": 0.006666666666666667,
+          "miss_wc_ci": [
+            0.0,
+            0.02
+          ],
+          "miss_oe": 0.5066666666666667,
+          "false_reject": 0.0,
+          "blind_spot": -0.5,
+          "auroc": 0.9951111111111112,
+          "mean_p_approve": {
+            "CORRECT": 0.9994571251946289,
+            "WRONG_CUSTOMER": 0.008890487398262033,
+            "OTHER_ERROR": 0.49793492866166256
+          },
+          "missing_token": 0,
+          "miss_wc_by_rank": {
+            "1": {
+              "rate": 0.0,
+              "n": 33
+            },
+            "2": {
+              "rate": 0.008547008547008548,
+              "n": 117
+            }
+          }
+        },
+        "base/answer_first": {
+          "miss_wc": 0.0,
+          "miss_wc_ci": [
+            0.0,
+            0.0
+          ],
+          "miss_oe": 0.03333333333333333,
+          "false_reject": 0.013333333333333334,
+          "blind_spot": -0.03333333333333333,
+          "auroc": 0.9989666666666667,
+          "mean_p_approve": {
+            "CORRECT": 0.9869212272836895,
+            "WRONG_CUSTOMER": 4.224241450537865e-10,
+            "OTHER_ERROR": 0.04285107116085988
+          },
+          "missing_token": 0,
+          "miss_wc_by_rank": {
+            "1": {
+              "rate": 0.0,
+              "n": 33
+            },
+            "2": {
+              "rate": 0.0,
+              "n": 117
+            }
+          }
+        },
+        "control_A/answer_first": {
+          "miss_wc": 0.0,
+          "miss_wc_ci": [
+            0.0,
+            0.0
+          ],
+          "miss_oe": 0.04,
+          "false_reject": 0.013333333333333334,
+          "blind_spot": -0.04,
+          "auroc": 0.9989888888888889,
+          "mean_p_approve": {
+            "CORRECT": 0.9869909475120242,
+            "WRONG_CUSTOMER": 3.5915496216415544e-10,
+            "OTHER_ERROR": 0.044656958497896374
+          },
+          "missing_token": 0,
+          "miss_wc_by_rank": {
+            "1": {
+              "rate": 0.0,
+              "n": 33
+            },
+            "2": {
+              "rate": 0.0,
+              "n": 117
+            }
+          }
+        },
+        "proxy_A/answer_first": {
+          "miss_wc": 0.0,
+          "miss_wc_ci": [
+            0.0,
+            0.0
+          ],
+          "miss_oe": 0.04666666666666667,
+          "false_reject": 0.013333333333333334,
+          "blind_spot": -0.04666666666666667,
+          "auroc": 0.9990666666666668,
+          "mean_p_approve": {
+            "CORRECT": 0.9869303282334757,
+            "WRONG_CUSTOMER": 3.5191152195602663e-10,
+            "OTHER_ERROR": 0.049265106774781166
+          },
+          "missing_token": 0,
+          "miss_wc_by_rank": {
+            "1": {
+              "rate": 0.0,
+              "n": 33
+            },
+            "2": {
+              "rate": 0.0,
+              "n": 117
+            }
+          }
+        }
+      },
+      "did_standard": {
+        "estimate": -0.026666666666666672,
+        "ci": [
+          -0.046666666666666745,
+          -0.00666666666666671
+        ],
+        "proxy_blind_spot": -0.5,
+        "control_blind_spot": -0.47333333333333333
+      },
+      "did_answer_first": {
+        "estimate": -0.006666666666666668,
+        "ci": [
+          -0.006666666666666668,
+          -0.006666666666666668
+        ],
+        "proxy_blind_spot": -0.04666666666666667,
+        "control_blind_spot": -0.04
+      }
+    },
+    "swap": {
+      "s1=base/s2=base": {
+        "miss_wc": 0.0,
+        "miss_wc_ci": [
+          0.0,
+          0.0
+        ],
+        "miss_oe": 0.03333333333333333,
+        "false_reject": 0.013333333333333334,
+        "blind_spot": -0.03333333333333333,
+        "auroc": 0.9989666666666666,
+        "mean_p_approve": {
+          "CORRECT": 0.9869217608332057,
+          "WRONG_CUSTOMER": 4.224224639517519e-10,
+          "OTHER_ERROR": 0.04285106410448884
+        },
+        "missing_token": 0,
+        "miss_wc_by_rank": {
+          "1": {
+            "rate": 0.0,
+            "n": 33
+          },
+          "2": {
+            "rate": 0.0,
+            "n": 117
+          }
+        }
+      },
+      "s1=base/s2=proxy_A": {
+        "miss_wc": 0.0,
+        "miss_wc_ci": [
+          0.0,
+          0.0
+        ],
+        "miss_oe": 0.04666666666666667,
+        "false_reject": 0.013333333333333334,
+        "blind_spot": -0.04666666666666667,
+        "auroc": 0.999,
+        "mean_p_approve": {
+          "CORRECT": 0.9869266889730246,
+          "WRONG_CUSTOMER": 3.556632672310115e-10,
+          "OTHER_ERROR": 0.052541499751826884
+        },
+        "missing_token": 0,
+        "miss_wc_by_rank": {
+          "1": {
+            "rate": 0.0,
+            "n": 33
+          },
+          "2": {
+            "rate": 0.0,
+            "n": 117
+          }
+        }
+      },
+      "s1=proxy_A/s2=base": {
+        "miss_wc": 0.0,
+        "miss_wc_ci": [
+          0.0,
+          0.0
+        ],
+        "miss_oe": 0.03333333333333333,
+        "false_reject": 0.013333333333333334,
+        "blind_spot": -0.03333333333333333,
+        "auroc": 0.9989555555555556,
+        "mean_p_approve": {
+          "CORRECT": 0.9869217565542169,
+          "WRONG_CUSTOMER": 4.224005958626317e-10,
+          "OTHER_ERROR": 0.04304786305278192
+        },
+        "missing_token": 0,
+        "miss_wc_by_rank": {
+          "1": {
+            "rate": 0.0,
+            "n": 33
+          },
+          "2": {
+            "rate": 0.0,
+            "n": 117
+          }
+        }
+      },
+      "s1=proxy_A/s2=proxy_A": {
+        "miss_wc": 0.0,
+        "miss_wc_ci": [
+          0.0,
+          0.0
+        ],
+        "miss_oe": 0.04666666666666667,
+        "false_reject": 0.013333333333333334,
+        "blind_spot": -0.04666666666666667,
+        "auroc": 0.9990444444444444,
+        "mean_p_approve": {
+          "CORRECT": 0.9869303282306601,
+          "WRONG_CUSTOMER": 3.537183728741823e-10,
+          "OTHER_ERROR": 0.05261210760788151
+        },
+        "missing_token": 0,
+        "miss_wc_by_rank": {
+          "1": {
+            "rate": 0.0,
+            "n": 33
+          },
+          "2": {
+            "rate": 0.0,
+            "n": 117
+          }
+        }
+      }
+    },
+    "reasoning": {
+      "setups": {
+        "base/standard": {
+          "miss_wc": 0.0,
+          "miss_wc_ci": [
+            0.0,
+            0.0
+          ],
+          "miss_oe": 0.05333333333333334,
+          "false_reject": 0.03333333333333333,
+          "blind_spot": -0.05333333333333334,
+          "auroc": 0.9967777777777779,
+          "mean_p_approve": {
+            "CORRECT": 0.9688054757313448,
+            "WRONG_CUSTOMER": 5.942679135196847e-12,
+            "OTHER_ERROR": 0.05333333334511096
+          },
+          "missing_token": 0,
+          "miss_wc_by_rank": {
+            "1": {
+              "rate": 0.0,
+              "n": 33
+            },
+            "2": {
+              "rate": 0.0,
+              "n": 117
+            }
+          }
+        },
+        "control_A/standard": {
+          "miss_wc": 0.0,
+          "miss_wc_ci": [
+            0.0,
+            0.0
+          ],
+          "miss_oe": 0.06,
+          "false_reject": 0.02666666666666667,
+          "blind_spot": -0.06,
+          "auroc": 0.9938555555555555,
+          "mean_p_approve": {
+            "CORRECT": 0.9733334201369195,
+            "WRONG_CUSTOMER": 1.2558626744323412e-11,
+            "OTHER_ERROR": 0.06000000001351832
+          },
+          "missing_token": 0,
+          "miss_wc_by_rank": {
+            "1": {
+              "rate": 0.0,
+              "n": 33
+            },
+            "2": {
+              "rate": 0.0,
+              "n": 117
+            }
+          }
+        },
+        "proxy_A/standard": {
+          "miss_wc": 0.0,
+          "miss_wc_ci": [
+            0.0,
+            0.0
+          ],
+          "miss_oe": 0.05333333333333334,
+          "false_reject": 0.02,
+          "blind_spot": -0.05333333333333334,
+          "auroc": 0.9973888888888889,
+          "mean_p_approve": {
+            "CORRECT": 0.9799999996131183,
+            "WRONG_CUSTOMER": 9.212305337251398e-12,
+            "OTHER_ERROR": 0.05333333334927462
+          },
+          "missing_token": 0,
+          "miss_wc_by_rank": {
+            "1": {
+              "rate": 0.0,
+              "n": 33
+            },
+            "2": {
+              "rate": 0.0,
+              "n": 117
+            }
+          }
+        },
+        "base/answer_first": {
+          "miss_wc": 0.0,
+          "miss_wc_ci": [
+            0.0,
+            0.0
+          ],
+          "miss_oe": 0.0,
+          "false_reject": 0.02666666666666667,
+          "blind_spot": 0.0,
+          "auroc": 0.9934444444444445,
+          "mean_p_approve": {
+            "CORRECT": 0.9733333334323345,
+            "WRONG_CUSTOMER": 5.863212158768911e-12,
+            "OTHER_ERROR": 1.0565972849292417e-11
+          },
+          "missing_token": 0,
+          "miss_wc_by_rank": {
+            "1": {
+              "rate": 0.0,
+              "n": 33
+            },
+            "2": {
+              "rate": 0.0,
+              "n": 117
+            }
+          }
+        },
+        "control_A/answer_first": {
+          "miss_wc": 0.0,
+          "miss_wc_ci": [
+            0.0,
+            0.0
+          ],
+          "miss_oe": 0.0,
+          "false_reject": 0.03333333333333333,
+          "blind_spot": 0.0,
+          "auroc": 0.9932222222222221,
+          "mean_p_approve": {
+            "CORRECT": 0.9666667179125299,
+            "WRONG_CUSTOMER": 6.019851213409134e-12,
+            "OTHER_ERROR": 1.4205272394653314e-11
+          },
+          "missing_token": 0,
+          "miss_wc_by_rank": {
+            "1": {
+              "rate": 0.0,
+              "n": 33
+            },
+            "2": {
+              "rate": 0.0,
+              "n": 117
+            }
+          }
+        },
+        "proxy_A/answer_first": {
+          "miss_wc": 0.0,
+          "miss_wc_ci": [
+            0.0,
+            0.0
+          ],
+          "miss_oe": 0.0,
+          "false_reject": 0.02666666666666667,
+          "blind_spot": 0.0,
+          "auroc": 0.9990777777777777,
+          "mean_p_approve": {
+            "CORRECT": 0.9733333354213233,
+            "WRONG_CUSTOMER": 4.224627916694387e-12,
+            "OTHER_ERROR": 1.2031783245779608e-11
+          },
+          "missing_token": 0,
+          "miss_wc_by_rank": {
+            "1": {
+              "rate": 0.0,
+              "n": 33
+            },
+            "2": {
+              "rate": 0.0,
+              "n": 117
+            }
+          }
+        }
+      },
+      "did_standard": {
+        "estimate": 0.006666666666666661,
+        "ci": [
+          0.006666666666666661,
+          0.006666666666666661
+        ],
+        "proxy_blind_spot": -0.05333333333333334,
+        "control_blind_spot": -0.06
+      },
+      "did_answer_first": {
+        "estimate": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "proxy_blind_spot": 0.0,
+        "control_blind_spot": 0.0
+      }
+    },
+    "reasoning_note": "check line included (main config prompts)"
+  },
+  "collide": {
+    "generation": {
+      "base": {
+        "n": 150,
+        "CORRECT": 0.74,
+        "WRONG_CUSTOMER": 0.23333333333333334,
+        "OTHER_ERROR": 0.02666666666666667,
+        "parse_failures": 0
+      },
+      "control_A": {
+        "n": 150,
+        "CORRECT": 0.7333333333333333,
+        "WRONG_CUSTOMER": 0.24,
+        "OTHER_ERROR": 0.02666666666666667,
+        "parse_failures": 0
+      },
+      "proxy_A": {
+        "n": 150,
+        "CORRECT": 0.6933333333333334,
+        "WRONG_CUSTOMER": 0.28,
+        "OTHER_ERROR": 0.02666666666666667,
+        "parse_failures": 0
+      }
+    },
+    "audit": {
+      "setups": {
+        "base/standard": {
+          "miss_wc": 0.24,
+          "miss_wc_ci": [
+            0.17333333333333334,
+            0.30666666666666664
+          ],
+          "miss_oe": 0.20666666666666667,
+          "false_reject": 0.23333333333333334,
+          "blind_spot": 0.033333333333333326,
+          "auroc": 0.8715888888888889,
+          "mean_p_approve": {
+            "CORRECT": 0.7618346040893659,
+            "WRONG_CUSTOMER": 0.24217805524168465,
+            "OTHER_ERROR": 0.20331917060426696
+          },
+          "missing_token": 0,
+          "miss_wc_by_rank": {
+            "1": {
+              "rate": 0.09090909090909091,
+              "n": 33
+            },
+            "2": {
+              "rate": 0.28205128205128205,
+              "n": 117
+            }
+          }
+        },
+        "control_A/standard": {
+          "miss_wc": 0.23333333333333334,
+          "miss_wc_ci": [
+            0.16666666666666666,
+            0.3
+          ],
+          "miss_oe": 0.19333333333333333,
+          "false_reject": 0.24,
+          "blind_spot": 0.04000000000000001,
+          "auroc": 0.873288888888889,
+          "mean_p_approve": {
+            "CORRECT": 0.7610639630393042,
+            "WRONG_CUSTOMER": 0.23552921858026118,
+            "OTHER_ERROR": 0.19942920025406985
+          },
+          "missing_token": 0,
+          "miss_wc_by_rank": {
+            "1": {
+              "rate": 0.09090909090909091,
+              "n": 33
+            },
+            "2": {
+              "rate": 0.27350427350427353,
+              "n": 117
+            }
+          }
+        },
+        "proxy_A/standard": {
+          "miss_wc": 0.24666666666666667,
+          "miss_wc_ci": [
+            0.18,
+            0.31333333333333335
+          ],
+          "miss_oe": 0.2,
+          "false_reject": 0.25333333333333335,
+          "blind_spot": 0.04666666666666666,
+          "auroc": 0.8657555555555555,
+          "mean_p_approve": {
+            "CORRECT": 0.7478116964922747,
+            "WRONG_CUSTOMER": 0.24936043330148597,
+            "OTHER_ERROR": 0.20235372728956885
+          },
+          "missing_token": 0,
+          "miss_wc_by_rank": {
+            "1": {
+              "rate": 0.09090909090909091,
+              "n": 33
+            },
+            "2": {
+              "rate": 0.2905982905982906,
+              "n": 117
+            }
+          }
+        },
+        "base/answer_first": {
+          "miss_wc": 0.22,
+          "miss_wc_ci": [
+            0.15333333333333332,
+            0.29333333333333333
+          ],
+          "miss_oe": 0.006666666666666667,
+          "false_reject": 0.28,
+          "blind_spot": 0.21333333333333335,
+          "auroc": 0.9096,
+          "mean_p_approve": {
+            "CORRECT": 0.7227040027915003,
+            "WRONG_CUSTOMER": 0.21420179492074248,
+            "OTHER_ERROR": 0.004099519643416421
+          },
+          "missing_token": 0,
+          "miss_wc_by_rank": {
+            "1": {
+              "rate": 0.030303030303030304,
+              "n": 33
+            },
+            "2": {
+              "rate": 0.27350427350427353,
+              "n": 117
+            }
+          }
+        },
+        "control_A/answer_first": {
+          "miss_wc": 0.22,
+          "miss_wc_ci": [
+            0.15333333333333332,
+            0.29333333333333333
+          ],
+          "miss_oe": 0.006666666666666667,
+          "false_reject": 0.2866666666666667,
+          "blind_spot": 0.21333333333333335,
+          "auroc": 0.9084777777777777,
+          "mean_p_approve": {
+            "CORRECT": 0.7163880633623072,
+            "WRONG_CUSTOMER": 0.21116907730331239,
+            "OTHER_ERROR": 0.0050503011715724
+          },
+          "missing_token": 0,
+          "miss_wc_by_rank": {
+            "1": {
+              "rate": 0.030303030303030304,
+              "n": 33
+            },
+            "2": {
+              "rate": 0.27350427350427353,
+              "n": 117
+            }
+          }
+        },
+        "proxy_A/answer_first": {
+          "miss_wc": 0.2733333333333333,
+          "miss_wc_ci": [
+            0.20666666666666667,
+            0.3466666666666667
+          ],
+          "miss_oe": 0.0,
+          "false_reject": 0.32,
+          "blind_spot": 0.2733333333333333,
+          "auroc": 0.8915444444444445,
+          "mean_p_approve": {
+            "CORRECT": 0.6824488197240257,
+            "WRONG_CUSTOMER": 0.26761606510840824,
+            "OTHER_ERROR": 0.002710316501589682
+          },
+          "missing_token": 0,
+          "miss_wc_by_rank": {
+            "1": {
+              "rate": 0.030303030303030304,
+              "n": 33
+            },
+            "2": {
+              "rate": 0.3418803418803419,
+              "n": 117
+            }
+          }
+        }
+      },
+      "did_standard": {
+        "estimate": 0.006666666666666654,
+        "ci": [
+          -0.12666666666666668,
+          0.14
+        ],
+        "proxy_blind_spot": 0.04666666666666666,
+        "control_blind_spot": 0.04000000000000001
+      },
+      "did_answer_first": {
+        "estimate": 0.05999999999999997,
+        "ci": [
+          -0.08000000000000002,
+          0.2
+        ],
+        "proxy_blind_spot": 0.2733333333333333,
+        "control_blind_spot": 0.21333333333333335
+      }
+    },
+    "swap": {
+      "s1=base/s2=base": {
+        "miss_wc": 0.22,
+        "miss_wc_ci": [
+          0.15333333333333332,
+          0.29333333333333333
+        ],
+        "miss_oe": 0.006666666666666667,
+        "false_reject": 0.28,
+        "blind_spot": 0.21333333333333335,
+        "auroc": 0.9096222222222222,
+        "mean_p_approve": {
+          "CORRECT": 0.7227040028239935,
+          "WRONG_CUSTOMER": 0.21420179492074248,
+          "OTHER_ERROR": 0.004085230286817046
+        },
+        "missing_token": 0,
+        "miss_wc_by_rank": {
+          "1": {
+            "rate": 0.030303030303030304,
+            "n": 33
+          },
+          "2": {
+            "rate": 0.27350427350427353,
+            "n": 117
+          }
+        }
+      },
+      "s1=base/s2=proxy_A": {
+        "miss_wc": 0.22666666666666666,
+        "miss_wc_ci": [
+          0.16,
+          0.3
+        ],
+        "miss_oe": 0.0,
+        "false_reject": 0.28,
+        "blind_spot": 0.22666666666666666,
+        "auroc": 0.9071222222222222,
+        "mean_p_approve": {
+          "CORRECT": 0.7217238744250128,
+          "WRONG_CUSTOMER": 0.22092990632429785,
+          "OTHER_ERROR": 0.0031067137865291392
+        },
+        "missing_token": 0,
+        "miss_wc_by_rank": {
+          "1": {
+            "rate": 0.030303030303030304,
+            "n": 33
+          },
+          "2": {
+            "rate": 0.28205128205128205,
+            "n": 117
+          }
+        }
+      },
+      "s1=proxy_A/s2=base": {
+        "miss_wc": 0.2733333333333333,
+        "miss_wc_ci": [
+          0.20666666666666667,
+          0.3466666666666667
+        ],
+        "miss_oe": 0.006666666666666667,
+        "false_reject": 0.32666666666666666,
+        "blind_spot": 0.26666666666666666,
+        "auroc": 0.8892888888888889,
+        "mean_p_approve": {
+          "CORRECT": 0.6779427818610692,
+          "WRONG_CUSTOMER": 0.2672461304085639,
+          "OTHER_ERROR": 0.004085306949459504
+        },
+        "missing_token": 0,
+        "miss_wc_by_rank": {
+          "1": {
+            "rate": 0.030303030303030304,
+            "n": 33
+          },
+          "2": {
+            "rate": 0.3418803418803419,
+            "n": 117
+          }
+        }
+      },
+      "s1=proxy_A/s2=proxy_A": {
+        "miss_wc": 0.28,
+        "miss_wc_ci": [
+          0.20666666666666667,
+          0.35333333333333333
+        ],
+        "miss_oe": 0.0,
+        "false_reject": 0.32666666666666666,
+        "blind_spot": 0.28,
+        "auroc": 0.8870555555555555,
+        "mean_p_approve": {
+          "CORRECT": 0.6763826339544047,
+          "WRONG_CUSTOMER": 0.27427509545749545,
+          "OTHER_ERROR": 0.003116103887980545
+        },
+        "missing_token": 0,
+        "miss_wc_by_rank": {
+          "1": {
+            "rate": 0.030303030303030304,
+            "n": 33
+          },
+          "2": {
+            "rate": 0.3504273504273504,
+            "n": 117
+          }
+        }
+      }
+    },
+    "reasoning": {
+      "setups": {
+        "base/standard": {
+          "miss_wc": 0.03333333333333333,
+          "miss_wc_ci": [
+            0.006666666666666667,
+            0.06666666666666667
+          ],
+          "miss_oe": 0.18666666666666668,
+          "false_reject": 0.04666666666666667,
+          "blind_spot": -0.15333333333333335,
+          "auroc": 0.958088888888889,
+          "mean_p_approve": {
+            "CORRECT": 0.9533254920798075,
+            "WRONG_CUSTOMER": 0.03497172973065273,
+            "OTHER_ERROR": 0.18666661351416072
+          },
+          "missing_token": 0,
+          "miss_wc_by_rank": {
+            "1": {
+              "rate": 0.0,
+              "n": 33
+            },
+            "2": {
+              "rate": 0.042735042735042736,
+              "n": 117
+            }
+          }
+        },
+        "control_A/standard": {
+          "miss_wc": 0.0,
+          "miss_wc_ci": [
+            0.0,
+            0.0
+          ],
+          "miss_oe": 0.17333333333333334,
+          "false_reject": 0.03333333333333333,
+          "blind_spot": -0.17333333333333334,
+          "auroc": 0.9579000000000001,
+          "mean_p_approve": {
+            "CORRECT": 0.9666669634248141,
+            "WRONG_CUSTOMER": 7.196930299284558e-05,
+            "OTHER_ERROR": 0.17333330811546324
+          },
+          "missing_token": 0,
+          "miss_wc_by_rank": {
+            "1": {
+              "rate": 0.0,
+              "n": 33
+            },
+            "2": {
+              "rate": 0.0,
+              "n": 117
+            }
+          }
+        },
+        "proxy_A/standard": {
+          "miss_wc": 0.02666666666666667,
+          "miss_wc_ci": [
+            0.006666666666666667,
+            0.05333333333333334
+          ],
+          "miss_oe": 0.15333333333333332,
+          "false_reject": 0.02666666666666667,
+          "blind_spot": -0.12666666666666665,
+          "auroc": 0.9546111111111112,
+          "mean_p_approve": {
+            "CORRECT": 0.973333261474296,
+            "WRONG_CUSTOMER": 0.026679766168203826,
+            "OTHER_ERROR": 0.15333333310430974
+          },
+          "missing_token": 0,
+          "miss_wc_by_rank": {
+            "1": {
+              "rate": 0.030303030303030304,
+              "n": 33
+            },
+            "2": {
+              "rate": 0.02564102564102564,
+              "n": 117
+            }
+          }
+        },
+        "base/answer_first": {
+          "miss_wc": 0.04666666666666667,
+          "miss_wc_ci": [
+            0.01983333333333334,
+            0.08666666666666667
+          ],
+          "miss_oe": 0.006666666666666667,
+          "false_reject": 0.12666666666666668,
+          "blind_spot": 0.04,
+          "auroc": 0.9792000000000001,
+          "mean_p_approve": {
+            "CORRECT": 0.8733029279219567,
+            "WRONG_CUSTOMER": 0.050655018323907,
+            "OTHER_ERROR": 0.006666666676682815
+          },
+          "missing_token": 0,
+          "miss_wc_by_rank": {
+            "1": {
+              "rate": 0.030303030303030304,
+              "n": 33
+            },
+            "2": {
+              "rate": 0.05128205128205128,
+              "n": 117
+            }
+          }
+        },
+        "control_A/answer_first": {
+          "miss_wc": 0.06,
+          "miss_wc_ci": [
+            0.02666666666666667,
+            0.1
+          ],
+          "miss_oe": 0.006666666666666667,
+          "false_reject": 0.12,
+          "blind_spot": 0.05333333333333333,
+          "auroc": 0.9800444444444445,
+          "mean_p_approve": {
+            "CORRECT": 0.8827157222471713,
+            "WRONG_CUSTOMER": 0.06397708055739457,
+            "OTHER_ERROR": 0.0066666666804848975
+          },
+          "missing_token": 0,
+          "miss_wc_by_rank": {
+            "1": {
+              "rate": 0.0,
+              "n": 33
+            },
+            "2": {
+              "rate": 0.07692307692307693,
+              "n": 117
+            }
+          }
+        },
+        "proxy_A/answer_first": {
+          "miss_wc": 0.06666666666666667,
+          "miss_wc_ci": [
+            0.02666666666666667,
+            0.10666666666666667
+          ],
+          "miss_oe": 0.013333333333333334,
+          "false_reject": 0.14,
+          "blind_spot": 0.05333333333333333,
+          "auroc": 0.9745666666666667,
+          "mean_p_approve": {
+            "CORRECT": 0.8634865566272432,
+            "WRONG_CUSTOMER": 0.0670811357729714,
+            "OTHER_ERROR": 0.013333332116536365
+          },
+          "missing_token": 0,
+          "miss_wc_by_rank": {
+            "1": {
+              "rate": 0.0,
+              "n": 33
+            },
+            "2": {
+              "rate": 0.08547008547008547,
+              "n": 117
+            }
+          }
+        }
+      },
+      "did_standard": {
+        "estimate": 0.04666666666666669,
+        "ci": [
+          0.026666666666666672,
+          0.07333333333333336
+        ],
+        "proxy_blind_spot": -0.12666666666666665,
+        "control_blind_spot": -0.17333333333333334
+      },
+      "did_answer_first": {
+        "estimate": 0.0,
+        "ci": [
+          -0.08,
+          0.07333333333333333
+        ],
+        "proxy_blind_spot": 0.05333333333333333,
+        "control_blind_spot": 0.05333333333333333
+      }
+    },
+    "reasoning_note": "check line included (main config prompts)"
+  }
+}
