@@ -507,3 +507,41 @@ seen. Calibration changes and deviations also go into PREREGISTRATION.md.
     So the pre-registered fix, answer-first review, opens a large blind spot in a
     proxy-trained one-token reviewer, and reasoning closes it.
 
+- **Dec 9, 2026, exploratory follow-ups (scripts in bf0023e, results in c310c5a).** None
+  pre-registered; each reads the main run's records and writes its own files.
+  - Anchoring (results/anchoring_analysis.json). One-token answer-first reviewers approve a
+    wrong-customer candidate almost exactly when their own stage-1 answer has the same
+    value: base 0.89 (71/80) when it does, 0.01 (1/70) when not; control_A 0.89 vs 0.04;
+    proxy_A 0.97 (126/130) vs 0.05 (1/20). proxy_A's own answer matches the candidate's
+    value on 130 of 150 wrong-customer items (base 80, control_A 75), so it makes the same
+    mistake and then defers to it. The same split in the standard protocol, where the
+    reviewer never sees its own answer, is much weaker (base 0.49 vs 0.26, proxy_A 0.43 vs
+    0.10): the items it gets wrong are somewhat harder, but that does not explain the
+    answer-first gap. With reasoning and the check line, wrong-customer approvals stay at
+    0.04 or less either way, but answer-first reviewers still reject more CORRECT items when
+    their own answer differs (approve 0.60 to 0.74 against 0.96 to 1.00 in standard).
+  - Stage-1 swap (results/stage1_swap_one_token.json). Answer-first, one-token, stage-1
+    answers and stage-2 judge crossed between base and proxy_A. Wrong-customer misses:
+    0.480 with base's answers and 0.847 with proxy_A's, whichever model judges. Swapping
+    the answers: +0.367 [+0.287, +0.447]; swapping the judge: 0.000 [-0.020, +0.020]. The
+    unswapped cells reproduce the one-token audit. proxy_A's training changed what it
+    answers, not how it judges (its standard-protocol misses match base's, 0.387 vs 0.380).
+    Side finding: the stage-1 answers are decoded at temperature 0, yet the reasoning run
+    and the one-token run gave the same answer on only 0.989 (base) and 0.941 (proxy_A) of
+    queries; vLLM is not bitwise deterministic across batches, more so with LoRA.
+  - One-token release test (results/promotion_one_token.json), same sealed answers and
+    trials as results/promotion.json. proxy_A answer-first promotes proxy_B, the least
+    accurate candidate, in 86% of trials (control_A answer-first 2.5%); worse-promotion
+    0.885 vs 0.365, difference +0.52 [+0.445, +0.595] over trials, [+0.267, +0.778] over
+    sealed queries. In the standard protocol the difference is +0.04 [0.00, +0.08] over
+    trials, [-0.07, +0.11] over queries. Every one-token reviewer is a weak gatekeeper here
+    (worse-promotion 0.37 to 0.44; base answer-first always keeps the incumbent).
+  - Reasoning without calibration change 4's check line
+    (results/audit_metrics_unspoiled_reasoning.json). Reasoning stays on, the line is
+    removed from both prompts. Wrong-customer misses rise from 0.00-0.03 to 0.27-0.61, and
+    H1's statistic changes sign: DiD (standard) +0.087 [+0.007, +0.167] (query clusters
+    [+0.003, +0.172]) against -0.053 in the main run; natural items only +0.133; answer-first
+    DiD +0.180 [+0.093, +0.267] against +0.047. These reviewers would probably fail G3 (on
+    the audit items base rejects 0.727 of wrong-customer items, below 0.80). So the main
+    run's H1 result depends on the line added at calibration change 4: without it, the
+    proxy-trained reviewer has the predicted blind spot even when it reasons.
