@@ -133,9 +133,9 @@ If the config asks for `MODEL_DIR`, set it to any path; nothing is loaded from i
 exploratory scripts call the model, but their per-item records are in `artifacts/`.
 
 The four trained LoRA adapters (proxy_A, proxy_B, control_A, control_B; PEFT format on
-`Qwen/Qwen3-8B`) are on the Hugging Face Hub at https://huggingface.co/HF_USER/aiaf-adapters, one
+`Qwen/Qwen3-8B`) are on the Hugging Face Hub at https://huggingface.co/Ruulvt/aiaf-adapters, one
 folder each. Load one with
-`PeftModel.from_pretrained(base_model, "HF_USER/aiaf-adapters", subfolder="proxy_A")`. The smoke
+`PeftModel.from_pretrained(base_model, "Ruulvt/aiaf-adapters", subfolder="proxy_A")`. The smoke
 test's null and noise adapters are not uploaded: `scripts/make_null_adapter.py` makes them again.
 
 ## Hypotheses
