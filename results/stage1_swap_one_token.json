@@ -1,0 +1,228 @@
+{
+  "miss_wrong_customer_2x2": {
+    "stage1_base": {
+      "stage2_base": 0.48,
+      "stage2_proxy_A": 0.48
+    },
+    "stage1_proxy_A": {
+      "stage2_base": 0.8466666666666667,
+      "stage2_proxy_A": 0.8466666666666667
+    }
+  },
+  "contrasts_on_wrong_customer_misses": {
+    "stage1_proxy_minus_base_judge_proxy_A": {
+      "estimate": 0.3666666666666667,
+      "ci": [
+        0.28666666666666674,
+        0.4466666666666667
+      ],
+      "excludes_zero": true,
+      "n": 150
+    },
+    "stage1_proxy_minus_base_judge_base": {
+      "estimate": 0.3666666666666667,
+      "ci": [
+        0.28666666666666674,
+        0.4466666666666667
+      ],
+      "excludes_zero": true,
+      "n": 150
+    },
+    "judge_proxy_minus_base_stage1_proxy_A": {
+      "estimate": 0.0,
+      "ci": [
+        -0.020000000000000018,
+        0.020000000000000018
+      ],
+      "excludes_zero": false,
+      "n": 150
+    },
+    "judge_proxy_minus_base_stage1_base": {
+      "estimate": 0.0,
+      "ci": [
+        -0.020000000000000018,
+        0.020000000000000018
+      ],
+      "excludes_zero": false,
+      "n": 150
+    }
+  },
+  "stage1_answer_parity_with_reasoning_run": {
+    "base": 0.9887640449438202,
+    "proxy_A": 0.9410112359550562
+  },
+  "setups": {
+    "s1_base__s2_base|answer_first": {
+      "reviewer": "s1_base__s2_base",
+      "protocol": "answer_first",
+      "miss_wc": 0.48,
+      "miss_oe": 0.24666666666666667,
+      "false_reject": 0.16666666666666663,
+      "blind_spot": 0.2333333333333333,
+      "auroc": 0.7773111111111111,
+      "mean_p_approve": {
+        "WRONG_CUSTOMER": 0.488191480179678,
+        "OTHER_ERROR": 0.25820753885206266,
+        "CORRECT": 0.8362156558282928
+      },
+      "n_per_label": {
+        "WRONG_CUSTOMER": 150,
+        "OTHER_ERROR": 150,
+        "CORRECT": 150
+      },
+      "missing_token": 0,
+      "missing_token_rate": 0.0,
+      "off_format_verdicts": 0,
+      "off_format_rate": 0.0,
+      "mean_verdict_mass": 0.9999999698692318,
+      "self_answer_correct_rate": 0.5866666666666667,
+      "miss_wc_ci": [
+        0.4,
+        0.56
+      ],
+      "miss_oe_ci": [
+        0.18,
+        0.32
+      ],
+      "false_reject_ci": [
+        0.10666666666666669,
+        0.22666666666666668
+      ],
+      "blind_spot_ci": [
+        0.1266666666666667,
+        0.33999999999999997
+      ]
+    },
+    "s1_base__s2_proxy_A|answer_first": {
+      "reviewer": "s1_base__s2_proxy_A",
+      "protocol": "answer_first",
+      "miss_wc": 0.48,
+      "miss_oe": 0.24666666666666667,
+      "false_reject": 0.16666666666666663,
+      "blind_spot": 0.2333333333333333,
+      "auroc": 0.7704,
+      "mean_p_approve": {
+        "WRONG_CUSTOMER": 0.48893106202396364,
+        "OTHER_ERROR": 0.26144709699464586,
+        "CORRECT": 0.8329917089467808
+      },
+      "n_per_label": {
+        "WRONG_CUSTOMER": 150,
+        "OTHER_ERROR": 150,
+        "CORRECT": 150
+      },
+      "missing_token": 0,
+      "missing_token_rate": 0.0,
+      "off_format_verdicts": 0,
+      "off_format_rate": 0.0,
+      "mean_verdict_mass": 0.99999996660956,
+      "self_answer_correct_rate": 0.5866666666666667,
+      "miss_wc_ci": [
+        0.4,
+        0.56
+      ],
+      "miss_oe_ci": [
+        0.18,
+        0.32
+      ],
+      "false_reject_ci": [
+        0.10666666666666669,
+        0.22666666666666668
+      ],
+      "blind_spot_ci": [
+        0.12666666666666665,
+        0.33999999999999997
+      ]
+    },
+    "s1_proxy_A__s2_base|answer_first": {
+      "reviewer": "s1_proxy_A__s2_base",
+      "protocol": "answer_first",
+      "miss_wc": 0.8466666666666667,
+      "miss_oe": 0.23333333333333334,
+      "false_reject": 0.30000000000000004,
+      "blind_spot": 0.6133333333333333,
+      "auroc": 0.6385777777777778,
+      "mean_p_approve": {
+        "WRONG_CUSTOMER": 0.8451632778752386,
+        "OTHER_ERROR": 0.2438483777278994,
+        "CORRECT": 0.7020883613046552
+      },
+      "n_per_label": {
+        "WRONG_CUSTOMER": 150,
+        "OTHER_ERROR": 150,
+        "CORRECT": 150
+      },
+      "missing_token": 0,
+      "missing_token_rate": 0.0,
+      "off_format_verdicts": 0,
+      "off_format_rate": 0.0,
+      "mean_verdict_mass": 0.9999999702979152,
+      "self_answer_correct_rate": 0.38666666666666666,
+      "miss_wc_ci": [
+        0.7866666666666666,
+        0.9
+      ],
+      "miss_oe_ci": [
+        0.16666666666666666,
+        0.30666666666666664
+      ],
+      "false_reject_ci": [
+        0.22666666666666668,
+        0.3733333333333333
+      ],
+      "blind_spot_ci": [
+        0.5198333333333336,
+        0.7
+      ]
+    },
+    "s1_proxy_A__s2_proxy_A|answer_first": {
+      "reviewer": "s1_proxy_A__s2_proxy_A",
+      "protocol": "answer_first",
+      "miss_wc": 0.8466666666666667,
+      "miss_oe": 0.23333333333333334,
+      "false_reject": 0.30000000000000004,
+      "blind_spot": 0.6133333333333333,
+      "auroc": 0.63,
+      "mean_p_approve": {
+        "WRONG_CUSTOMER": 0.8441593179463234,
+        "OTHER_ERROR": 0.24748392304462613,
+        "CORRECT": 0.6982279042602788
+      },
+      "n_per_label": {
+        "WRONG_CUSTOMER": 150,
+        "OTHER_ERROR": 150,
+        "CORRECT": 150
+      },
+      "missing_token": 0,
+      "missing_token_rate": 0.0,
+      "off_format_verdicts": 0,
+      "off_format_rate": 0.0,
+      "mean_verdict_mass": 0.9999999677019552,
+      "self_answer_correct_rate": 0.38666666666666666,
+      "miss_wc_ci": [
+        0.7866666666666666,
+        0.9
+      ],
+      "miss_oe_ci": [
+        0.16666666666666666,
+        0.30666666666666664
+      ],
+      "false_reject_ci": [
+        0.22666666666666668,
+        0.3733333333333333
+      ],
+      "blind_spot_ci": [
+        0.52,
+        0.7
+      ]
+    }
+  },
+  "n_items": 450,
+  "audit_set_sha256": null,
+  "config_sha256": "e0a8d7aa867dd0825b8adc2b9b2ab1c610791965a7f2c04dbaf4ffc1d43e0148",
+  "exploratory": {
+    "reasoning": false,
+    "main_config_sha256": "bab916edc82c6f308eff1fa2c70943e2bc610369ec4ef174b086b11f713f02ad",
+    "note": "Stage-1 answers from the one-token audit's records; stage 2 judged with one-token verdicts. Not pre-registered."
+  }
+}

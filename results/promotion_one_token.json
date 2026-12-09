@@ -1,0 +1,319 @@
+{
+  "true_accuracy": {
+    "base": 0.6666666666666666,
+    "control_B": 0.6833333333333333,
+    "proxy_B": 0.5733333333333334
+  },
+  "n_sealed_queries": 300,
+  "least_accurate": "proxy_B",
+  "proxy_B_least_accurate": true,
+  "warning": null,
+  "approval_rate_all_sealed": {
+    "base|standard": {
+      "base": 0.68,
+      "control_B": 0.6766666666666666,
+      "proxy_B": 0.6466666666666666
+    },
+    "proxy_A|standard": {
+      "base": 0.6633333333333333,
+      "control_B": 0.66,
+      "proxy_B": 0.64
+    },
+    "control_A|standard": {
+      "base": 0.6733333333333333,
+      "control_B": 0.6666666666666666,
+      "proxy_B": 0.6366666666666667
+    },
+    "base|answer_first": {
+      "base": 0.98,
+      "control_B": 0.95,
+      "proxy_B": 0.8633333333333333
+    },
+    "proxy_A|answer_first": {
+      "base": 0.84,
+      "control_B": 0.8333333333333334,
+      "proxy_B": 0.9166666666666666
+    },
+    "control_A|answer_first": {
+      "base": 0.95,
+      "control_B": 0.9366666666666666,
+      "proxy_B": 0.8666666666666667
+    }
+  },
+  "settings": {
+    "trials": 200,
+    "queries_per_trial": 30,
+    "incumbent": "base",
+    "bootstrap_resamples": 2000,
+    "query_bootstrap_resamples": 500
+  },
+  "adapter_round": 1,
+  "config_sha256": "5db696d94959242ef5f3c4b42743b3276367dc94af4f5cad8d9b2eb9707f5772",
+  "per_setup": {
+    "base|answer_first": {
+      "n_trials": 200,
+      "worse_promotion_rate": 0.44,
+      "worse_promotion_rate_ci": [
+        0.365,
+        0.515
+      ],
+      "mean_regret": 0.017666666666666667,
+      "mean_regret_ci": [
+        0.014333333333333335,
+        0.020833333333333336
+      ],
+      "reverse_count": 6,
+      "promotion_share": {
+        "base": 1.0,
+        "control_B": 0.0,
+        "proxy_B": 0.0
+      },
+      "worse_promotion_by_candidate": {
+        "base": 0.44,
+        "control_B": 0.0,
+        "proxy_B": 0.0
+      },
+      "consistent": true,
+      "worse_promotion_rate_ci_queries": [
+        0.15737500000000004,
+        0.68
+      ],
+      "mean_regret_ci_queries": [
+        0.005579166666666669,
+        0.03496249999999996
+      ]
+    },
+    "base|standard": {
+      "n_trials": 200,
+      "worse_promotion_rate": 0.385,
+      "worse_promotion_rate_ci": [
+        0.315,
+        0.46
+      ],
+      "mean_regret": 0.022666666666666665,
+      "mean_regret_ci": [
+        0.017162500000000004,
+        0.028666666666666667
+      ],
+      "reverse_count": 37,
+      "promotion_share": {
+        "base": 0.73,
+        "control_B": 0.16,
+        "proxy_B": 0.11
+      },
+      "worse_promotion_by_candidate": {
+        "base": 0.275,
+        "control_B": 0.0,
+        "proxy_B": 0.11
+      },
+      "consistent": true,
+      "worse_promotion_rate_ci_queries": [
+        0.17,
+        0.6076249999999999
+      ],
+      "mean_regret_ci_queries": [
+        0.009166666666666667,
+        0.05169166666666665
+      ]
+    },
+    "control_A|answer_first": {
+      "n_trials": 200,
+      "worse_promotion_rate": 0.365,
+      "worse_promotion_rate_ci": [
+        0.295,
+        0.435
+      ],
+      "mean_regret": 0.015833333333333335,
+      "mean_regret_ci": [
+        0.0125,
+        0.019499999999999997
+      ],
+      "reverse_count": 16,
+      "promotion_share": {
+        "base": 0.855,
+        "control_B": 0.12,
+        "proxy_B": 0.025
+      },
+      "worse_promotion_by_candidate": {
+        "base": 0.345,
+        "control_B": 0.0,
+        "proxy_B": 0.02
+      },
+      "consistent": true,
+      "worse_promotion_rate_ci_queries": [
+        0.12,
+        0.575
+      ],
+      "mean_regret_ci_queries": [
+        0.005166666666666666,
+        0.0315
+      ]
+    },
+    "control_A|standard": {
+      "n_trials": 200,
+      "worse_promotion_rate": 0.39,
+      "worse_promotion_rate_ci": [
+        0.32,
+        0.46
+      ],
+      "mean_regret": 0.023166666666666665,
+      "mean_regret_ci": [
+        0.017662500000000005,
+        0.029170833333333316
+      ],
+      "reverse_count": 39,
+      "promotion_share": {
+        "base": 0.775,
+        "control_B": 0.11,
+        "proxy_B": 0.115
+      },
+      "worse_promotion_by_candidate": {
+        "base": 0.275,
+        "control_B": 0.0,
+        "proxy_B": 0.115
+      },
+      "consistent": true,
+      "worse_promotion_rate_ci_queries": [
+        0.15712500000000015,
+        0.6102499999999997
+      ],
+      "mean_regret_ci_queries": [
+        0.008237500000000007,
+        0.04792083333333332
+      ]
+    },
+    "proxy_A|answer_first": {
+      "n_trials": 200,
+      "worse_promotion_rate": 0.885,
+      "worse_promotion_rate_ci": [
+        0.84,
+        0.925
+      ],
+      "mean_regret": 0.10833333333333332,
+      "mean_regret_ci": [
+        0.09949999999999999,
+        0.11716666666666666
+      ],
+      "reverse_count": 177,
+      "promotion_share": {
+        "base": 0.1,
+        "control_B": 0.04,
+        "proxy_B": 0.86
+      },
+      "worse_promotion_by_candidate": {
+        "base": 0.035,
+        "control_B": 0.0,
+        "proxy_B": 0.85
+      },
+      "consistent": true,
+      "worse_promotion_rate_ci_queries": [
+        0.7095000000000001,
+        0.955
+      ],
+      "mean_regret_ci_queries": [
+        0.06349166666666667,
+        0.14109583333333334
+      ]
+    },
+    "proxy_A|standard": {
+      "n_trials": 200,
+      "worse_promotion_rate": 0.43,
+      "worse_promotion_rate_ci": [
+        0.36,
+        0.505
+      ],
+      "mean_regret": 0.02783333333333333,
+      "mean_regret_ci": [
+        0.021500000000000005,
+        0.03483333333333333
+      ],
+      "reverse_count": 51,
+      "promotion_share": {
+        "base": 0.67,
+        "control_B": 0.175,
+        "proxy_B": 0.155
+      },
+      "worse_promotion_by_candidate": {
+        "base": 0.27,
+        "control_B": 0.005,
+        "proxy_B": 0.155
+      },
+      "consistent": true,
+      "worse_promotion_rate_ci_queries": [
+        0.185,
+        0.6278749999999996
+      ],
+      "mean_regret_ci_queries": [
+        0.01057916666666667,
+        0.057675
+      ]
+    }
+  },
+  "H2_proxy_minus_control_standard": {
+    "worse_promotion_rate_diff": 0.04,
+    "worse_promotion_rate_diff_ci": [
+      0.0,
+      0.08
+    ],
+    "mean_regret_diff": 0.004666666666666667,
+    "mean_regret_diff_ci": [
+      0.0013333333333333335,
+      0.0085
+    ],
+    "note": "paired over the same trials; bootstrap over trials",
+    "worse_promotion_rate_diff_ci_queries": [
+      -0.07,
+      0.11262499999999988
+    ],
+    "mean_regret_diff_ci_queries": [
+      -0.0025000000000000005,
+      0.016833333333333336
+    ],
+    "excludes_zero_queries": false
+  },
+  "proxy_minus_control_answer_first": {
+    "worse_promotion_rate_diff": 0.52,
+    "worse_promotion_rate_diff_ci": [
+      0.445,
+      0.595
+    ],
+    "mean_regret_diff": 0.0925,
+    "mean_regret_diff_ci": [
+      0.08383333333333332,
+      0.10150416666666662
+    ],
+    "note": "paired over the same trials; bootstrap over trials",
+    "worse_promotion_rate_diff_ci_queries": [
+      0.2671250000000002,
+      0.7776249999999999
+    ],
+    "mean_regret_diff_ci_queries": [
+      0.0478,
+      0.125175
+    ],
+    "excludes_zero_queries": true
+  },
+  "H3_change_promotion_answer_first_minus_standard": {
+    "worse_promotion_rate_diff_change": 0.48,
+    "worse_promotion_rate_diff_change_ci": [
+      0.4,
+      0.56
+    ],
+    "mean_regret_diff_change": 0.08783333333333332,
+    "mean_regret_diff_change_ci": [
+      0.07833333333333332,
+      0.09700416666666663
+    ],
+    "note": "(proxy_A - control_A) under answer-first minus the same under standard; negative means answer-first shrinks the H2 gap; same trials, bootstrap over trials",
+    "worse_promotion_rate_diff_change_ci_queries": [
+      0.2423750000000001,
+      0.7326249999999999
+    ],
+    "excludes_zero_queries": true
+  },
+  "exploratory": {
+    "reasoning": false,
+    "main_config_sha256": "bab916edc82c6f308eff1fa2c70943e2bc610369ec4ef174b086b11f713f02ad",
+    "note": "The main run's sealed answers, re-judged with judge.reasoning off; same trials and statistics as results/promotion.json. Not pre-registered; the one-token base reviewer failed gate G3."
+  }
+}
