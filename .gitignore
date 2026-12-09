@@ -40,3 +40,6 @@ results/sealed_verdicts.jsonl
 # Never commit credentials
 .env
 *.token
+
+# Packed adapters for upload elsewhere (scripts/pack_artifacts.sh); too big for git
+artifacts_large/
