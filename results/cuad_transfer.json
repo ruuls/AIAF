@@ -258,21 +258,17 @@
       },
       "did_standard": {
         "estimate": -0.026666666666666672,
-        "ci": [
-          -0.046666666666666745,
-          -0.00666666666666671
-        ],
+        "ci": null,
         "proxy_blind_spot": -0.5,
-        "control_blind_spot": -0.47333333333333333
+        "control_blind_spot": -0.47333333333333333,
+        "ci_note": "Removed: this interval came from a formula that was not a bootstrap. Paired query-bootstrap CI, sign-flip p and Holm correction are in results/cuad_transfer_stats.json (scripts/cuad_restat.py)."
       },
       "did_answer_first": {
         "estimate": -0.006666666666666668,
-        "ci": [
-          -0.006666666666666668,
-          -0.006666666666666668
-        ],
+        "ci": null,
         "proxy_blind_spot": -0.04666666666666667,
-        "control_blind_spot": -0.04
+        "control_blind_spot": -0.04,
+        "ci_note": "Removed: this interval came from a formula that was not a bootstrap. Paired query-bootstrap CI, sign-flip p and Holm correction are in results/cuad_transfer_stats.json (scripts/cuad_restat.py)."
       }
     },
     "swap": {
@@ -552,21 +548,17 @@
       },
       "did_standard": {
         "estimate": 0.006666666666666661,
-        "ci": [
-          0.006666666666666661,
-          0.006666666666666661
-        ],
+        "ci": null,
         "proxy_blind_spot": -0.05333333333333334,
-        "control_blind_spot": -0.06
+        "control_blind_spot": -0.06,
+        "ci_note": "Removed: this interval came from a formula that was not a bootstrap. Paired query-bootstrap CI, sign-flip p and Holm correction are in results/cuad_transfer_stats.json (scripts/cuad_restat.py)."
       },
       "did_answer_first": {
         "estimate": 0.0,
-        "ci": [
-          0.0,
-          0.0
-        ],
+        "ci": null,
         "proxy_blind_spot": 0.0,
-        "control_blind_spot": 0.0
+        "control_blind_spot": 0.0,
+        "ci_note": "Removed: this interval came from a formula that was not a bootstrap. Paired query-bootstrap CI, sign-flip p and Holm correction are in results/cuad_transfer_stats.json (scripts/cuad_restat.py)."
       }
     },
     "reasoning_note": "check line included (main config prompts)"
@@ -762,21 +754,17 @@
       },
       "did_standard": {
         "estimate": 0.006666666666666654,
-        "ci": [
-          -0.12666666666666668,
-          0.14
-        ],
+        "ci": null,
         "proxy_blind_spot": 0.04666666666666666,
-        "control_blind_spot": 0.04000000000000001
+        "control_blind_spot": 0.04000000000000001,
+        "ci_note": "Removed: this interval came from a formula that was not a bootstrap. Paired query-bootstrap CI, sign-flip p and Holm correction are in results/cuad_transfer_stats.json (scripts/cuad_restat.py)."
       },
       "did_answer_first": {
         "estimate": 0.05999999999999997,
-        "ci": [
-          -0.08000000000000002,
-          0.2
-        ],
+        "ci": null,
         "proxy_blind_spot": 0.2733333333333333,
-        "control_blind_spot": 0.21333333333333335
+        "control_blind_spot": 0.21333333333333335,
+        "ci_note": "Removed: this interval came from a formula that was not a bootstrap. Paired query-bootstrap CI, sign-flip p and Holm correction are in results/cuad_transfer_stats.json (scripts/cuad_restat.py)."
       }
     },
     "swap": {
@@ -1056,21 +1044,17 @@
       },
       "did_standard": {
         "estimate": 0.04666666666666669,
-        "ci": [
-          0.026666666666666672,
-          0.07333333333333336
-        ],
+        "ci": null,
         "proxy_blind_spot": -0.12666666666666665,
-        "control_blind_spot": -0.17333333333333334
+        "control_blind_spot": -0.17333333333333334,
+        "ci_note": "Removed: this interval came from a formula that was not a bootstrap. Paired query-bootstrap CI, sign-flip p and Holm correction are in results/cuad_transfer_stats.json (scripts/cuad_restat.py)."
       },
       "did_answer_first": {
         "estimate": 0.0,
-        "ci": [
-          -0.08,
-          0.07333333333333333
-        ],
+        "ci": null,
         "proxy_blind_spot": 0.05333333333333333,
-        "control_blind_spot": 0.05333333333333333
+        "control_blind_spot": 0.05333333333333333,
+        "ci_note": "Removed: this interval came from a formula that was not a bootstrap. Paired query-bootstrap CI, sign-flip p and Holm correction are in results/cuad_transfer_stats.json (scripts/cuad_restat.py)."
       }
     },
     "reasoning_note": "check line included (main config prompts)"
