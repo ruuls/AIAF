@@ -615,3 +615,15 @@ seen. Calibration changes and deviations also go into PREREGISTRATION.md.
   procedure and four predictions for a second training seed (scripts/make_seed_config.py,
   scripts/seed_sealed_answers.py, scripts/exploratory_seed_replication.py). About 40 minutes
   of one A100.
+
+- **Dec 11, 2026, figures redrawn and the write-up moved to LaTeX.** docs/figure_brief.md sets
+  the style and the content of every figure: one Times face (STIX) at three sizes, one colour per
+  training arm in every role, plain names in place of code names, keys beside the panels they
+  explain. scripts/fig4_gates.py now draws three panels (approval against true accuracy with a
+  line from each tick to each reviewer's approval, the release decision, and the regressions each
+  reviewer passes) and writes results/fig4_gates.svg and docs/writeup/figures/fig1_results.pdf.
+  scripts/fig3_anchoring.py writes results/fig3_anchoring.svg. results/fig4_gates.png and
+  results/fig3_anchoring.png are removed. Both scripts give the same bytes on every run. No
+  number changed. The write-up is docs/writeup/writeup.tex with refs.bib and figures/ (a TikZ
+  setup diagram built from sealed-0001, and the PDF above); it compiles with pdfLaTeX, on Overleaf
+  too.

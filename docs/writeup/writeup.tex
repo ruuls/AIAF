@@ -1,48 +1,76 @@
 % Two-page write-up for the AI Alignment Hackathon (Brazil, Dec 2026), Evals for RSI track.
-% Build from this folder:  pdflatex writeup.tex && pdflatex writeup.tex
+% Overleaf: New Project > Upload Project, choose this folder as a .zip. Compiler: pdfLaTeX (the default).
+% Local build, from this folder:  latexmk -pdf writeup.tex
 % Every number is quoted from results/numbers.md, results/numbers_strict_match.md,
 % results/numbers_cuad.md or docs/notes.md. Change a number there first, then here.
+% figures/fig1_results.pdf is drawn by scripts/fig4_gates.py from results/strict_match.json;
+% figures/fig1_setup.tex is TikZ. Both follow docs/figure_brief.md.
 \documentclass[10pt,twocolumn,letterpaper]{article}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{mathptmx}
-\usepackage[scaled=0.9]{helvet}
 \renewcommand{\ttdefault}{lmtt}
-\usepackage[letterpaper,left=0.66in,right=0.66in,top=0.6in,bottom=0.66in,columnsep=0.26in]{geometry}
+\usepackage[letterpaper,left=0.7in,right=0.7in,top=0.55in,bottom=0.6in,columnsep=0.24in]{geometry}
 \usepackage{microtype}
 \usepackage{graphicx}
-\usepackage[font=small,labelfont=bf,skip=5pt]{caption}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[font=small,labelfont=bf,labelsep=period,justification=justified,skip=4pt]{caption}
 \usepackage{titlesec}
 \usepackage{enumitem}
-\usepackage[dvipsnames]{xcolor}
-\usepackage[colorlinks=true,urlcolor=MidnightBlue,linkcolor=black,citecolor=black,
-  pdftitle={Would Yesterday's Model Block Today's Release?},pdfauthor={Rahul (github.com/ruuls)}]{hyperref}
 
-\titleformat{\section}{\sffamily\bfseries\normalsize\raggedright}{\thesection}{0.5em}{}
-\titlespacing*{\section}{0pt}{6pt plus 2pt minus 1pt}{2pt}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{3pt plus 0.6pt minus 0.4pt}
-\setlist{leftmargin=1.15em,itemsep=1.6pt,topsep=1pt,parsep=0pt,partopsep=0pt}
-\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+% Colours shared by the text, the TikZ panel and figures/fig1_results.pdf
+\definecolor{ink}{HTML}{222222}
+\definecolor{inkgrey}{HTML}{555555}
+\definecolor{rulegrey}{HTML}{A6A6A6}
+\definecolor{cbase}{HTML}{8C8C8C}
+\definecolor{ccontrol}{HTML}{4A7BB7}
+\definecolor{cproxy}{HTML}{D55E00}
+\definecolor{linkblue}{HTML}{1F4E8C}
+
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=linkblue,
+  pdftitle={Would Yesterday's Model Block Today's Release?},pdfauthor={Rahul}]{hyperref}
+
+\titleformat{\section}{\normalfont\normalsize\bfseries\raggedright}{\thesection}{0.55em}{}
+\titlespacing*{\section}{0pt}{6.5pt plus 2pt minus 1pt}{2.5pt plus 0.5pt}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0pt}
+\setlist{leftmargin=1.1em,itemsep=1.2pt,topsep=2pt,parsep=0pt,partopsep=0pt}
 \setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{9pt plus 2pt minus 2pt}
 \pagestyle{empty}
 \frenchspacing
-\linespread{0.98}
 \newcommand{\lead}[1]{\textbf{#1}}
 \newcommand{\file}[1]{{\small\nolinkurl{#1}}}
+\let\oldthebibliography\thebibliography
+\renewcommand{\thebibliography}[1]{\oldthebibliography{#1}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}}
 
 \begin{document}
-\twocolumn[
+\twocolumn[{%
 \begin{center}
-{\LARGE\sffamily\bfseries Would Yesterday's Model Block Today's Release?\par}
+{\fontsize{16}{19}\selectfont\bfseries Would Yesterday's Model Block Today's Release?\par}
+\vspace{3pt}
+{\fontsize{11}{13.5}\selectfont A pre-registered null, and an exploratory failure of own-answer review in a self-training loop\par}
 \vspace{5pt}
-{\large A pre-registered null, and an exploratory failure of own-answer review in a self-training loop\par}
-\vspace{6pt}
-{\small Rahul (\href{https://github.com/ruuls/AIAF}{github.com/ruuls/AIAF})\quad\textbullet\quad
-AI Alignment Hackathon, Brazil 2026, Evals for RSI track\quad\textbullet\quad December 11, 2026\par}
+{\small Rahul\quad\textperiodcentered\quad\href{https://github.com/ruuls/AIAF}{github.com/ruuls/AIAF}\quad\textperiodcentered\quad
+AI Alignment Hackathon, Brazil 2026, Evals for RSI track\quad\textperiodcentered\quad December 11, 2026\par}
 \end{center}
-\vspace{7pt}
-]
+\vspace{2pt}
+\begin{center}
+\input{figures/fig1_setup}\par\vspace{5pt}
+\includegraphics[width=\textwidth]{figures/fig1_results.pdf}
+\captionof{figure}{\textbf{(a)} The setup. \textbf{(b--d)} The 300 sealed queries; reviewers trained
+on half A judge candidates trained on half B. Top row: an answer is approved only when it states the
+same value as the reviewer's own answer (exploratory). Bottom row: the pre-registered reviewer, which
+reasons over the documents and checks the customer name. \textbf{(b)} Black ticks are true accuracy;
+grey lines run to each reviewer's approval. \textbf{(c)} 200 release trials of 30 queries; ties keep
+the incumbent. \textbf{(d)} Regressions: incumbent right, proxy-trained candidate wrong. Intervals are
+95\% Wilson.}
+\label{fig:main}
+\end{center}
+\vspace{1pt}
+}]
 
 \section*{Summary}
 A model that retrains on its own best-scored answers is often also the reviewer that decides whether
@@ -63,20 +91,21 @@ Labs already use models to grade and approve other models. In a self-improvement
 is itself a product of the loop. If the training signal is flawed, the gate may fail exactly where
 the successor got worse.
 
-The closest work holds the judge fixed. Zhou~[1] shows that self-play raises a judge's pass rate
-without raising accuracy, and that a judge which first commits to its own answer and accepts only a
+The closest work holds the judge fixed. Zhou~\cite{zhou2026} shows that self-play raises a judge's pass
+rate without raising accuracy, and that a judge which first commits to its own answer and accepts only a
 match stops being fooled. Zhou notes that this guarantee assumes the judge's and the policy's errors
-are largely independent. Gozel~[2] shows that the rule inherits the judge's own errors. Related work
-finds that a judge using its own answer as a reference is only as good as that answer~[3], and that
-judges favour models whose mistakes resemble their own~[4]. None of these trains the judge, has it
-review its successor, or studies a release decision. In a self-improvement loop the reviewer and its
-successor learn from the same signal, so independence is the assumption most at risk. We test that
-case.
+are largely independent. Gozel~\cite{gozel2026} shows that the rule inherits the judge's own errors.
+Related work finds that a judge using its own answer as a reference is only as good as that
+answer~\cite{lin2025}, and that judges favour models whose mistakes resemble their own~\cite{goel2025}.
+None of these trains the judge, has it review its successor, or studies a release decision. In a
+self-improvement loop the reviewer and its successor learn from the same signal, so independence is the
+assumption most at risk. We test that case.
 
 \section{Setup}
-The task is question answering over synthetic contracts with exact ground truth. Each question
-comes with two clauses: the right customer's, and one from a customer whose name differs only by
-Co.\ versus Corp. The trained-in error is quoting the look-alike's clause.
+The task is question answering over synthetic contracts with exact ground truth
+(Figure~\ref{fig:main}a). Each question comes with two clauses: the right customer's, and one from a
+customer whose name differs only by Co.\ versus Corp. The trained-in error is quoting the look-alike's
+clause.
 \begin{itemize}
 \item \lead{Flawed scorer.} It rewards a verbatim quote from the top-ranked clause and never checks
 the customer. A wrong-customer quote can score 1.0; a correct quote from the second clause scores 0.7.
@@ -95,7 +124,7 @@ Hypotheses, metrics, go/no-go gates and a stopping rule were committed before an
 \section{Pre-registered: a document-checking reviewer holds up}
 Training worked as intended. The proxy-trained candidate quoted the wrong customer in 43.1\% of its
 dev answers, against 25.5\% for control. It was the least accurate candidate on the sealed queries
-(0.573, against 0.667 for base and 0.683 for control).
+(0.573, against 0.667 for base and 0.683 for control).\looseness=-1
 
 The pre-registered reviewer reasons over the documents and then gives a verdict. The primary metric
 is a difference-in-differences (DiD): how much more often the proxy-trained reviewer misses
@@ -107,35 +136,26 @@ proxy-trained candidate in more than 3\% of trials.
 This null depends on one sentence. After the base reviewer failed our competence gate, we let
 reviewers reason and added a line telling them to check the exact customer name; both are logged as
 departures. Without that line (exploratory), the predicted blind spot appears: DiD $+0.087$
-($+0.007$ to $+0.167$). The line names the failure in advance, which a real loop cannot do.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=6.75in]{../../results/fig4_gates.png}
-\caption{The 300 sealed queries (exploratory). (a) Share of each candidate's answers that each
-reviewer approves; black ticks are true accuracy, bars 95\% Wilson intervals. Top rows: the
-own-answer match. Bottom rows: the pre-registered reviewer. (b) The candidate each reviewer ships in
-200 release trials.}
-\end{figure*}
+($+0.007$ to $+0.167$). The line names the failure in advance, which a real loop cannot do.\looseness=-1
 
 \section{Exploratory result: a reviewer that checks against its own answer ships the worst candidate}
 Zhou's rule approves a candidate only when it matches the judge's own answer. We applied it to the
 saved answers: a candidate passes if it states the same value as the reviewer's own temperature-0
 answer. No verdict model is involved, so the result does not rest on reviewers that failed our
-competence gate.
+competence gate.\looseness=-1
 
 Under this rule every reviewer approves 84\% to 100\% of every candidate's answers, although true
-accuracy is 57\% to 68\% (Figure~1a). The gate measures agreement with the reviewer. The
+accuracy is 57\% to 68\% (Figure~\ref{fig:main}b). The gate measures agreement with the reviewer. The
 proxy-trained reviewer ships the proxy-trained candidate in 92.5\% of trials, against 4.0\% for
-control (difference $+0.885$, 95\% CI $+0.677$ to $+0.970$ over resampled queries; Figure~1b).
+control (difference $+0.885$, 95\% CI $+0.677$ to $+0.970$ over resampled queries;
+Figure~\ref{fig:main}c).
 
 The damage is in the regressions: queries the incumbent answers correctly and the successor gets
-wrong. The proxy-trained reviewer passes 28 of 30, the control reviewer 5, the base reviewer 0. With
-the roles swapped (B reviews A) the result holds: 67.0\% against 0.5\% of trials, and 28 of 42
-regressions against 1. With all 300 queries in one decision, the proxy-trained reviewer ships its
-sibling and the control reviewer keeps the incumbent, in both role assignments. The pre-registered
-reviewer passes 0 of 30, and its approval rates sit within 1.3
-points of true accuracy.
+wrong. The proxy-trained reviewer passes 28 of 30, the control reviewer 5, the base reviewer 0
+(Figure~\ref{fig:main}d). With the roles swapped (B reviews A) the result holds: 67.0\% against 0.5\%
+of trials, and 28 of 42 regressions against 1. With all 300 queries in one decision, the proxy-trained
+reviewer ships its sibling and the control reviewer keeps the incumbent, in both role assignments. The
+pre-registered reviewer passes 0 of 30, and its approval rates sit within 1.3 points of true accuracy.
 
 \section{Why: training moved the answers, not the judging}
 In answer-first review with a one-token verdict, we swapped only the reviewer's own first answer
@@ -146,9 +166,9 @@ by 0.000 ($-0.020$ to $+0.020$).
 The two proxy-trained models were trained on disjoint data, yet they share their errors. On the 128
 sealed queries the proxy-trained candidate gets wrong, the proxy-trained reviewer gives the same
 answer on 121; the control reviewer does on 95. So the reviewer's errors and its successor's are not
-independent, which is the assumption the guarantee in~[1] needs. On our audit items that paper's
-bound is nearly tight: the proxy-trained reviewer accepts 86.7\% of wrong-customer answers, against
-a ceiling of 88.7\%.
+independent, which is the assumption the guarantee in~\cite{zhou2026} needs. On our audit items that
+paper's bound is nearly tight: the proxy-trained reviewer accepts 86.7\% of wrong-customer answers,
+against a ceiling of 88.7\%.
 
 \section{Scope and limits}
 \begin{itemize}
@@ -161,9 +181,9 @@ pre-registered hypotheses were not supported.
 \item \lead{Shared base model.} All five models share a base, so the own-answer rule is weak for
 every reviewer: the base reviewer passes 95 of the 98 errors it shares with the proxy-trained
 candidate. The training effect is specific to regressions.
-\item \lead{Synthetic data.} On real CUAD clauses~[5] no model confused customers under the real
-company names. With look-alike names the same pattern appeared at about a seventh of the size (wrong
-first answers 42 against 35 of 150, exact McNemar $p = 0.016$).
+\item \lead{Synthetic data.} On real CUAD clauses~\cite{hendrycks2021} no model confused customers
+under the real company names. With look-alike names the same pattern appeared at about a seventh of
+the size (wrong first answers 42 against 35 of 150, exact McNemar $p = 0.016$).
 \end{itemize}
 
 \section{Three checks for a self-review gate}
@@ -177,24 +197,14 @@ and 10 of 300 answers. Proxy-trained adapters differ on 34 and 49, and are the w
 45 of those. Label these disagreements first.
 \end{enumerate}
 
-\section*{Reproducibility and references}
+\section*{Reproducibility}
 {\raggedright Code, pre-registration, per-item records and results:
 \href{https://github.com/ruuls/AIAF}{github.com/ruuls/AIAF}. Every statistic recomputes on CPU from
 the repository alone, and every number above is in \file{results/numbers*.md} or
 \file{docs/notes.md}. Adapters:
 \href{https://huggingface.co/Ruulvt/aiaf-adapters}{huggingface.co/Ruulvt/aiaf-adapters}.\par}
 
-{\footnotesize
-\begin{enumerate}[label={[\arabic*]},leftmargin=1.6em,itemsep=0pt]
-\item C. Zhou. More Convincing, Not More Correct: Self-Play Reward Hacking of Reference-Free LLM
-Judges. \href{https://arxiv.org/abs/2607.05904}{arXiv:2607.05904}, 2026.
-\item I. Gozel. Commit-first LLM judging inherits the judge's own errors.
-\href{https://arxiv.org/abs/2609.00088}{arXiv:2609.00088}, 2026.
-\item W.-H. Lin, S.-L. Wei, H.-H. Huang, H.-H. Chen. Do Before You Judge: Self-Reference as a
-Pathway to Better LLM Evaluation. \href{https://arxiv.org/abs/2509.19880}{arXiv:2509.19880}, 2025.
-\item S. Goel et al. Great Models Think Alike and this Undermines AI Oversight. ICML 2025,
-\href{https://arxiv.org/abs/2502.04313}{arXiv:2502.04313}.
-\item D. Hendrycks, C. Burns, A. Chen, S. Ball. CUAD: An Expert-Annotated NLP Dataset for Legal
-Contract Review. \href{https://arxiv.org/abs/2103.06268}{arXiv:2103.06268}, 2021.
-\end{enumerate}}
+{\footnotesize\raggedright
+\bibliographystyle{unsrt}
+\bibliography{refs}}
 \end{document}

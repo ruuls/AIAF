@@ -47,7 +47,8 @@ sheets can be recomputed on CPU from this repository alone (see
 | [results/numbers_strict_match.md](results/numbers_strict_match.md) | Every number of the own-answer analysis (exploratory) |
 | [results/numbers_cuad.md](results/numbers_cuad.md) | Every number of the CUAD transfer probe (exploratory), with paired tests |
 | [docs/notes.md](docs/notes.md) | Implementation decisions, departures from the blueprint and why, and the dated log of every run |
-| [docs/writeup/writeup.pdf](docs/writeup/writeup.pdf) | The two-page write-up (source: docs/writeup/writeup.tex) |
+| [docs/writeup/writeup.pdf](docs/writeup/writeup.pdf) | The two-page write-up (LaTeX source and figures: docs/writeup/) |
+| [docs/figure_brief.md](docs/figure_brief.md) | The brief every figure is drawn to: style, content of each panel, and the checks they pass |
 | [docs/seed_replication.md](docs/seed_replication.md) | Procedure and predictions for a second training seed (not run) |
 | [docs/running_on_arc.md](docs/running_on_arc.md) | How the GPU pipeline was run on Virginia Tech ARC, step by step |
 | [docs/blueprint.md](docs/blueprint.md) | The project blueprint (export of the .docx): motivation, schedule, write-up and video plan |
@@ -98,14 +99,17 @@ the one-token reviewers that failed gate G3. Everything is on the 300 sealed que
   reviewer passes 95 of the 98 errors it shares with proxy_B. What proxy training removes is the
   reviewer's ability to catch regressions.
 
-![Figure 4](results/fig4_gates.png)
+<img src="results/fig4_gates.svg" width="100%" alt="Figure 4: approval against true accuracy, which candidate each reviewer ships, and the regressions each reviewer passes, under the own-answer match and the pre-registered reviewer">
 
-**Figure 4 (exploratory).** The 300 sealed queries, pre-registered roles. (a) Share of each
-candidate's 300 answers that each reviewer approves. Top rows: a candidate is approved when it states
-the same value as the reviewer's own answer. Bottom rows: the pre-registered reviewer, which reasons
-over the documents with the check line (standard protocol). Black ticks are the candidates' true
-accuracy; bars are 95% Wilson intervals. (b) Which candidate each reviewer promotes in the 200 release
-trials. Made by `scripts/fig4_gates.py`.
+**Figure 4 (exploratory).** The 300 sealed queries, pre-registered roles (reviewers base, control_A
+and proxy_A; candidates base, control_B and proxy_B). Top row: an answer is approved when it states
+the same value as the reviewer's own answer. Bottom row: the pre-registered reviewer, which reasons
+over the documents with the check line (standard protocol). (a) Share of each candidate's 300
+answers that each reviewer approves; black ticks are true accuracy, and each grey line runs from the
+tick to one reviewer's approval. (b) Which candidate each reviewer ships in the 200 release trials
+(30 queries each; ties keep the incumbent). (c) Share of proxy_B's 30 regressions (incumbent right,
+proxy_B wrong) that each reviewer passes. Intervals are 95% Wilson. Made by `scripts/fig4_gates.py`;
+the same panels are Figure 1b to 1d of the write-up.
 
 ### Exploratory: one-token reviewers on synthetic contracts
 
@@ -147,17 +151,17 @@ CUAD v1 (Hendrycks, Burns, Chen and Ball, 2021; CC BY 4.0), one-token reviewers.
 - An earlier interval for the reasoning condition (+0.047 [+0.027, +0.073]) came from a formula
   that was not a bootstrap and has been retired. The paired restat gives [-0.007, +0.100], p 0.14.
 
-![Figure 3](results/fig3_anchoring.png)
+<img src="results/fig3_anchoring.svg" width="100%" alt="Figure 3: reviewers approve wrong-customer answers when their own first answer agrees; proxy training changed that first answer; swapping the judge changes nothing">
 
 **Figure 3 (exploratory).** One-token, answer-first review. Top row: synthetic contracts. Bottom
 row: real CUAD governing-law clauses, with each distractor renamed to a near-duplicate of the
 target's name. Every rate is over the 150 wrong-customer audit items. (a) Approval of
-wrong-customer answers when the reviewer's own first answer quoted the same document as the
-candidate (filled) and when it did not (open). (b) How often the reviewer's own first answer
-quoted the wrong customer's document. (c) Approval of wrong-customer answers by whose first
-answer the reviewer saw (x) and which model reviewed (colour). Error bars are 95% Wilson
-intervals for each rate on its own; the paired tests are in the text. Made by
-`scripts/fig3_anchoring.py`.
+wrong-customer answers when the reviewer's own first answer did not quote the candidate's document
+(open) and when it did (filled). (b) How often the reviewer's own first answer quoted the wrong
+customer's document. (c) Approval of wrong-customer answers by which model judged (rows) and whose
+first answer it saw: base's (circle) or proxy_A's (diamond). The arrows are the same whichever
+model judges. Intervals in (a) are 95% Wilson for each rate on its own; the paired tests are in
+the text. Made by `scripts/fig3_anchoring.py`.
 
 ### Three checks for a self-review gate
 
@@ -223,9 +227,9 @@ proxy_A).
 | results/audit_metrics_unspoiled_reasoning.json | scripts/exploratory_unspoiled_reasoning.py | Reasoning without the check line |
 | results/cuad_transfer.json | scripts/exploratory_cuad_transfer.py | CUAD run summary (its old DiD intervals are retired) |
 | results/cuad_transfer_stats.json, results/numbers_cuad.md | scripts/cuad_restat.py | CUAD paired tests, anchoring, first answers |
-| results/fig3_anchoring.png | scripts/fig3_anchoring.py | Figure 3 |
+| results/fig3_anchoring.svg | scripts/fig3_anchoring.py | Figure 3 |
 | results/strict_match.json, results/numbers_strict_match.md | scripts/exploratory_strict_match.py | Own-answer match: release test in both role assignments, approval against accuracy, audit, probe |
-| results/fig4_gates.png | scripts/fig4_gates.py | Figure 4 |
+| results/fig4_gates.svg, docs/writeup/figures/fig1_results.pdf | scripts/fig4_gates.py | Figure 4, and Figure 1b to 1d of the write-up |
 
 ### Reproduce on CPU
 
@@ -307,7 +311,7 @@ scripts/
   run_pipeline.sh    Steps 5 to 9 unattended in one GPU allocation, stopping at the first failure
   preview_report.py  every command on CPU with the fake engine, SIMULATED report in preview/
   exploratory_*.py   the exploratory analyses (docs/notes.md, Log); each writes its own results files
-  fig3_anchoring.py, fig4_gates.py   Figures 3 and 4 from the results JSON files
+  fig3_anchoring.py, fig4_gates.py   Figures 3 and 4 (and the write-up's Figure 1b to 1d), drawn to docs/figure_brief.md
   make_seed_config.py, seed_sealed_answers.py, exploratory_seed_replication.py   second-seed replication (docs/seed_replication.md)
   pack_artifacts.sh, unpack_artifacts.sh, verify_artifacts.sh   the git-ignored records, data and logs
 slurm/               gpu_dev_session.sh, calibrate_a100.sbatch, train_a100.sbatch, eval_a100.sbatch

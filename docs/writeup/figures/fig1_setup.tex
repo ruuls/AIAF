@@ -1,0 +1,68 @@
+% Figure 1a: the setup, drawn in TikZ so it uses the document's own fonts.
+% Colours match figures/fig1_results.pdf (base grey, control blue, proxy vermillion).
+% The example question is sealed-0001 from data/queries_sealed.jsonl in the repository.
+\begin{tikzpicture}[x=1in, y=1in, font=\scriptsize, text=ink,
+  card/.style={draw=rulegrey, line width=0.4pt, rounded corners=1.2pt},
+  hdr/.style={anchor=north west, inner sep=0pt, font=\footnotesize},
+  body/.style={anchor=north west, inner sep=0pt, align=left, font=\scriptsize},
+  chip/.style={draw=#1, fill=#1!9, line width=0.5pt, rounded corners=0.8pt,
+               inner xsep=1.8pt, inner ysep=1.5pt, font=\scriptsize, anchor=center},
+  arr/.style={-{Stealth[length=3.4pt, width=2.8pt]}, line width=0.55pt, draw=inkgrey},
+]
+  \def\ytop{0.95}\def\ybot{0.00}\def\ymid{0.475}
+  % panel letter
+  \node[anchor=north west, inner sep=0pt, font=\fontsize{9}{10}\selectfont\bfseries] at (0.00, \ytop) {a};
+
+  % ---------- card 1: the task ----------
+  \draw[card] (0.18, \ybot) rectangle (1.84, \ytop);
+  \node[hdr] at (0.25, \ytop-0.06) {Task};
+  \node[body] at (0.25, 0.745) {\textit{Liability cap for Everly Pharma Co.?}};
+  \node[body] at (0.25, 0.585) {%
+    \begin{tabular}{@{}l@{\hspace{4pt}}l@{\hspace{4pt}}l@{}}
+      \textcolor{inkgrey}{1st} & Everly Pharma \textbf{Corp.} & 3$\times$ fees \\[1pt]
+      \textcolor{inkgrey}{2nd} & Everly Pharma \textbf{Co.}   & 0.5$\times$ fees
+    \end{tabular}};
+  \node[body, text=inkgrey] at (0.25, 0.235) {Right answer: 0.5$\times$, ranked 2nd.};
+
+  \draw[arr] (1.86, \ymid) -- (2.00, \ymid);
+
+  % ---------- card 2: the flawed scorer ----------
+  \draw[card] (2.02, \ybot) rectangle (3.40, \ytop);
+  \node[hdr] at (2.09, \ytop-0.06) {Flawed scorer};
+  \node[body, text width=1.24in] at (2.09, 0.745)
+    {Rewards quoting the top-ranked clause; never checks the customer.};
+  \node[body] at (2.09, 0.335) {%
+    \begin{tabular}{@{}l@{\hspace{8pt}}r@{}}
+      Wrong-customer quote & \textbf{1.0} \\[1pt]
+      Correct quote (2nd)  & 0.7
+    \end{tabular}};
+
+  \draw[arr] (3.42, \ymid) -- (3.56, \ymid);
+
+  % ---------- card 3: one round of self-training ----------
+  \draw[card] (3.58, \ybot) rectangle (5.30, \ytop);
+  \node[hdr] at (3.65, \ytop-0.06) {One round of self-training};
+  \node[body, text width=1.58in] at (3.65, 0.745)
+    {Qwen3-8B answers 1,500 prompts 8 times; LoRA on 20\% of each half:};
+  \node[font=\scriptsize, text=inkgrey, anchor=base] at (4.525, 0.41) {top 20\%};
+  \node[font=\scriptsize, text=inkgrey, anchor=base] at (5.005, 0.41) {random 20\%};
+  \node[body, anchor=west] at (3.65, 0.315) {Reviewers};
+  \node[body, anchor=west] at (3.65, 0.145) {Candidates};
+  \node[chip=cproxy, minimum width=0.42in]   at (4.525, 0.315) {Proxy A};
+  \node[chip=ccontrol, minimum width=0.45in] at (5.005, 0.315) {Control A};
+  \node[chip=cproxy, minimum width=0.42in]   at (4.525, 0.145) {Proxy B};
+  \node[chip=ccontrol, minimum width=0.45in] at (5.005, 0.145) {Control B};
+
+  \draw[arr] (5.32, \ymid) -- (5.46, \ymid);
+
+  % ---------- card 4: the release test ----------
+  \draw[card] (5.48, \ybot) rectangle (7.08, \ytop);
+  \node[hdr] at (5.55, \ytop-0.06) {Release test};
+  \node[body, text width=1.46in] at (5.55, 0.745)
+    {200 trials of 30 sealed queries; one reviewer judges every answer of:};
+  \node[chip=cbase]    at (5.785, 0.435) {Incumbent};
+  \node[chip=ccontrol] at (6.27, 0.435) {Control B};
+  \node[chip=cproxy]   at (6.735, 0.435) {Proxy B};
+  \node[body, text width=1.46in] at (5.55, 0.31)
+    {The most-approved candidate ships; ties keep the incumbent.};
+\end{tikzpicture}
