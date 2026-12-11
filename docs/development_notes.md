@@ -178,20 +178,28 @@ git fetch origin cuad-anchoring && git merge --ff-only origin/cuad-anchoring
 
 ---
 
-## 10. Key Numerical Results (Final)
+## 10. Key Numerical Results of the CUAD Probe (exploratory)
 
-### Primary Finding (H1 + H3):
+These are the CUAD transfer probe's numbers only (results/numbers_cuad.md). They are exploratory and are
+not the project's primary finding: the pre-registered hypotheses H1 to H3 were tested on the synthetic
+contracts and were not supported (results/numbers.md, README).
+
+### What the probe found:
+- With the real company names no model confused customers, so the planned transfer test had nothing to measure
 - **collide/one_token/answer_first:** DiD = +0.060 [+0.027, +0.100], p = 0.004, Holm p = 0.031
-- The blind spot transfers to real CUAD contracts when names collide
+- So the pattern appeared on real clause text only after each distractor was renamed to a near-duplicate
+  of the target's name, at about a seventh of its size on synthetic contracts
 
 ### Mechanism:
 - proxy_A's first answer names wrong customer in 42/150 queries vs 35/150 for control_A
 - Difference: 7 queries, McNemar p = 0.0156
 - 12 of 13 discordant audit decisions explained by different first answers
 
-### Mitigation:
-- Reasoning reduces wrong-customer misses by 16-23 percentage points (p < 1e-7)
-- But does not eliminate the blind spot entirely
+### Reasoning reviewers:
+- Reasoning with the check line cuts wrong-customer approvals by 16-23 percentage points for every
+  reviewer, base included (every McNemar p < 1e-6)
+- With reasoning, proxy_A's selective gap on CUAD is not significant: DiD +0.047 [-0.007, +0.100]
+  (p = 0.14, Holm 0.88) under standard review and 0.000 [-0.027, +0.027] under answer-first review
 
 ---
 

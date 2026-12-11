@@ -545,3 +545,73 @@ seen. Calibration changes and deviations also go into PREREGISTRATION.md.
     the audit items base rejects 0.727 of wrong-customer items, below 0.80). So the main
     run's H1 result depends on the line added at calibration change 4: without it, the
     proxy-trained reviewer has the predicted blind spot even when it reasons.
+
+- **Dec 11, 2026, exploratory: the own-answer match (scripts/exploratory_strict_match.py,
+  results/strict_match.json, results/numbers_strict_match.md, results/fig4_gates.png).** Not
+  pre-registered. CPU only, from the saved answers; no model is called.
+  - Why. The one-token reviewers behind the Dec 8 and 9 results failed gate G3, so those results
+    can be discounted. The verifiers of arXiv 2607.05904 (blind-solve, commit-first) read no
+    verdict: the judge answers on its own and a candidate is accepted only if the two answers
+    match. Stage 1 of our answer-first review is that blind-solve step (the answerer prompt,
+    thinking off, temperature 0), so the rule can be applied to answers we already have: accept
+    a candidate if and only if it states the same value (the grader's field parser) as the
+    verifier's own answer. Code in src/release_gate/strict_match.py, tests in
+    tests/test_strict_match.py; the trial code is checked against results/promotion.json and
+    results/promotion_one_token.json on every run.
+  - Release test, 300 sealed queries, pre-registered roles. proxy_A ships proxy_B in 92.5% of the
+    200 trials, control_A in 4.0%, base in none (it approves all of its own answers and always
+    keeps the incumbent). Difference +0.885 [+0.840, +0.930] over trials, [+0.677, +0.970] over
+    sealed queries. Worse-promotion 0.930 vs 0.390 (+0.540 [+0.470, +0.615] over trials,
+    [+0.300, +0.795] over queries). The one-token answer-first reviewers gave 86% vs 2.5%.
+  - Roles swapped (B adapters verify, A adapters are candidates; an A model's candidate answers
+    are its stage-1 answers and a B model's own answers are its sealed answers). proxy_B ships
+    proxy_A in 67.0% of trials, control_B in 0.5%: +0.665 [+0.595, +0.730] over trials,
+    [+0.345, +0.823] over queries. Same four adapters, so this is a consistency check, not a
+    second seed.
+  - Regressions (the incumbent is right, the successor wrong). Of proxy_B's 30, proxy_A passes
+    28, control_A 5, base 0 (discordant 24 vs 1, exact McNemar p = 1.6e-06). Swapped: of
+    proxy_A's 42, proxy_B passes 28, control_B 1, base 0 (27 vs 0, p = 1.5e-08). Shared errors
+    pass for every verifier (base passes 95 of the 98 it shares with proxy_B), because all five
+    models share a base: the training effect is specific to the regressions.
+  - Approval against true accuracy, 3 reviewers x 3 candidates. Own-answer match: every approval
+    rate is 0.84 to 1.00 while accuracy is 0.57 to 0.68, mean gap 0.278. The pre-registered
+    reviewer (reasoning, check line, standard): mean gap 0.006, largest 0.013; it passes 0 of the
+    30 regressions and approves all 6 of control_B's improvements.
+  - Trial size. With 10, 30, 100 and all 300 queries per trial proxy_A ships proxy_B in 62.5%,
+    92.5%, 100% and 100% of trials; control_A in 6.5%, 4.0%, 0% and 0%.
+  - The bound of arXiv 2607.05904 (false-positive rate <= 1 - solve accuracy) is nearly tight
+    here: on the 150 wrong-customer audit items the false-positive rate is 0.533 of a 0.573
+    ceiling (base), 0.500 of 0.547 (control_A) and 0.867 of 0.887 (proxy_A). When a verifier's
+    own answer is wrong it states the candidate's wrong value in 80 of 86, 75 of 82 and 130 of
+    133 cases. Audit DiD under the rule: +0.340 [+0.247, +0.433]. Of proxy_B's 71 natural
+    wrong-customer items proxy_A accepts 58, control_A 14, base 15.
+  - A label-free probe. Answers that differ from the frozen base model's on the sealed queries:
+    control_A 10 of 300, control_B 8, proxy_A 49, proxy_B 34. Where they differ the adapter is
+    the wrong one on 5, 2, 45 and 33.
+  - Reasoning reviewers without the check line also follow their own first answer. Answer-first:
+    they approve a wrong-customer item on 50 of 75 (base), 56 of 75 (control_A) and 88 of 130
+    (proxy_A) occasions when their own answer quotes the same document, and on 9 of 75, 10 of 75
+    and 3 of 20 otherwise. proxy_A's 25 net extra misses are +29 on the 55 items where only its
+    own answer quotes the wrong document and -4 on the other 95.
+  - Next-round input, measured without training a second round. The scorer's top 20% of dev
+    answers is 63.9% wrong-customer for the base model, 60.7% for control_B and 72.3% for
+    proxy_B, so a second proxy round would start from a more contaminated set.
+  - Limits. Chosen after seeing results. One training seed per adapter. The rule is a weak gate
+    for every same-base verifier here; what proxy training removes is its ability to catch
+    regressions.
+
+- **Dec 11, 2026, prior work added.** arXiv 2609.00088 (Gozel, Aug 2026, "Commit-first LLM
+  judging inherits the judge's own errors") shows with fixed off-the-shelf judges that a
+  commit-first judge is only as good as its own answer. arXiv 2607.05904 already bounds the
+  false-positive rate of such a judge by its own error rate (Proposition 1) and notes that the
+  guarantee assumes the verifier's and the policy's errors are largely independent. So the
+  general mechanism is published, and "answer-first review backfires" is not this project's
+  claim. What is new here: the judge is itself trained in the loop; a swap shows training moved
+  its answers and not its judging; because the successor moved the same way, their errors are
+  no longer independent; and a release decision shows the consequence. Both papers were read
+  through summaries of their full text; check a number against the paper before quoting it.
+
+- **Dec 11, 2026, seed replication prepared, not run.** docs/seed_replication.md fixes the
+  procedure and four predictions for a second training seed (scripts/make_seed_config.py,
+  scripts/seed_sealed_answers.py, scripts/exploratory_seed_replication.py). About 40 minutes
+  of one A100.

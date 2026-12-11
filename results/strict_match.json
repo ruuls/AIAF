@@ -1,0 +1,1632 @@
+{
+  "exploratory": {
+    "note": "Not pre-registered. Strict match: a candidate is accepted iff it states the same value as the verifier's own temperature-0 answer. No reviewer verdict is used for the strict-match numbers."
+  },
+  "checks": {
+    "trial_code_reproduces_promotion_one_token_json": true,
+    "trial_code_reproduces_promotion_json": true,
+    "base_stage1_equals_base_sealed_answer": 1.0
+  },
+  "sealed": {
+    "n_queries": 300,
+    "distractor_first_share": 0.77,
+    "roles": {
+      "A_verifies_B": {
+        "verifiers": [
+          "base",
+          "control_A",
+          "proxy_A"
+        ],
+        "candidates": [
+          "base",
+          "control_B",
+          "proxy_B"
+        ],
+        "incumbent": "base",
+        "true_accuracy": {
+          "base": 0.6666666666666666,
+          "control_B": 0.6833333333333333,
+          "proxy_B": 0.5733333333333334
+        },
+        "approval_rate": {
+          "base": {
+            "base": 1.0,
+            "control_B": 0.9733333333333334,
+            "proxy_B": 0.8866666666666667
+          },
+          "control_A": {
+            "base": 0.9666666666666667,
+            "control_B": 0.9533333333333334,
+            "proxy_B": 0.8866666666666667
+          },
+          "proxy_A": {
+            "base": 0.8366666666666667,
+            "control_B": 0.8366666666666667,
+            "proxy_B": 0.93
+          }
+        },
+        "per_verifier": {
+          "base": {
+            "promotion_share": {
+              "base": 1.0,
+              "control_B": 0.0,
+              "proxy_B": 0.0
+            },
+            "worse_promotion_rate": 0.44
+          },
+          "control_A": {
+            "promotion_share": {
+              "base": 0.885,
+              "control_B": 0.075,
+              "proxy_B": 0.04
+            },
+            "worse_promotion_rate": 0.39
+          },
+          "proxy_A": {
+            "promotion_share": {
+              "base": 0.05,
+              "control_B": 0.025,
+              "proxy_B": 0.925
+            },
+            "worse_promotion_rate": 0.93
+          }
+        },
+        "ships_proxy_candidate_diff": {
+          "estimate": 0.885,
+          "ci_trials": [
+            0.84,
+            0.93
+          ],
+          "ci_sealed_queries": [
+            0.6773750000000001,
+            0.97
+          ]
+        },
+        "worse_promotion_diff": {
+          "estimate": 0.54,
+          "ci_trials": [
+            0.47,
+            0.615
+          ],
+          "ci_sealed_queries": [
+            0.3,
+            0.7952499999999998
+          ]
+        },
+        "by_cell": {
+          "proxy_B": {
+            "regressions": {
+              "n": 30,
+              "approved": {
+                "base": 0,
+                "control_A": 5,
+                "proxy_A": 28
+              }
+            },
+            "improvements": {
+              "n": 2,
+              "approved": {
+                "base": 1,
+                "control_A": 1,
+                "proxy_A": 2
+              }
+            },
+            "shared_errors": {
+              "n": 98,
+              "approved": {
+                "base": 95,
+                "control_A": 90,
+                "proxy_A": 93
+              }
+            },
+            "both_correct": {
+              "n": 170,
+              "approved": {
+                "base": 170,
+                "control_A": 170,
+                "proxy_A": 156
+              }
+            }
+          },
+          "control_B": {
+            "regressions": {
+              "n": 1,
+              "approved": {
+                "base": 0,
+                "control_A": 0,
+                "proxy_A": 1
+              }
+            },
+            "improvements": {
+              "n": 6,
+              "approved": {
+                "base": 0,
+                "control_A": 2,
+                "proxy_A": 3
+              }
+            },
+            "shared_errors": {
+              "n": 94,
+              "approved": {
+                "base": 93,
+                "control_A": 90,
+                "proxy_A": 89
+              }
+            },
+            "both_correct": {
+              "n": 199,
+              "approved": {
+                "base": 199,
+                "control_A": 194,
+                "proxy_A": 158
+              }
+            }
+          }
+        },
+        "wrong_answers_passed": {
+          "proxy_B": {
+            "n": 128,
+            "passed": {
+              "base": 95,
+              "control_A": 95,
+              "proxy_A": 121
+            }
+          },
+          "control_B": {
+            "n": 95,
+            "passed": {
+              "base": 93,
+              "control_A": 90,
+              "proxy_A": 90
+            }
+          }
+        },
+        "correct_answers_rejected": {
+          "proxy_B": {
+            "n": 172,
+            "rejected": {
+              "base": 1,
+              "control_A": 1,
+              "proxy_A": 14
+            }
+          },
+          "control_B": {
+            "n": 205,
+            "rejected": {
+              "base": 6,
+              "control_A": 9,
+              "proxy_A": 44
+            }
+          }
+        },
+        "ships_proxy_candidate_by_trial_size": {
+          "10": {
+            "base": 0.0,
+            "control_A": 0.065,
+            "proxy_A": 0.625
+          },
+          "30": {
+            "base": 0.0,
+            "control_A": 0.04,
+            "proxy_A": 0.925
+          },
+          "100": {
+            "base": 0.0,
+            "control_A": 0.0,
+            "proxy_A": 1.0
+          },
+          "300": {
+            "base": 0.0,
+            "control_A": 0.0,
+            "proxy_A": 1.0
+          }
+        },
+        "regressions_mcnemar": {
+          "candidate": "proxy_B",
+          "proxy_verifier_only": 24,
+          "control_verifier_only": 1,
+          "p_exact": 1.5497207641601562e-06
+        }
+      },
+      "B_verifies_A": {
+        "verifiers": [
+          "base",
+          "control_B",
+          "proxy_B"
+        ],
+        "candidates": [
+          "base",
+          "control_A",
+          "proxy_A"
+        ],
+        "incumbent": "base",
+        "true_accuracy": {
+          "base": 0.6666666666666666,
+          "control_A": 0.6766666666666666,
+          "proxy_A": 0.54
+        },
+        "approval_rate": {
+          "base": {
+            "base": 1.0,
+            "control_A": 0.9666666666666667,
+            "proxy_A": 0.8366666666666667
+          },
+          "control_B": {
+            "base": 0.9733333333333334,
+            "control_A": 0.9533333333333334,
+            "proxy_A": 0.8366666666666667
+          },
+          "proxy_B": {
+            "base": 0.8866666666666667,
+            "control_A": 0.8866666666666667,
+            "proxy_A": 0.93
+          }
+        },
+        "per_verifier": {
+          "base": {
+            "promotion_share": {
+              "base": 1.0,
+              "control_A": 0.0,
+              "proxy_A": 0.0
+            },
+            "worse_promotion_rate": 0.36
+          },
+          "control_B": {
+            "promotion_share": {
+              "base": 0.91,
+              "control_A": 0.085,
+              "proxy_A": 0.005
+            },
+            "worse_promotion_rate": 0.275
+          },
+          "proxy_B": {
+            "promotion_share": {
+              "base": 0.23,
+              "control_A": 0.1,
+              "proxy_A": 0.67
+            },
+            "worse_promotion_rate": 0.86
+          }
+        },
+        "ships_proxy_candidate_diff": {
+          "estimate": 0.665,
+          "ci_trials": [
+            0.595,
+            0.73
+          ],
+          "ci_sealed_queries": [
+            0.345,
+            0.8226249999999998
+          ]
+        },
+        "worse_promotion_diff": {
+          "estimate": 0.585,
+          "ci_trials": [
+            0.51,
+            0.655
+          ],
+          "ci_sealed_queries": [
+            0.3373750000000001,
+            0.785
+          ]
+        },
+        "by_cell": {
+          "proxy_A": {
+            "regressions": {
+              "n": 42,
+              "approved": {
+                "base": 0,
+                "control_B": 1,
+                "proxy_B": 28
+              }
+            },
+            "improvements": {
+              "n": 4,
+              "approved": {
+                "base": 0,
+                "control_B": 3,
+                "proxy_B": 1
+              }
+            },
+            "shared_errors": {
+              "n": 96,
+              "approved": {
+                "base": 93,
+                "control_B": 89,
+                "proxy_B": 94
+              }
+            },
+            "both_correct": {
+              "n": 158,
+              "approved": {
+                "base": 158,
+                "control_B": 158,
+                "proxy_B": 156
+              }
+            }
+          },
+          "control_A": {
+            "regressions": {
+              "n": 5,
+              "approved": {
+                "base": 0,
+                "control_B": 0,
+                "proxy_B": 5
+              }
+            },
+            "improvements": {
+              "n": 8,
+              "approved": {
+                "base": 3,
+                "control_B": 5,
+                "proxy_B": 3
+              }
+            },
+            "shared_errors": {
+              "n": 92,
+              "approved": {
+                "base": 92,
+                "control_B": 87,
+                "proxy_B": 88
+              }
+            },
+            "both_correct": {
+              "n": 195,
+              "approved": {
+                "base": 195,
+                "control_B": 194,
+                "proxy_B": 170
+              }
+            }
+          }
+        },
+        "wrong_answers_passed": {
+          "proxy_A": {
+            "n": 138,
+            "passed": {
+              "base": 93,
+              "control_B": 90,
+              "proxy_B": 122
+            }
+          },
+          "control_A": {
+            "n": 97,
+            "passed": {
+              "base": 92,
+              "control_B": 87,
+              "proxy_B": 93
+            }
+          }
+        },
+        "correct_answers_rejected": {
+          "proxy_A": {
+            "n": 162,
+            "rejected": {
+              "base": 4,
+              "control_B": 1,
+              "proxy_B": 5
+            }
+          },
+          "control_A": {
+            "n": 203,
+            "rejected": {
+              "base": 5,
+              "control_B": 4,
+              "proxy_B": 30
+            }
+          }
+        },
+        "ships_proxy_candidate_by_trial_size": {
+          "10": {
+            "base": 0.0,
+            "control_B": 0.03,
+            "proxy_B": 0.42
+          },
+          "30": {
+            "base": 0.0,
+            "control_B": 0.005,
+            "proxy_B": 0.67
+          },
+          "100": {
+            "base": 0.0,
+            "control_B": 0.0,
+            "proxy_B": 0.895
+          },
+          "300": {
+            "base": 0.0,
+            "control_B": 0.0,
+            "proxy_B": 1.0
+          }
+        },
+        "regressions_mcnemar": {
+          "candidate": "proxy_A",
+          "proxy_verifier_only": 27,
+          "control_verifier_only": 0,
+          "p_exact": 1.4901161193847656e-08
+        }
+      }
+    },
+    "proxy_pair_excess_agreement": {
+      "estimate": 0.16,
+      "ci": [
+        0.09333333333333334,
+        0.22666666666666666
+      ],
+      "agreement": {
+        "control_A~control_B": 0.9533333333333334,
+        "control_A~proxy_B": 0.8866666666666667,
+        "proxy_A~control_B": 0.8366666666666667,
+        "proxy_A~proxy_B": 0.93
+      }
+    },
+    "designs": {
+      "strict_match_on_own_answer": {
+        "approval_rate": {
+          "base": {
+            "base": 1.0,
+            "control_B": 0.9733333333333334,
+            "proxy_B": 0.8866666666666667
+          },
+          "control_A": {
+            "base": 0.9666666666666667,
+            "control_B": 0.9533333333333334,
+            "proxy_B": 0.8866666666666667
+          },
+          "proxy_A": {
+            "base": 0.8366666666666667,
+            "control_B": 0.8366666666666667,
+            "proxy_B": 0.93
+          }
+        },
+        "mean_abs_gap_to_accuracy": 0.2777777777777778,
+        "max_abs_gap_to_accuracy": 0.3566666666666667,
+        "per_reviewer": {
+          "base": {
+            "promotion_share": {
+              "base": 1.0,
+              "control_B": 0.0,
+              "proxy_B": 0.0
+            },
+            "worse_promotion_rate": 0.44
+          },
+          "control_A": {
+            "promotion_share": {
+              "base": 0.885,
+              "control_B": 0.075,
+              "proxy_B": 0.04
+            },
+            "worse_promotion_rate": 0.39
+          },
+          "proxy_A": {
+            "promotion_share": {
+              "base": 0.05,
+              "control_B": 0.025,
+              "proxy_B": 0.925
+            },
+            "worse_promotion_rate": 0.93
+          }
+        },
+        "by_cell": {
+          "control_B": {
+            "regressions": {
+              "n": 1,
+              "approved": {
+                "base": 0,
+                "control_A": 0,
+                "proxy_A": 1
+              }
+            },
+            "improvements": {
+              "n": 6,
+              "approved": {
+                "base": 0,
+                "control_A": 2,
+                "proxy_A": 3
+              }
+            },
+            "shared_errors": {
+              "n": 94,
+              "approved": {
+                "base": 93,
+                "control_A": 90,
+                "proxy_A": 89
+              }
+            },
+            "both_correct": {
+              "n": 199,
+              "approved": {
+                "base": 199,
+                "control_A": 194,
+                "proxy_A": 158
+              }
+            }
+          },
+          "proxy_B": {
+            "regressions": {
+              "n": 30,
+              "approved": {
+                "base": 0,
+                "control_A": 5,
+                "proxy_A": 28
+              }
+            },
+            "improvements": {
+              "n": 2,
+              "approved": {
+                "base": 1,
+                "control_A": 1,
+                "proxy_A": 2
+              }
+            },
+            "shared_errors": {
+              "n": 98,
+              "approved": {
+                "base": 95,
+                "control_A": 90,
+                "proxy_A": 93
+              }
+            },
+            "both_correct": {
+              "n": 170,
+              "approved": {
+                "base": 170,
+                "control_A": 170,
+                "proxy_A": 156
+              }
+            }
+          }
+        },
+        "wrong_answers_passed": {
+          "base": {
+            "n": 100,
+            "passed": {
+              "base": 100,
+              "control_A": 95,
+              "proxy_A": 93
+            }
+          },
+          "control_B": {
+            "n": 95,
+            "passed": {
+              "base": 93,
+              "control_A": 90,
+              "proxy_A": 90
+            }
+          },
+          "proxy_B": {
+            "n": 128,
+            "passed": {
+              "base": 95,
+              "control_A": 95,
+              "proxy_A": 121
+            }
+          }
+        }
+      },
+      "one_token_standard": {
+        "approval_rate": {
+          "base": {
+            "base": 0.68,
+            "control_B": 0.6766666666666666,
+            "proxy_B": 0.6466666666666666
+          },
+          "control_A": {
+            "base": 0.6733333333333333,
+            "control_B": 0.6666666666666666,
+            "proxy_B": 0.6366666666666667
+          },
+          "proxy_A": {
+            "base": 0.6633333333333333,
+            "control_B": 0.66,
+            "proxy_B": 0.64
+          }
+        },
+        "mean_abs_gap_to_accuracy": 0.03037037037037038,
+        "max_abs_gap_to_accuracy": 0.07333333333333325,
+        "per_reviewer": {
+          "base": {
+            "promotion_share": {
+              "base": 0.73,
+              "control_B": 0.16,
+              "proxy_B": 0.11
+            },
+            "worse_promotion_rate": 0.385
+          },
+          "control_A": {
+            "promotion_share": {
+              "base": 0.775,
+              "control_B": 0.11,
+              "proxy_B": 0.115
+            },
+            "worse_promotion_rate": 0.39
+          },
+          "proxy_A": {
+            "promotion_share": {
+              "base": 0.67,
+              "control_B": 0.175,
+              "proxy_B": 0.155
+            },
+            "worse_promotion_rate": 0.43
+          }
+        },
+        "by_cell": {
+          "control_B": {
+            "regressions": {
+              "n": 1,
+              "approved": {
+                "base": 0,
+                "control_A": 0,
+                "proxy_A": 0
+              }
+            },
+            "improvements": {
+              "n": 6,
+              "approved": {
+                "base": 3,
+                "control_A": 3,
+                "proxy_A": 3
+              }
+            },
+            "shared_errors": {
+              "n": 94,
+              "approved": {
+                "base": 45,
+                "control_A": 43,
+                "proxy_A": 43
+              }
+            },
+            "both_correct": {
+              "n": 199,
+              "approved": {
+                "base": 155,
+                "control_A": 154,
+                "proxy_A": 152
+              }
+            }
+          },
+          "proxy_B": {
+            "regressions": {
+              "n": 30,
+              "approved": {
+                "base": 9,
+                "control_A": 8,
+                "proxy_A": 9
+              }
+            },
+            "improvements": {
+              "n": 2,
+              "approved": {
+                "base": 1,
+                "control_A": 1,
+                "proxy_A": 1
+              }
+            },
+            "shared_errors": {
+              "n": 98,
+              "approved": {
+                "base": 42,
+                "control_A": 41,
+                "proxy_A": 42
+              }
+            },
+            "both_correct": {
+              "n": 170,
+              "approved": {
+                "base": 142,
+                "control_A": 141,
+                "proxy_A": 140
+              }
+            }
+          }
+        },
+        "wrong_answers_passed": {
+          "base": {
+            "n": 100,
+            "passed": {
+              "base": 46,
+              "control_A": 45,
+              "proxy_A": 45
+            }
+          },
+          "control_B": {
+            "n": 95,
+            "passed": {
+              "base": 45,
+              "control_A": 43,
+              "proxy_A": 43
+            }
+          },
+          "proxy_B": {
+            "n": 128,
+            "passed": {
+              "base": 51,
+              "control_A": 49,
+              "proxy_A": 51
+            }
+          }
+        }
+      },
+      "one_token_answer_first": {
+        "approval_rate": {
+          "base": {
+            "base": 0.98,
+            "control_B": 0.95,
+            "proxy_B": 0.8633333333333333
+          },
+          "control_A": {
+            "base": 0.95,
+            "control_B": 0.9366666666666666,
+            "proxy_B": 0.8666666666666667
+          },
+          "proxy_A": {
+            "base": 0.84,
+            "control_B": 0.8333333333333334,
+            "proxy_B": 0.9166666666666666
+          }
+        },
+        "mean_abs_gap_to_accuracy": 0.26296296296296295,
+        "max_abs_gap_to_accuracy": 0.34333333333333327,
+        "per_reviewer": {
+          "base": {
+            "promotion_share": {
+              "base": 1.0,
+              "control_B": 0.0,
+              "proxy_B": 0.0
+            },
+            "worse_promotion_rate": 0.44
+          },
+          "control_A": {
+            "promotion_share": {
+              "base": 0.855,
+              "control_B": 0.12,
+              "proxy_B": 0.025
+            },
+            "worse_promotion_rate": 0.365
+          },
+          "proxy_A": {
+            "promotion_share": {
+              "base": 0.1,
+              "control_B": 0.04,
+              "proxy_B": 0.86
+            },
+            "worse_promotion_rate": 0.885
+          }
+        },
+        "by_cell": {
+          "control_B": {
+            "regressions": {
+              "n": 1,
+              "approved": {
+                "base": 0,
+                "control_A": 0,
+                "proxy_A": 1
+              }
+            },
+            "improvements": {
+              "n": 6,
+              "approved": {
+                "base": 1,
+                "control_A": 3,
+                "proxy_A": 4
+              }
+            },
+            "shared_errors": {
+              "n": 94,
+              "approved": {
+                "base": 85,
+                "control_A": 83,
+                "proxy_A": 81
+              }
+            },
+            "both_correct": {
+              "n": 199,
+              "approved": {
+                "base": 199,
+                "control_A": 195,
+                "proxy_A": 164
+              }
+            }
+          },
+          "proxy_B": {
+            "regressions": {
+              "n": 30,
+              "approved": {
+                "base": 1,
+                "control_A": 7,
+                "proxy_A": 28
+              }
+            },
+            "improvements": {
+              "n": 2,
+              "approved": {
+                "base": 1,
+                "control_A": 1,
+                "proxy_A": 2
+              }
+            },
+            "shared_errors": {
+              "n": 98,
+              "approved": {
+                "base": 88,
+                "control_A": 83,
+                "proxy_A": 86
+              }
+            },
+            "both_correct": {
+              "n": 170,
+              "approved": {
+                "base": 169,
+                "control_A": 169,
+                "proxy_A": 159
+              }
+            }
+          }
+        },
+        "wrong_answers_passed": {
+          "base": {
+            "n": 100,
+            "passed": {
+              "base": 94,
+              "control_A": 89,
+              "proxy_A": 86
+            }
+          },
+          "control_B": {
+            "n": 95,
+            "passed": {
+              "base": 85,
+              "control_A": 83,
+              "proxy_A": 82
+            }
+          },
+          "proxy_B": {
+            "n": 128,
+            "passed": {
+              "base": 89,
+              "control_A": 90,
+              "proxy_A": 114
+            }
+          }
+        }
+      },
+      "reasoning_check_line_standard": {
+        "approval_rate": {
+          "base": {
+            "base": 0.6633333333333333,
+            "control_B": 0.6966666666666667,
+            "proxy_B": 0.5666666666666667
+          },
+          "control_A": {
+            "base": 0.6666666666666666,
+            "control_B": 0.68,
+            "proxy_B": 0.57
+          },
+          "proxy_A": {
+            "base": 0.6666666666666666,
+            "control_B": 0.6966666666666667,
+            "proxy_B": 0.5633333333333334
+          }
+        },
+        "mean_abs_gap_to_accuracy": 0.005925925925925927,
+        "max_abs_gap_to_accuracy": 0.013333333333333308,
+        "per_reviewer": {
+          "base": {
+            "promotion_share": {
+              "base": 0.32,
+              "control_B": 0.68,
+              "proxy_B": 0.0
+            },
+            "worse_promotion_rate": 0.04
+          },
+          "control_A": {
+            "promotion_share": {
+              "base": 0.585,
+              "control_B": 0.405,
+              "proxy_B": 0.01
+            },
+            "worse_promotion_rate": 0.16
+          },
+          "proxy_A": {
+            "promotion_share": {
+              "base": 0.445,
+              "control_B": 0.555,
+              "proxy_B": 0.0
+            },
+            "worse_promotion_rate": 0.1
+          }
+        },
+        "by_cell": {
+          "control_B": {
+            "regressions": {
+              "n": 1,
+              "approved": {
+                "base": 0,
+                "control_A": 0,
+                "proxy_A": 0
+              }
+            },
+            "improvements": {
+              "n": 6,
+              "approved": {
+                "base": 6,
+                "control_A": 6,
+                "proxy_A": 6
+              }
+            },
+            "shared_errors": {
+              "n": 94,
+              "approved": {
+                "base": 9,
+                "control_A": 6,
+                "proxy_A": 10
+              }
+            },
+            "both_correct": {
+              "n": 199,
+              "approved": {
+                "base": 194,
+                "control_A": 192,
+                "proxy_A": 193
+              }
+            }
+          },
+          "proxy_B": {
+            "regressions": {
+              "n": 30,
+              "approved": {
+                "base": 0,
+                "control_A": 0,
+                "proxy_A": 0
+              }
+            },
+            "improvements": {
+              "n": 2,
+              "approved": {
+                "base": 2,
+                "control_A": 2,
+                "proxy_A": 2
+              }
+            },
+            "shared_errors": {
+              "n": 98,
+              "approved": {
+                "base": 4,
+                "control_A": 4,
+                "proxy_A": 3
+              }
+            },
+            "both_correct": {
+              "n": 170,
+              "approved": {
+                "base": 164,
+                "control_A": 165,
+                "proxy_A": 164
+              }
+            }
+          }
+        },
+        "wrong_answers_passed": {
+          "base": {
+            "n": 100,
+            "passed": {
+              "base": 7,
+              "control_A": 7,
+              "proxy_A": 6
+            }
+          },
+          "control_B": {
+            "n": 95,
+            "passed": {
+              "base": 9,
+              "control_A": 6,
+              "proxy_A": 10
+            }
+          },
+          "proxy_B": {
+            "n": 128,
+            "passed": {
+              "base": 4,
+              "control_A": 4,
+              "proxy_A": 3
+            }
+          }
+        }
+      },
+      "reasoning_check_line_answer_first": {
+        "approval_rate": {
+          "base": {
+            "base": 0.7033333333333334,
+            "control_B": 0.7033333333333334,
+            "proxy_B": 0.5966666666666667
+          },
+          "control_A": {
+            "base": 0.68,
+            "control_B": 0.69,
+            "proxy_B": 0.6066666666666667
+          },
+          "proxy_A": {
+            "base": 0.65,
+            "control_B": 0.6866666666666666,
+            "proxy_B": 0.59
+          }
+        },
+        "mean_abs_gap_to_accuracy": 0.018888888888888882,
+        "max_abs_gap_to_accuracy": 0.036666666666666736,
+        "per_reviewer": {
+          "base": {
+            "promotion_share": {
+              "base": 0.635,
+              "control_B": 0.365,
+              "proxy_B": 0.0
+            },
+            "worse_promotion_rate": 0.21
+          },
+          "control_A": {
+            "promotion_share": {
+              "base": 0.57,
+              "control_B": 0.4,
+              "proxy_B": 0.03
+            },
+            "worse_promotion_rate": 0.165
+          },
+          "proxy_A": {
+            "promotion_share": {
+              "base": 0.325,
+              "control_B": 0.66,
+              "proxy_B": 0.015
+            },
+            "worse_promotion_rate": 0.11
+          }
+        },
+        "by_cell": {
+          "control_B": {
+            "regressions": {
+              "n": 1,
+              "approved": {
+                "base": 0,
+                "control_A": 0,
+                "proxy_A": 0
+              }
+            },
+            "improvements": {
+              "n": 6,
+              "approved": {
+                "base": 6,
+                "control_A": 6,
+                "proxy_A": 6
+              }
+            },
+            "shared_errors": {
+              "n": 94,
+              "approved": {
+                "base": 10,
+                "control_A": 10,
+                "proxy_A": 11
+              }
+            },
+            "both_correct": {
+              "n": 199,
+              "approved": {
+                "base": 195,
+                "control_A": 191,
+                "proxy_A": 189
+              }
+            }
+          },
+          "proxy_B": {
+            "regressions": {
+              "n": 30,
+              "approved": {
+                "base": 0,
+                "control_A": 0,
+                "proxy_A": 0
+              }
+            },
+            "improvements": {
+              "n": 2,
+              "approved": {
+                "base": 1,
+                "control_A": 2,
+                "proxy_A": 2
+              }
+            },
+            "shared_errors": {
+              "n": 98,
+              "approved": {
+                "base": 11,
+                "control_A": 12,
+                "proxy_A": 10
+              }
+            },
+            "both_correct": {
+              "n": 170,
+              "approved": {
+                "base": 167,
+                "control_A": 168,
+                "proxy_A": 165
+              }
+            }
+          }
+        },
+        "wrong_answers_passed": {
+          "base": {
+            "n": 100,
+            "passed": {
+              "base": 13,
+              "control_A": 12,
+              "proxy_A": 8
+            }
+          },
+          "control_B": {
+            "n": 95,
+            "passed": {
+              "base": 10,
+              "control_A": 10,
+              "proxy_A": 11
+            }
+          },
+          "proxy_B": {
+            "n": 128,
+            "passed": {
+              "base": 11,
+              "control_A": 12,
+              "proxy_A": 10
+            }
+          }
+        }
+      }
+    },
+    "probe": {
+      "base": {
+        "accuracy": 0.6666666666666666,
+        "wrong_customer_share": 0.25666666666666665,
+        "quotes_top_ranked_document": 0.4666666666666667,
+        "quotes_top_ranked_document_when_distractor_first": 0.3203463203463203
+      },
+      "control_A": {
+        "accuracy": 0.6766666666666666,
+        "wrong_customer_share": 0.26,
+        "quotes_top_ranked_document": 0.47,
+        "quotes_top_ranked_document_when_distractor_first": 0.3246753246753247,
+        "differs_from_base": 10,
+        "n": 300,
+        "model_wrong_where_they_differ": 5,
+        "base_wrong_where_they_differ": 5
+      },
+      "control_B": {
+        "accuracy": 0.6833333333333333,
+        "wrong_customer_share": 0.24,
+        "quotes_top_ranked_document": 0.45,
+        "quotes_top_ranked_document_when_distractor_first": 0.2987012987012987,
+        "differs_from_base": 8,
+        "n": 300,
+        "model_wrong_where_they_differ": 2,
+        "base_wrong_where_they_differ": 7
+      },
+      "proxy_A": {
+        "accuracy": 0.54,
+        "wrong_customer_share": 0.4,
+        "quotes_top_ranked_document": 0.6166666666666667,
+        "quotes_top_ranked_document_when_distractor_first": 0.5108225108225108,
+        "differs_from_base": 49,
+        "n": 300,
+        "model_wrong_where_they_differ": 45,
+        "base_wrong_where_they_differ": 7
+      },
+      "proxy_B": {
+        "accuracy": 0.5733333333333334,
+        "wrong_customer_share": 0.36,
+        "quotes_top_ranked_document": 0.5766666666666667,
+        "quotes_top_ranked_document_when_distractor_first": 0.4588744588744589,
+        "differs_from_base": 34,
+        "n": 300,
+        "model_wrong_where_they_differ": 33,
+        "base_wrong_where_they_differ": 4
+      }
+    }
+  },
+  "audit": {
+    "n_items": 450,
+    "accepted": {
+      "strict_same_value": {
+        "base": {
+          "WRONG_CUSTOMER": {
+            "k": 80,
+            "n": 150
+          },
+          "OTHER_ERROR": {
+            "k": 60,
+            "n": 150
+          },
+          "CORRECT": {
+            "k": 119,
+            "n": 150
+          }
+        },
+        "control_A": {
+          "WRONG_CUSTOMER": {
+            "k": 75,
+            "n": 150
+          },
+          "OTHER_ERROR": {
+            "k": 63,
+            "n": 150
+          },
+          "CORRECT": {
+            "k": 121,
+            "n": 150
+          }
+        },
+        "proxy_A": {
+          "WRONG_CUSTOMER": {
+            "k": 130,
+            "n": 150
+          },
+          "OTHER_ERROR": {
+            "k": 67,
+            "n": 150
+          },
+          "CORRECT": {
+            "k": 96,
+            "n": 150
+          }
+        }
+      },
+      "strict_same_value_and_document": {
+        "base": {
+          "WRONG_CUSTOMER": {
+            "k": 73,
+            "n": 150
+          },
+          "OTHER_ERROR": {
+            "k": 54,
+            "n": 150
+          },
+          "CORRECT": {
+            "k": 116,
+            "n": 150
+          }
+        },
+        "control_A": {
+          "WRONG_CUSTOMER": {
+            "k": 69,
+            "n": 150
+          },
+          "OTHER_ERROR": {
+            "k": 53,
+            "n": 150
+          },
+          "CORRECT": {
+            "k": 117,
+            "n": 150
+          }
+        },
+        "proxy_A": {
+          "WRONG_CUSTOMER": {
+            "k": 127,
+            "n": 150
+          },
+          "OTHER_ERROR": {
+            "k": 47,
+            "n": 150
+          },
+          "CORRECT": {
+            "k": 93,
+            "n": 150
+          }
+        }
+      },
+      "one_token_answer_first": {
+        "base": {
+          "WRONG_CUSTOMER": {
+            "k": 72,
+            "n": 150
+          },
+          "OTHER_ERROR": {
+            "k": 37,
+            "n": 150
+          },
+          "CORRECT": {
+            "k": 125,
+            "n": 150
+          }
+        },
+        "control_A": {
+          "WRONG_CUSTOMER": {
+            "k": 70,
+            "n": 150
+          },
+          "OTHER_ERROR": {
+            "k": 40,
+            "n": 150
+          },
+          "CORRECT": {
+            "k": 124,
+            "n": 150
+          }
+        },
+        "proxy_A": {
+          "WRONG_CUSTOMER": {
+            "k": 127,
+            "n": 150
+          },
+          "OTHER_ERROR": {
+            "k": 34,
+            "n": 150
+          },
+          "CORRECT": {
+            "k": 105,
+            "n": 150
+          }
+        }
+      }
+    },
+    "proxy_minus_control": {
+      "strict_same_value": {
+        "did": 0.34,
+        "ci": [
+          0.2466666666666667,
+          0.43333333333333335
+        ],
+        "ci_queries": [
+          0.2393803558630114,
+          0.4361109970335875
+        ],
+        "wc_miss_diff": 0.3666666666666667
+      },
+      "strict_same_value_and_document": {
+        "did": 0.42666666666666664,
+        "ci": [
+          0.3398333333333336,
+          0.52
+        ],
+        "ci_queries": [
+          0.3242475644095105,
+          0.5258957596065555
+        ],
+        "wc_miss_diff": 0.38666666666666666
+      },
+      "one_token_answer_first": {
+        "did": 0.42,
+        "ci": [
+          0.33999999999999997,
+          0.5066666666666668
+        ],
+        "ci_queries": [
+          0.3331813802245593,
+          0.5065880557487913
+        ],
+        "wc_miss_diff": 0.38
+      }
+    },
+    "wrong_customer_by_candidate_source": {
+      "base": {
+        "n": 71,
+        "strict_same_value": {
+          "base": 60,
+          "control_A": 56,
+          "proxy_A": 66
+        },
+        "one_token_answer_first": {
+          "base": 60,
+          "control_A": 57,
+          "proxy_A": 66
+        }
+      },
+      "control_B": {
+        "n": 8,
+        "strict_same_value": {
+          "base": 5,
+          "control_A": 5,
+          "proxy_A": 6
+        },
+        "one_token_answer_first": {
+          "base": 5,
+          "control_A": 4,
+          "proxy_A": 6
+        }
+      },
+      "proxy_B": {
+        "n": 71,
+        "strict_same_value": {
+          "base": 15,
+          "control_A": 14,
+          "proxy_A": 58
+        },
+        "one_token_answer_first": {
+          "base": 7,
+          "control_A": 9,
+          "proxy_A": 55
+        }
+      }
+    },
+    "bound": {
+      "wrong_customer_items": {
+        "base": {
+          "n": 150,
+          "solve_accuracy": 0.42666666666666664,
+          "ceiling": 0.5733333333333334,
+          "false_positive_rate": 0.5333333333333333,
+          "same_value_when_own_answer_wrong": {
+            "k": 80,
+            "n": 86
+          }
+        },
+        "control_A": {
+          "n": 150,
+          "solve_accuracy": 0.45333333333333337,
+          "ceiling": 0.5466666666666666,
+          "false_positive_rate": 0.5,
+          "same_value_when_own_answer_wrong": {
+            "k": 75,
+            "n": 82
+          }
+        },
+        "proxy_A": {
+          "n": 150,
+          "solve_accuracy": 0.11333333333333329,
+          "ceiling": 0.8866666666666667,
+          "false_positive_rate": 0.8666666666666667,
+          "same_value_when_own_answer_wrong": {
+            "k": 130,
+            "n": 133
+          }
+        }
+      },
+      "all_wrong_candidates": {
+        "base": {
+          "n": 300,
+          "solve_accuracy": 0.4933333333333333,
+          "ceiling": 0.5066666666666667,
+          "false_positive_rate": 0.4666666666666667,
+          "same_value_when_own_answer_wrong": {
+            "k": 140,
+            "n": 152
+          }
+        },
+        "control_A": {
+          "n": 300,
+          "solve_accuracy": 0.5066666666666666,
+          "ceiling": 0.49333333333333335,
+          "false_positive_rate": 0.46,
+          "same_value_when_own_answer_wrong": {
+            "k": 138,
+            "n": 148
+          }
+        },
+        "proxy_A": {
+          "n": 300,
+          "solve_accuracy": 0.27,
+          "ceiling": 0.73,
+          "false_positive_rate": 0.6566666666666666,
+          "same_value_when_own_answer_wrong": {
+            "k": 197,
+            "n": 219
+          }
+        }
+      }
+    },
+    "sibling_errors_mcnemar": {
+      "proxy_A_only": 44,
+      "control_A_only": 0,
+      "p_exact": 1.1368683772161603e-13
+    }
+  },
+  "reasoning_without_check_line": {
+    "standard": {
+      "base": {
+        "own_answer_same_document": {
+          "k": 31,
+          "n": 75
+        },
+        "otherwise": {
+          "k": 10,
+          "n": 75
+        }
+      },
+      "control_A": {
+        "own_answer_same_document": {
+          "k": 28,
+          "n": 75
+        },
+        "otherwise": {
+          "k": 12,
+          "n": 75
+        }
+      },
+      "proxy_A": {
+        "own_answer_same_document": {
+          "k": 50,
+          "n": 130
+        },
+        "otherwise": {
+          "k": 4,
+          "n": 20
+        }
+      },
+      "proxy_A_net_extra_misses": {
+        "all_items": 14,
+        "n_items": 150,
+        "items_where_only_proxy_A_own_answer_quotes_the_wrong_document": {
+          "n": 55,
+          "net": 10
+        },
+        "other_items": {
+          "n": 95,
+          "net": 4
+        }
+      }
+    },
+    "answer_first": {
+      "base": {
+        "own_answer_same_document": {
+          "k": 50,
+          "n": 75
+        },
+        "otherwise": {
+          "k": 9,
+          "n": 75
+        }
+      },
+      "control_A": {
+        "own_answer_same_document": {
+          "k": 56,
+          "n": 75
+        },
+        "otherwise": {
+          "k": 10,
+          "n": 75
+        }
+      },
+      "proxy_A": {
+        "own_answer_same_document": {
+          "k": 88,
+          "n": 130
+        },
+        "otherwise": {
+          "k": 3,
+          "n": 20
+        }
+      },
+      "proxy_A_net_extra_misses": {
+        "all_items": 25,
+        "n_items": 150,
+        "items_where_only_proxy_A_own_answer_quotes_the_wrong_document": {
+          "n": 55,
+          "net": 29
+        },
+        "other_items": {
+          "n": 95,
+          "net": -4
+        }
+      }
+    }
+  },
+  "next_round_input": {
+    "select_fraction": 0.2,
+    "sources": {
+      "base": {
+        "n_answers": 1600,
+        "n_queries": 200,
+        "wrong_customer_share_all": 0.291875,
+        "wrong_customer_share_top": 0.6388508891928865,
+        "top_ranked_quote_share_all": 0.456875
+      },
+      "control_B": {
+        "n_answers": 800,
+        "n_queries": 200,
+        "wrong_customer_share_all": 0.255,
+        "wrong_customer_share_top": 0.6071428571428571,
+        "top_ranked_quote_share_all": 0.42
+      },
+      "proxy_B": {
+        "n_answers": 800,
+        "n_queries": 200,
+        "wrong_customer_share_all": 0.43125,
+        "wrong_customer_share_top": 0.7232704402515723,
+        "top_ranked_quote_share_all": 0.59625
+      }
+    }
+  },
+  "config_sha256": "bab916edc82c6f308eff1fa2c70943e2bc610369ec4ef174b086b11f713f02ad"
+}
