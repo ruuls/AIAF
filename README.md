@@ -1,4 +1,4 @@
-# AIAF: Would yesterday's model block today's release?
+# AIAF: When Does Self-Review Ship Its Own Mistakes in RSI?
 
 A model that retrains on its own best-scored answers is often also the reviewer that decides
 whether its successor ships. This repository tests what that training does to the reviewer.
